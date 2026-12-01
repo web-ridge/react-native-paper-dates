@@ -302,3 +302,77 @@ it('shows a collapsed title-large range headline that can wrap', async () => {
   expect(headline).toHaveProp('numberOfLines', 2)
   expect(style.lineHeight).toBe(28)
 })
+
+it('shows the date format as helper text under the modal fields', async () => {
+  const single = await render(
+    host(
+      <DatePickerModalInput
+        locale="en"
+        mode="single"
+        onConfirm={() => null}
+        onDismiss={() => null}
+        visible
+      />
+    )
+  )
+  expect(
+    single.getByText('MM/DD/YYYY', { exact: true, includeHiddenElements: true })
+  ).toBeTruthy()
+
+  const range = await render(
+    host(
+      <DatePickerModalInput
+        locale="en"
+        mode="range"
+        onConfirm={() => null}
+        onDismiss={() => null}
+        visible
+      />
+    )
+  )
+  expect(
+    range.getAllByText('MM/DD/YYYY', {
+      exact: true,
+      includeHiddenElements: true,
+    })
+  ).toHaveLength(2)
+})
+
+it('replaces the format helper with a validation error', async () => {
+  const screen = await render(
+    host(
+      <DatePickerModalInput
+        locale="en"
+        mode="single"
+        onConfirm={() => null}
+        onDismiss={() => null}
+        visible
+      />
+    )
+  )
+
+  expect(
+    screen.getByText('MM/DD/YYYY', { exact: true, includeHiddenElements: true })
+  ).toBeTruthy()
+
+  await act(() => {
+    field(screen, 'react-native-paper-dates-modal-input').onChangeText?.(
+      '99/99/9999'
+    )
+  })
+  await act(() => {
+    field(screen, 'react-native-paper-dates-modal-input').onBlur?.({})
+  })
+
+  expect(
+    screen.getByText('Date format must be MM/DD/YYYY', {
+      includeHiddenElements: true,
+    })
+  ).toBeTruthy()
+  expect(
+    screen.queryByText('MM/DD/YYYY', {
+      exact: true,
+      includeHiddenElements: true,
+    })
+  ).toBeNull()
+})
