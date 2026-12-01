@@ -932,7 +932,9 @@ describe('time picker modal', () => {
         use24HourClock
       />
     )
-    const colon = picker.getByTestId('time-separator')
+    const colon = picker.getByTestId('time-separator', {
+      includeHiddenElements: true,
+    })
     expect(colon).toHaveProp('accessible', false)
     expect(StyleSheet.flatten(colon.props.style).width).toBe(timeSeparatorWidth)
     await picker.unmount()

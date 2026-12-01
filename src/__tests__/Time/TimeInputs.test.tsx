@@ -159,7 +159,9 @@ it('lines up landscape AM and PM with the hour and minute fields', async () => {
       throw new Error('expected a numeric width')
     }
 
-    const colonWidth = flatten(screen.getByTestId('time-separator')).width
+    const colonWidth = flatten(
+      screen.getByTestId('time-separator', { includeHiddenElements: true })
+    ).width
     const am = screen.getByRole('radio', { name: 'AM' })
     let groupNode: StyledNode | undefined = am
     while (groupNode && groupNode.props.accessibilityRole !== 'radiogroup') {

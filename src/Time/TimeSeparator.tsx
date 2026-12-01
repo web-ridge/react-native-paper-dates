@@ -1,6 +1,7 @@
 import { type ColorValue, StyleSheet, View } from 'react-native'
+import { Text, useTheme } from 'react-native-paper'
 
-import { timeSeparatorDotSize, timeSeparatorWidth } from './timeUtils'
+import { timeSeparatorWidth } from './timeUtils'
 
 export default function TimeSeparator({
   color,
@@ -9,28 +10,38 @@ export default function TimeSeparator({
   color: ColorValue
   height: number
 }) {
+  const theme = useTheme()
+
   return (
     <View
+      accessibilityElementsHidden
       accessible={false}
-      importantForAccessibility="no"
+      aria-hidden
+      importantForAccessibility="no-hide-descendants"
       style={[styles.slot, { height }]}
       testID="time-separator"
     >
-      <View style={[styles.dot, { backgroundColor: color }]} />
-      <View style={[styles.dot, { backgroundColor: color }]} />
+      <Text
+        accessibilityElementsHidden
+        accessible={false}
+        aria-hidden
+        importantForAccessibility="no"
+        maxFontSizeMultiplier={1.2}
+        style={[theme.fonts.displayLargeEmphasized, styles.colon, { color }]}
+      >
+        :
+      </Text>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  dot: {
-    borderRadius: timeSeparatorDotSize / 2,
-    height: timeSeparatorDotSize,
-    width: timeSeparatorDotSize,
+  colon: {
+    includeFontPadding: false,
+    textAlign: 'center',
   },
   slot: {
     alignItems: 'center',
-    gap: timeSeparatorDotSize,
     justifyContent: 'center',
     width: timeSeparatorWidth,
   },
