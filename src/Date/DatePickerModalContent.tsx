@@ -373,10 +373,7 @@ export function DatePickerModalContent(
       {showFooter ? (
         <View>
           {selectingYear && collapsed ? (
-            <Divider
-              bold
-              style={{ backgroundColor: theme.colors.outlineVariant }}
-            />
+            <Divider style={{ backgroundColor: theme.colors.outlineVariant }} />
           ) : null}
           <View style={styles.actions}>
             <Button

@@ -338,7 +338,6 @@ function DatePickerDocked({
                   </View>
                   {nav.menu === 'day' ? null : (
                     <Divider
-                      bold
                       style={{ backgroundColor: theme.colors.outlineVariant }}
                       testID="react-native-paper-dates-docked-divider"
                     />

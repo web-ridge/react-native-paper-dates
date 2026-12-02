@@ -124,12 +124,16 @@ it('docks a calendar under the field and confirms or dismisses it', async () => 
   await pressTestId(input, 'react-native-paper-dates-docked-month')
   expect(input.getByLabelText('March')).toBeTruthy()
   expect(
-    input.getByTestId('react-native-paper-dates-docked-divider')
+    input.getByTestId('react-native-paper-dates-docked-divider', {
+      includeHiddenElements: true,
+    })
   ).toBeTruthy()
   await pressTestId(input, 'react-native-paper-dates-docked-month')
   await pressTestId(input, 'react-native-paper-dates-docked-year')
   expect(
-    input.getByTestId('react-native-paper-dates-docked-divider')
+    input.getByTestId('react-native-paper-dates-docked-divider', {
+      includeHiddenElements: true,
+    })
   ).toBeTruthy()
   expect(input.getAllByLabelText('2026').length).toBeGreaterThan(0)
   await pressTestId(input, 'react-native-paper-dates-docked-year')
