@@ -318,6 +318,8 @@ it('shows the date format as helper text under the modal fields', async () => {
   expect(
     single.getByText('MM/DD/YYYY', { exact: true, includeHiddenElements: true })
   ).toBeTruthy()
+  expect(single.getByLabelText('Date')).toBeTruthy()
+  expect(single.queryByLabelText('Date, mm/dd/yyyy')).toBeNull()
 
   const range = await render(
     host(
@@ -336,6 +338,9 @@ it('shows the date format as helper text under the modal fields', async () => {
       includeHiddenElements: true,
     })
   ).toHaveLength(2)
+  expect(range.getByLabelText('Start date')).toBeTruthy()
+  expect(range.getByLabelText('End date')).toBeTruthy()
+  expect(range.queryByLabelText(/mm\/dd\/yyyy/i)).toBeNull()
 })
 
 it('replaces the format helper with a validation error', async () => {

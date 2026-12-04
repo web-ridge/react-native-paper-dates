@@ -426,7 +426,7 @@ function DateField({
     <View style={styles.field}>
       <DatePickerInputWithoutModal
         ref={inputRef}
-        aria-label={`${label}, ${placeholder}`}
+        aria-label={label}
         autoComplete="off"
         inputEnabled={inputEnabled}
         inputMode={inputMode}
