@@ -25,11 +25,12 @@ export const datePickerRangeHeaderHeight = 128
 export const datePickerSingleMaxHeight = 524
 export const dayCellSize = 48
 export const daySize = 40
+export const maxWeekRows = 6
 export const datePickerRangeMaxHeight =
   datePickerRangeHeaderHeight +
   dayCellSize +
   dayCellSize +
-  dayCellSize * 6 +
+  dayCellSize * maxWeekRows +
   datePickerActionAreaHeight
 export const defaultEndYear = 2200
 export const defaultStartYear = 1800

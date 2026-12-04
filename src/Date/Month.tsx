@@ -23,6 +23,7 @@ import {
   getDaysInMonth,
   getFirstDayOfMonth,
   getRealIndex,
+  maxWeekRows,
   resolveCalendarDay,
   shiftMonth,
   showWeekDay,
@@ -331,13 +332,14 @@ function MonthDays({
   const validStartOrdinal = validStart ? dateOrdinal(validStart) : undefined
   const weeks = []
 
-  const weeksInMonth = Math.max(
-    monthWeekCount(index, startWeekOnMonday, startYear, endYear),
-    1
-  )
+  const weeksInMonth = isHorizontal
+    ? maxWeekRows
+    : Math.max(monthWeekCount(index, startWeekOnMonday, startYear, endYear), 1)
 
   const naturalDaysHeight = weeksInMonth * dayCellSize
-  const rowHeight = horizontalWeekHeight(daysHeight, weeksInMonth)
+  const rowHeight = isHorizontal
+    ? horizontalWeekHeight(daysHeight)
+    : dayCellSize
 
   const onDayPress = useCallback(
     (pressed: Date) => {
@@ -449,11 +451,7 @@ function MonthDays({
       )
     }
     weeks.push(
-      <View
-        key={weekGrid}
-        role="row"
-        style={[styles.week, isHorizontal ? { height: rowHeight } : null]}
-      >
+      <View key={weekGrid} role="row" style={styles.week}>
         {cells}
       </View>
     )

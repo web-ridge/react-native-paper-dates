@@ -25,6 +25,7 @@ import {
   gregorianWeekday,
   isDateWithinOptionalRange,
   isLeapYear,
+  maxWeekRows,
   moveEnabledCalendarDay,
   parseLooseDate,
   resolveCalendarDay,
@@ -322,7 +323,7 @@ it('sizes the range modal to the range header, a 6-week month, and actions', () 
     datePickerRangeHeaderHeight +
       monthHeaderHeight +
       dayNamesHeight +
-      dayCellSize * 6 +
+      dayCellSize * maxWeekRows +
       datePickerActionAreaHeight
   )
 })

@@ -12,6 +12,7 @@ import {
   defaultStartYear,
   getEndOfDay,
   getInitialIndex,
+  maxWeekRows,
   moveEnabledCalendarDay,
 } from './dateUtils'
 import DayNames from './DayNames'
@@ -48,7 +49,7 @@ const weekdayRowHeight = 24
 const menuHeight =
   weekdayRowHeight +
   weekdayGridGap +
-  dayCellSize * 6 +
+  dayCellSize * maxWeekRows +
   actionPaddingTop +
   actionHeight +
   actionPaddingBottom

@@ -1,13 +1,17 @@
 import { render, within } from '@testing-library/react-native'
 import { StyleSheet } from 'react-native'
 
-import { getInitialIndex, getStartAtIndex } from '../../Date/dateUtils'
+import {
+  dayCellSize,
+  getInitialIndex,
+  getStartAtIndex,
+  maxWeekRows,
+} from '../../Date/dateUtils'
 import Month from '../../Date/Month'
 import {
   getMonthHeight,
   getVerticalListMetrics,
   getVerticalMonthsOffset,
-  horizontalContentHeight,
   horizontalMonthScrolls,
   horizontalWeekHeight,
   monthWeekCount,
@@ -35,18 +39,55 @@ const defaultProps = {
   startWeekOnMonday: false,
 }
 
-it('grows and shrinks a single month with its week count', () => {
-  const february = getInitialIndex(new Date(2026, 1, 1))
-  const january = getInitialIndex(new Date(2027, 0, 1))
-  expect(monthWeekCount(february, false)).toBe(4)
-  expect(monthWeekCount(january, false)).toBe(6)
-  expect(horizontalContentHeight(january, false)).toBe(
-    horizontalContentHeight(february, false) + 2 * 48
+it('keeps a horizontal month the same height for five and six week rows', async () => {
+  const april = getInitialIndex(new Date(2026, 3, 1))
+  const may = getInitialIndex(new Date(2026, 4, 1))
+  expect(monthWeekCount(april, false)).toBe(5)
+  expect(monthWeekCount(may, false)).toBe(6)
+  expect(getMonthHeight('horizontal', april, false)).toBe(
+    getMonthHeight('horizontal', may, false)
   )
-  expect(horizontalWeekHeight(0, 4)).toBe(48)
-  expect(horizontalWeekHeight(240, 5)).toBe(48)
-  expect(horizontalWeekHeight(200, 5)).toBe(40)
-  expect(horizontalWeekHeight(200, 5) * 5).toBeLessThanOrEqual(200)
+  expect(horizontalWeekHeight(0)).toBe(dayCellSize)
+  expect(horizontalWeekHeight(dayCellSize * maxWeekRows)).toBe(dayCellSize)
+  expect(horizontalWeekHeight(243) * maxWeekRows).toBeLessThanOrEqual(243)
+
+  const aprilMonth = await render(
+    <Month
+      {...defaultProps}
+      date={new Date(2026, 3, 15)}
+      index={april}
+      mode="single"
+      scrollMode="horizontal"
+    />
+  )
+  const mayMonth = await render(
+    <Month
+      {...defaultProps}
+      date={new Date(2026, 4, 15)}
+      index={may}
+      mode="single"
+      scrollMode="horizontal"
+    />
+  )
+
+  const aprilDays = aprilMonth.getByTestId(
+    'react-native-paper-dates-month-days-scroll'
+  )
+  const mayDays = mayMonth.getByTestId(
+    'react-native-paper-dates-month-days-scroll'
+  )
+  expect(StyleSheet.flatten(aprilDays.props.style)).toEqual(
+    StyleSheet.flatten(mayDays.props.style)
+  )
+  expect(StyleSheet.flatten(aprilDays.props.style)).toMatchObject({
+    flexBasis: dayCellSize * maxWeekRows,
+    maxHeight: dayCellSize * maxWeekRows,
+  })
+  expect(aprilDays.props.children).toHaveLength(maxWeekRows)
+  expect(mayDays.props.children).toHaveLength(maxWeekRows)
+  expect(
+    aprilMonth.getByTestId('react-native-paper-dates-day-2026-4-3')
+  ).toBeTruthy()
 })
 
 it('keeps the month title outside the day grid in single mode', async () => {
@@ -179,9 +220,7 @@ it('keeps vertical months on one continuous scroll', () => {
 })
 
 it('falls back when a month index is outside the cached layout', async () => {
-  expect(horizontalMonthScrolls(120, -1, false, 2020, 2021)).toEqual(
-    expect.any(Boolean)
-  )
+  expect(horizontalMonthScrolls(120)).toEqual(expect.any(Boolean))
   expect(getMonthHeight('vertical', 10000, false, 2020, 2021)).toBeGreaterThan(
     0
   )

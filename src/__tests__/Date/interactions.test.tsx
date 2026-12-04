@@ -90,10 +90,8 @@ describe('month offset helpers', () => {
     )
     const monthHeight = getMonthHeight('horizontal', start, false, 2020, 2030)
     expect(monthHeight).toBeGreaterThan(0)
-    expect(
-      horizontalMonthScrolls(monthHeight - 1, start, false, 2020, 2030)
-    ).toBe(false)
-    expect(horizontalMonthScrolls(0, start, false, 2020, 2030)).toBe(true)
+    expect(horizontalMonthScrolls(monthHeight - 1)).toBe(false)
+    expect(horizontalMonthScrolls(0)).toBe(true)
     expect(getMonthHeight('vertical', start, true, 2020, 2030)).toBeGreaterThan(
       0
     )

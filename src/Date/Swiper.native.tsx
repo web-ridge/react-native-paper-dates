@@ -163,14 +163,7 @@ function SwiperInner({
 
   const visibleIndexes = monthWindow.indexes
 
-  const pageHeight = isHorizontal
-    ? horizontalContentHeight(
-        visibleIndexes[1] ?? initialIndex,
-        startWeekOnMonday,
-        startYear,
-        endYear
-      )
-    : height
+  const pageHeight = isHorizontal ? horizontalContentHeight : height
 
   const contentHeight = isHorizontal ? pageHeight : verticalMetrics.height
 

@@ -13,6 +13,7 @@ import {
   getGridCount,
   getStartAtIndex,
   getTotalMonths,
+  maxWeekRows,
   monthFromIndex,
   monthWeekRows,
 } from './dateUtils'
@@ -97,7 +98,10 @@ export function getMonthHeight(
   const extraHeight =
     scrollMode === 'horizontal' ? monthHeaderSingleHeight : monthHeaderHeight
   const currentMonthHeight =
-    weekSize * weekRows(index, startWeekOnMonday, startYear, endYear)
+    weekSize *
+    (scrollMode === 'horizontal'
+      ? maxWeekRows
+      : weekRows(index, startWeekOnMonday, startYear, endYear))
   return calendarHeight + currentMonthHeight + extraHeight
 }
 
@@ -190,33 +194,16 @@ function getWeekPrefix(
   return layout
 }
 
-export function horizontalContentHeight(
-  index: number,
-  startWeekOnMonday: boolean,
-  startYear?: number,
-  endYear?: number
-) {
-  return (
-    horizontalMonthChrome +
-    weekSize * monthWeekCount(index, startWeekOnMonday, startYear, endYear)
-  )
+export const horizontalContentHeight =
+  horizontalMonthChrome + weekSize * maxWeekRows
+
+export function horizontalMonthScrolls(viewportHeight: number): boolean {
+  return weekSize * maxWeekRows > viewportHeight - horizontalMonthChrome
 }
 
-export function horizontalMonthScrolls(
-  viewportHeight: number,
-  index: number,
-  startWeekOnMonday: boolean,
-  startYear?: number,
-  endYear?: number
-): boolean {
-  const weeks = weekRows(index, startWeekOnMonday, startYear, endYear)
-  return weekSize * weeks > viewportHeight - horizontalMonthChrome
-}
-
-export function horizontalWeekHeight(daysHeight: number, weekCount: number) {
-  const weeks = Math.max(weekCount, 1)
+export function horizontalWeekHeight(daysHeight: number) {
   if (daysHeight <= 0) return dayCellSize
-  return Math.min(dayCellSize, daysHeight / weeks)
+  return Math.min(dayCellSize, daysHeight / maxWeekRows)
 }
 
 export function indexFromVerticalScroll(
