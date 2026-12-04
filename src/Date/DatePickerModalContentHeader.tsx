@@ -6,6 +6,10 @@ import { dateTimeFormat } from '../shared/intl'
 import { displayCase, themeColor, useIsLargeScreen } from '../shared/utils'
 import { getTranslation } from '../translations/utils'
 import type { LocalState } from './DatePickerModalContent'
+import {
+  datePickerHeaderHeight,
+  datePickerRangeHeaderHeight,
+} from './dateUtils'
 import type { DisableWeekDaysType, ModeType } from './types'
 
 interface HeaderContentProps extends HeaderPickProps {
@@ -272,7 +276,7 @@ const styles = StyleSheet.create({
   },
   header: {
     justifyContent: 'space-between',
-    minHeight: 120,
+    minHeight: datePickerHeaderHeight,
     paddingBottom: 12,
     paddingEnd: 12,
     paddingStart: 24,
@@ -304,7 +308,7 @@ const styles = StyleSheet.create({
     transform: [{ translateY: -24 }],
   },
   rangeHeader: {
-    minHeight: 128,
+    minHeight: datePickerRangeHeaderHeight,
   },
   rangeHeaderContent: {
     height: 40,

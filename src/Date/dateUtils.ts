@@ -19,10 +19,18 @@ const calendarMonth = {
 }
 
 export const dateInputMaxHeight = 512
-export const datePickerRangeMaxHeight = 568
+export const datePickerActionAreaHeight = 60
+export const datePickerHeaderHeight = 120
+export const datePickerRangeHeaderHeight = 128
 export const datePickerSingleMaxHeight = 524
 export const dayCellSize = 48
 export const daySize = 40
+export const datePickerRangeMaxHeight =
+  datePickerRangeHeaderHeight +
+  dayCellSize +
+  dayCellSize +
+  dayCellSize * 6 +
+  datePickerActionAreaHeight
 export const defaultEndYear = 2200
 export const defaultStartYear = 1800
 export const estimatedMonthHeight = 400

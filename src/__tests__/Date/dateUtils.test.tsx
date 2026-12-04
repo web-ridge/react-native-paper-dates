@@ -1,10 +1,15 @@
 import { renderHook } from '@testing-library/react-native'
 
+import { dayNamesHeight } from '../../Date/DayNames'
 import {
   addCalendarDays,
   addMonths,
   areDatesOnSameDay,
+  datePickerActionAreaHeight,
+  datePickerRangeHeaderHeight,
+  datePickerRangeMaxHeight,
   dateToUnix,
+  dayCellSize,
   differenceInMonths,
   getBeginOffset,
   getDaysInMonth,
@@ -25,6 +30,7 @@ import {
   resolveCalendarDay,
   showWeekDay,
 } from '../../Date/dateUtils'
+import { monthHeaderHeight } from '../../Date/monthLayout'
 import {
   useInputFormat,
   useInputFormatter,
@@ -309,4 +315,14 @@ it('moves to the next enabled day and stays inside the bounds', () => {
       endDate: new Date(2026, 0, 20),
     })
   ).toBeUndefined()
+})
+
+it('sizes the range modal to the range header, a 6-week month, and actions', () => {
+  expect(datePickerRangeMaxHeight).toBe(
+    datePickerRangeHeaderHeight +
+      monthHeaderHeight +
+      dayNamesHeight +
+      dayCellSize * 6 +
+      datePickerActionAreaHeight
+  )
 })
