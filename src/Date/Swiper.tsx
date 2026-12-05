@@ -319,7 +319,6 @@ function VerticalScroller({
                 effectiveEndYear
               ) - verticalMetrics.origin
             }px)`,
-            willChange: 'transform',
           }
           return (
             <div key={slot} style={monthStyle}>

@@ -86,6 +86,7 @@ export function dayMarks({
   let inRange = false
   let leftCrop = dayOfMonth === 1
   let rightCrop = dayOfMonth === daysInMonth
+  let rangeRole: 'end' | 'in-range' | 'start' | 'start-end' | undefined
   let selected = false
   const isFirstDayOfMonth = dayOfMonth === 1
   const isLastDayOfMonth = dayOfMonth === daysInMonth
@@ -132,6 +133,10 @@ export function dayMarks({
     ) {
       inRange = false
     }
+    if (selectedStartDay && selectedEndDay) rangeRole = 'start-end'
+    else if (selectedStartDay) rangeRole = 'start'
+    else if (selectedEndDay) rangeRole = 'end'
+    else if (inRange) rangeRole = 'in-range'
   } else if (mode === 'multiple') {
     const dayKey = calendarDayKey(cellYear, cellMonth, cellDay)
     selected = selectedKeys.has(dayKey)
@@ -168,7 +173,7 @@ export function dayMarks({
     selected = sameCalendarDay(cellYear, cellMonth, cellDay, date)
   }
 
-  return { inRange, leftCrop, rightCrop, selected }
+  return { inRange, leftCrop, rangeRole, rightCrop, selected }
 }
 
 export function pressDate(

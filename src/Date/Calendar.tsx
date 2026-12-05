@@ -1,4 +1,4 @@
-import { memo, type ReactNode, useEffect, useState } from 'react'
+import { memo, type ReactNode, useCallback, useEffect, useState } from 'react'
 import { type StyleProp, View, type ViewStyle } from 'react-native'
 import { useTheme } from 'react-native-paper'
 
@@ -193,20 +193,23 @@ function ScrollCalendar(
     setSelectingYear(true)
   }
 
-  const onPressDate = (pressed: Date) => {
-    const next = pressDate(
-      {
-        dateMode,
-        dates: datesRef.current,
-        endDate: endDateRef.current,
-        mode,
-        startDate: startDateRef.current,
-      },
-      pressed
-    )
-    if (next.dates) datesRef.current = next.dates
-    ;(onChangeRef.current as (value: PressedDate) => void)(next)
-  }
+  const onPressDate = useCallback(
+    (pressed: Date) => {
+      const next = pressDate(
+        {
+          dateMode,
+          dates: datesRef.current,
+          endDate: endDateRef.current,
+          mode,
+          startDate: startDateRef.current,
+        },
+        pressed
+      )
+      if (next.dates) datesRef.current = next.dates
+      ;(onChangeRef.current as (value: PressedDate) => void)(next)
+    },
+    [dateMode, datesRef, endDateRef, mode, onChangeRef, startDateRef]
+  )
 
   const onPressMonth = (month: number) => {
     const base = focusedDate || date || new Date()
@@ -220,10 +223,10 @@ function ScrollCalendar(
     setSelectingMonth(false)
   }
 
-  const onPressYear = (year: number) => {
+  const onPressYear = useCallback((year: number) => {
     setSelectedYear(year)
     setSelectingYear((prev) => !prev)
-  }
+  }, [])
 
   const renderHeader = ({
     endInset,

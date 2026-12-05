@@ -1,4 +1,11 @@
-import { memo, useContext, useEffect, useRef, useState } from 'react'
+import {
+  memo,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import {
   GestureResponderEvent,
   PanResponder,
@@ -215,26 +222,32 @@ function AnalogClock({
   const shortPointer = hours >= 12 && is24Hour
   const dynamicSize = focused === clockTypes.hours && shortPointer ? 33 : 0
 
-  const onHoursPress = (nextHours: number) => {
-    const current = latest.current
-    if (current.disabled) return
-    current.onChange({
-      focused: clockTypes.minutes,
-      hours: nextHours,
-      minutes: current.minutes,
-    })
-  }
+  const onHoursPress = useCallback(
+    (nextHours: number) => {
+      const current = latest.current
+      if (current.disabled) return
+      current.onChange({
+        focused: clockTypes.minutes,
+        hours: nextHours,
+        minutes: current.minutes,
+      })
+    },
+    [latest]
+  )
 
-  const onMinutesPress = (nextMinutes: number) => {
-    const current = latest.current
-    if (current.disabled) return
-    current.onChange({ hours: current.hours, minutes: nextMinutes })
-  }
+  const onMinutesPress = useCallback(
+    (nextMinutes: number) => {
+      const current = latest.current
+      if (current.disabled) return
+      current.onChange({ hours: current.hours, minutes: nextMinutes })
+    },
+    [latest]
+  )
 
-  const onNumberFocus = (isFocused: boolean, selected: boolean) => {
+  const onNumberFocus = useCallback((isFocused: boolean, selected: boolean) => {
     setNumberFocused(isFocused)
     if (selected) setSelectedNumberFocused(isFocused)
-  }
+  }, [])
 
   return (
     <View
@@ -282,16 +295,15 @@ function AnalogClock({
       onMouseLeave={() => setHoveredValue(null)}
       onPointerMove={(event) => {
         if (disabled) return
-        setHoveredValue(
-          selectionAt(
-            event.nativeEvent.offsetX,
-            event.nativeEvent.offsetY,
-            focused,
-            hours,
-            is24Hour,
-            mode
-          )
+        const picked = selectionAt(
+          event.nativeEvent.offsetX,
+          event.nativeEvent.offsetY,
+          focused,
+          hours,
+          is24Hour,
+          mode
         )
+        setHoveredValue((current) => (current === picked ? current : picked))
       }}
       style={[
         styles.clock,

@@ -28,7 +28,7 @@ import {
   shiftMonth,
   showWeekDay,
 } from './dateUtils'
-import Day, { type DayRangeRole, EmptyDay } from './Day'
+import Day, { EmptyDay } from './Day'
 import { useRangeChecker } from './inputFormat'
 import {
   getMonthHeight,
@@ -89,26 +89,6 @@ type MonthDayProps = CalendarMode &
   }
 
 const menuButtonInset = 8
-
-function dayRangeRole(
-  mode: ModeType | undefined,
-  year: number,
-  month: number,
-  day: number,
-  startDate?: CalendarDate,
-  endDate?: CalendarDate,
-  inRange?: boolean
-): DayRangeRole | undefined {
-  if (mode !== 'range') return undefined
-  const cellKey = calendarDayKey(year, month, day)
-  const isStart = startDate != null && calendarDateKey(startDate) === cellKey
-  const isEnd = endDate != null && calendarDateKey(endDate) === cellKey
-  if (isStart && isEnd) return 'start-end'
-  if (isStart) return 'start'
-  if (isEnd) return 'end'
-  if (inRange) return 'in-range'
-  return undefined
-}
 
 function Month(props: BaseMonthProps & CalendarMode) {
   const theme = useTheme()
@@ -431,15 +411,7 @@ function MonthDays({
           onPressDate={onDayPress}
           outside={outside}
           primaryColor={primaryColor}
-          rangeRole={dayRangeRole(
-            mode,
-            cellYear,
-            cellMonth,
-            cellDay,
-            startDate,
-            endDate,
-            marks.inRange
-          )}
+          rangeRole={marks.rangeRole}
           rightCrop={marks.rightCrop}
           selectColor={selectColor}
           selected={marks.selected}
