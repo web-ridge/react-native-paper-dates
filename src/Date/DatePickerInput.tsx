@@ -58,6 +58,7 @@ function DatePickerInput(
     saveLabelDisabled,
     startWeekOnMonday,
     startYear,
+    supportingText,
     uppercase,
     validRange,
     value,
@@ -168,12 +169,14 @@ function DatePickerInput(
               label={label}
               mode="single"
               placeholder={placeholder}
+              supportingText={supportingText}
               presentationStyle={presentationStyle}
               withDateFormatInLabel={withDateFormatInLabel}
             />
           ) : null
         }
         placeholder={placeholder}
+        supportingText={supportingText}
         validRange={validRange}
         value={value}
         withDateFormatInLabel={withDateFormatInLabel}

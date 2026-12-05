@@ -47,6 +47,7 @@ function DatePickerInputWithoutModal(
     onChangeText,
     onValidationError,
     style,
+    supportingText,
     validRange,
     value,
     withDateFormatInLabel = false,
@@ -82,10 +83,7 @@ function DatePickerInputWithoutModal(
     disabled = rest.disabled
   }
 
-  const helperText =
-    error && !hideValidationErrors
-      ? error
-      : (rest.supportingText ?? inputFormat)
+  const helperText = error && !hideValidationErrors ? error : supportingText
 
   return (
     <>

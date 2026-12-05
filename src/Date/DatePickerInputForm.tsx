@@ -103,6 +103,7 @@ function DatePickerInputForm({
   saveLabel,
   saveLabelDisabled,
   showActions = true,
+  supportingText,
   startDate,
   startLabel,
   uppercase = false,
@@ -127,6 +128,7 @@ function DatePickerInputForm({
   saveLabel?: string
   saveLabelDisabled?: boolean
   showActions?: boolean
+  supportingText?: string
   startDate?: CalendarDate
   startLabel?: string
   uppercase?: boolean
@@ -331,6 +333,7 @@ function DatePickerInputForm({
           }
           placeholder={resolvedPlaceholder}
           returnKeyType={mode === 'range' ? 'next' : undefined}
+          supportingText={supportingText}
           surface={surface}
           testID="react-native-paper-dates-modal-input"
           validRange={validRange}
@@ -350,6 +353,7 @@ function DatePickerInputForm({
               setInvalid((current) => ({ ...current, end: !!error }))
             }
             placeholder={resolvedPlaceholder}
+            supportingText={supportingText}
             surface={surface}
             testID="react-native-paper-dates-modal-input-end"
             validRange={validRange}
@@ -399,6 +403,7 @@ function DateField({
   onValidationError,
   placeholder,
   returnKeyType,
+  supportingText,
   surface,
   testID,
   validRange,
@@ -416,6 +421,7 @@ function DateField({
   onValidationError: (error: string | null) => void
   placeholder: string
   returnKeyType?: 'next'
+  supportingText?: string
   surface: string
   testID: string
   validRange?: ValidRangeType
@@ -438,6 +444,7 @@ function DateField({
         onValidationError={onValidationError}
         placeholder={placeholder}
         returnKeyType={returnKeyType}
+        supportingText={supportingText}
         testID={testID}
         theme={{ colors: { background: surface } }}
         validRange={validRange}

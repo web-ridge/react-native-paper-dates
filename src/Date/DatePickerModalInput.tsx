@@ -64,6 +64,7 @@ type DatePickerModalInputSharedProps = {
   startLabel?: string
   startWeekOnMonday?: boolean
   startYear?: number
+  supportingText?: string
   uppercase?: boolean
   validRange?: ValidRangeType
   visible: boolean
@@ -119,6 +120,7 @@ function DatePickerModalInput(props: DatePickerModalInputProps) {
     startLabel,
     startWeekOnMonday,
     startYear,
+    supportingText,
     uppercase,
     validRange,
     visible,
@@ -303,6 +305,7 @@ function DatePickerModalInput(props: DatePickerModalInputProps) {
               saveLabel={saveLabel}
               saveLabelDisabled={saveLabelDisabled}
               startDate={draftStart}
+              supportingText={supportingText}
               startLabel={startLabel}
               uppercase={resolvedUppercase}
               validRange={validRange}

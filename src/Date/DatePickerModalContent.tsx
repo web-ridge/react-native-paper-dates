@@ -41,6 +41,7 @@ interface DatePickerModalContentBaseProps {
   onRequestInput?: () => void
   saveLabelDisabled?: boolean
   statusBarOnTopOfBackdrop?: boolean
+  supportingText?: string
   uppercase?: boolean
 }
 export interface DatePickerModalContentMultiProps
@@ -249,6 +250,7 @@ export function DatePickerModalContent(
         showActions={!showSheetHeader}
         startDate={state.startDate}
         startLabel={props.startLabel}
+        supportingText={props.supportingText}
         uppercase={uppercase}
         validRange={validRange}
         withDateFormatInLabel={props.withDateFormatInLabel}

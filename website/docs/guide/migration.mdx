@@ -146,7 +146,7 @@ Do not pass `right` or `endAccessory`. The calendar icon uses `endAccessory`. Ch
 
 ### Supporting text
 
-Paper 6 removed `HelperText`. `DatePickerInput` shows the expected date format as supporting text when `supportingText` is omitted. Pass `supportingText=""` to hide it, or pass your own string to replace the format.
+Paper 6 removed `HelperText`. Pass `supportingText` to show text under `DatePickerInput`. The field stays clear when the prop is omitted. A validation error still appears under the field unless `hideValidationErrors` is set.
 
 ```jsx
 // Before

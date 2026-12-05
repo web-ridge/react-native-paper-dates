@@ -303,7 +303,7 @@ it('shows a collapsed title-large range headline that can wrap', async () => {
   expect(style.lineHeight).toBe(28)
 })
 
-it('shows the date format as helper text under the modal fields', async () => {
+it('hides supporting text until a value is passed', async () => {
   const single = await render(
     host(
       <DatePickerModalInput
@@ -316,10 +316,29 @@ it('shows the date format as helper text under the modal fields', async () => {
     )
   )
   expect(
-    single.getByText('MM/DD/YYYY', { exact: true, includeHiddenElements: true })
-  ).toBeTruthy()
+    single.queryByText('MM/DD/YYYY', {
+      exact: true,
+      includeHiddenElements: true,
+    })
+  ).toBeNull()
   expect(single.getByLabelText('Date')).toBeTruthy()
   expect(single.queryByLabelText('Date, mm/dd/yyyy')).toBeNull()
+
+  const withText = await render(
+    host(
+      <DatePickerModalInput
+        locale="en"
+        mode="single"
+        onConfirm={() => null}
+        onDismiss={() => null}
+        supportingText="Use MM/DD/YYYY"
+        visible
+      />
+    )
+  )
+  expect(
+    withText.getByText('Use MM/DD/YYYY', { includeHiddenElements: true })
+  ).toBeTruthy()
 
   const range = await render(
     host(
@@ -328,22 +347,20 @@ it('shows the date format as helper text under the modal fields', async () => {
         mode="range"
         onConfirm={() => null}
         onDismiss={() => null}
+        supportingText="Use MM/DD/YYYY"
         visible
       />
     )
   )
   expect(
-    range.getAllByText('MM/DD/YYYY', {
-      exact: true,
-      includeHiddenElements: true,
-    })
+    range.getAllByText('Use MM/DD/YYYY', { includeHiddenElements: true })
   ).toHaveLength(2)
   expect(range.getByLabelText('Start date')).toBeTruthy()
   expect(range.getByLabelText('End date')).toBeTruthy()
   expect(range.queryByLabelText(/mm\/dd\/yyyy/i)).toBeNull()
 })
 
-it('replaces the format helper with a validation error', async () => {
+it('replaces supporting text with a validation error', async () => {
   const screen = await render(
     host(
       <DatePickerModalInput
@@ -351,13 +368,14 @@ it('replaces the format helper with a validation error', async () => {
         mode="single"
         onConfirm={() => null}
         onDismiss={() => null}
+        supportingText="Use MM/DD/YYYY"
         visible
       />
     )
   )
 
   expect(
-    screen.getByText('MM/DD/YYYY', { exact: true, includeHiddenElements: true })
+    screen.getByText('Use MM/DD/YYYY', { includeHiddenElements: true })
   ).toBeTruthy()
 
   await act(() => {
@@ -375,9 +393,6 @@ it('replaces the format helper with a validation error', async () => {
     })
   ).toBeTruthy()
   expect(
-    screen.queryByText('MM/DD/YYYY', {
-      exact: true,
-      includeHiddenElements: true,
-    })
+    screen.queryByText('Use MM/DD/YYYY', { includeHiddenElements: true })
   ).toBeNull()
 })
