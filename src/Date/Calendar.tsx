@@ -14,10 +14,7 @@ import {
   moveEnabledCalendarDay,
 } from './dateUtils'
 import Month from './Month'
-import MonthCalendar, {
-  type MonthCalendarNav,
-  renderMonthBody,
-} from './MonthCalendar'
+import MonthCalendar, { type MonthCalendarNav } from './MonthCalendar'
 import MonthMenu from './MonthMenu'
 import { pressDate, type PressedDate } from './selection'
 import Swiper from './Swiper'
@@ -97,7 +94,7 @@ function Calendar(
         startYear={props.startYear}
         validRange={props.validRange}
       >
-        {props.children ?? renderMonthBody}
+        {props.children}
       </MonthCalendar>
     )
   }

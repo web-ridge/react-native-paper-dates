@@ -38,7 +38,6 @@ import {
   monthSubheadPaddingBottom,
   monthSubheadPaddingTop,
   monthWeekCount,
-  weekMargin,
 } from './monthLayout'
 import { dayMarks, rangeBounds } from './selection'
 import type {
@@ -502,7 +501,6 @@ const styles = StyleSheet.create({
   week: {
     flexDirection: 'row',
     height: dayCellSize,
-    marginBottom: weekMargin,
   },
   yearButton: {
     alignSelf: 'flex-start',

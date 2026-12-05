@@ -40,8 +40,6 @@ export type MonthCalendarNav = {
 const actionHeight = 36
 const actionPaddingBottom = 12
 const actionPaddingTop = 8
-const headerPaddingBottom = 0
-const menuDividerOffset = 0
 const menuPaddingBottom = 20
 const weekdayGridGap = 16
 const weekdayRowHeight = 24
@@ -54,12 +52,12 @@ const menuHeight =
   actionHeight +
   actionPaddingBottom
 
-export function renderMonthBody(navigation: MonthCalendarNav) {
+function defaultMonthBody(navigation: MonthCalendarNav) {
   return navigation.body
 }
 
 function MonthCalendar({
-  children,
+  children = defaultMonthBody,
   date,
   dateMode,
   disableWeekDays,
@@ -71,7 +69,7 @@ function MonthCalendar({
   startYear,
   validRange,
 }: {
-  children: (navigation: MonthCalendarNav) => ReactNode
+  children?: (navigation: MonthCalendarNav) => ReactNode
   date?: CalendarDate
   dateMode?: 'start' | 'end'
   disableWeekDays?: DisableWeekDaysType
@@ -286,7 +284,6 @@ const styles = StyleSheet.create({
   },
   menu: {
     height: menuHeight,
-    marginTop: headerPaddingBottom - menuDividerOffset,
     paddingBottom: menuPaddingBottom,
   },
   weekdays: {

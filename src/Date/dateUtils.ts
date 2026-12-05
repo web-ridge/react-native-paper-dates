@@ -376,15 +376,7 @@ export function monthFromIndex(
   endYear?: number
 ): { month: number; year: number } {
   const { month, year } = currentCalendarMonth()
-  const absolute =
-    year * 12 + month + (index - getStartAtIndex(startYear, endYear))
-  let nextYear = Math.floor(absolute / 12)
-  let nextMonth = absolute - nextYear * 12
-  if (nextMonth < 0) {
-    nextMonth += 12
-    nextYear -= 1
-  }
-  return { month: nextMonth, year: nextYear }
+  return shiftMonth(year, month, index - getStartAtIndex(startYear, endYear))
 }
 
 export function monthWeekRows(

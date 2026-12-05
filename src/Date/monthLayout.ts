@@ -8,7 +8,6 @@ import {
   dayCellSize,
   defaultEndYear,
   defaultStartYear,
-  estimatedMonthHeight,
   getBeginOffset,
   getGridCount,
   getStartAtIndex,
@@ -32,20 +31,13 @@ export const monthHeaderSingleMarginBottom = dayNamesHeight
 const horizontalMonthChrome =
   calendarControlInset + calendarArrowSize + monthHeaderSingleMarginBottom
 
-const monthHeaderSingleMarginTop = 0
-
-const monthHeaderSingleHeight =
-  monthHeaderSingleMarginTop + monthHeaderSingleMarginBottom
-
 export const monthSubheadPaddingBottom = 12
 export const monthSubheadPaddingTop = 16
 
 export const monthHeaderHeight =
   monthSubheadPaddingTop + 20 + monthSubheadPaddingBottom
 
-export const weekMargin = 0
 const weekPrefixCache = new Map<string, MonthWeeks>()
-const weekSize = dayCellSize + weekMargin
 
 function getIndexCount(
   index: number,
@@ -66,8 +58,7 @@ export function getIndexFromVerticalOffset(
   startYear?: number,
   endYear?: number
 ): number {
-  const target =
-    offset + estimatedMonthHeight * getStartAtIndex(startYear, endYear)
+  const target = offset + getBeginOffset(startYear, endYear)
   let low = getMinIndex(startYear, endYear)
   let high = getMaxIndex(startYear, endYear)
   while (low < high) {
@@ -96,9 +87,11 @@ export function getMonthHeight(
 ): number {
   const calendarHeight = getCalendarHeaderHeight(scrollMode)
   const extraHeight =
-    scrollMode === 'horizontal' ? monthHeaderSingleHeight : monthHeaderHeight
+    scrollMode === 'horizontal'
+      ? monthHeaderSingleMarginBottom
+      : monthHeaderHeight
   const currentMonthHeight =
-    weekSize *
+    dayCellSize *
     (scrollMode === 'horizontal'
       ? maxWeekRows
       : weekRows(index, startWeekOnMonday, startYear, endYear))
@@ -149,10 +142,9 @@ export function getVerticalMonthsOffset(
   endYear?: number
 ) {
   const count = getIndexCount(index, startYear, endYear)
-  const dynamicBeginOffset =
-    estimatedMonthHeight * getStartAtIndex(startYear, endYear)
+  const dynamicBeginOffset = getBeginOffset(startYear, endYear)
   const ob = weeksOffset(index, startWeekOnMonday, startYear, endYear)
-  const monthsHeight = weekSize * ob
+  const monthsHeight = dayCellSize * ob
   const c = monthsHeight + count * (dayNamesHeight + monthHeaderHeight)
 
   return c + dynamicBeginOffset
@@ -195,10 +187,10 @@ function getWeekPrefix(
 }
 
 export const horizontalContentHeight =
-  horizontalMonthChrome + weekSize * maxWeekRows
+  horizontalMonthChrome + dayCellSize * maxWeekRows
 
 export function horizontalMonthScrolls(viewportHeight: number): boolean {
-  return weekSize * maxWeekRows > viewportHeight - horizontalMonthChrome
+  return dayCellSize * maxWeekRows > viewportHeight - horizontalMonthChrome
 }
 
 export function horizontalWeekHeight(daysHeight: number) {

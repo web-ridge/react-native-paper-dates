@@ -87,7 +87,6 @@ const menuHitSlop = {
 }
 
 const screenInset = 8
-const stepperGap = 0
 
 function listenForFocusVisibleInput() {
   if (Platform.OS !== 'web' || typeof window === 'undefined') {
@@ -603,7 +602,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     flexShrink: 1,
-    gap: stepperGap,
     minWidth: 0,
   },
   toolbar: {
