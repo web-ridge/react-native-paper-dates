@@ -89,6 +89,10 @@ function createStyles(colors: AppColors) {
       alignSelf: 'stretch',
       width: '100%',
     },
+    backButton: {
+      marginLeft: -8,
+      marginRight: 0,
+    },
     bar: {
       alignItems: 'center',
       borderBottomColor: colors.outlineVariant,
@@ -159,19 +163,10 @@ function createStyles(colors: AppColors) {
       color: colors.onSurface,
       fontWeight: '700',
     },
-    chipBar: {
-      borderBottomColor: colors.outlineVariant,
-      borderBottomWidth: 1,
-      paddingVertical: 10,
-    },
     chipRow: {
       flexDirection: 'row',
       flexWrap: 'wrap',
       gap: 8,
-    },
-    chipScroll: {
-      gap: 8,
-      paddingHorizontal: 16,
     },
     controls: {
       backgroundColor: colors.surface,
@@ -291,6 +286,34 @@ function createStyles(colors: AppColors) {
       flexDirection: 'row',
       gap: 8,
     },
+    listCard: {
+      backgroundColor: colors.surface,
+      borderColor: colors.outlineVariant,
+      borderRadius: 24,
+      borderWidth: 1,
+      marginHorizontal: 12,
+      overflow: 'hidden',
+      paddingVertical: 4,
+    },
+    listDivider: {
+      marginHorizontal: 16,
+    },
+    listHeading: {
+      marginBottom: 8,
+      marginHorizontal: 28,
+      marginTop: 20,
+    },
+    listItem: {
+      justifyContent: 'center',
+      minHeight: 64,
+      paddingHorizontal: 16,
+      paddingVertical: 10,
+    },
+    listItemRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: 12,
+    },
     localeDialog: {
       alignSelf: 'center',
       maxWidth: 520,
@@ -334,15 +357,6 @@ function createStyles(colors: AppColors) {
     logo: {
       height: 64,
       width: 64,
-    },
-    menuHeading: {
-      color: colors.onSurfaceVariant,
-      fontSize: 12,
-      fontWeight: '500',
-      letterSpacing: 0.5,
-      paddingHorizontal: 16,
-      paddingVertical: 8,
-      textTransform: 'uppercase',
     },
     optionCopy: {
       flex: 1,
@@ -391,6 +405,16 @@ function createStyles(colors: AppColors) {
       alignItems: 'stretch',
       flexDirection: 'row',
       gap: 24,
+    },
+    phoneSection: {
+      backgroundColor: colors.surface,
+      borderColor: colors.outlineVariant,
+      borderRadius: 24,
+      borderWidth: 1,
+      gap: 8,
+      marginHorizontal: 12,
+      paddingBottom: 8,
+      paddingHorizontal: 16,
     },
     screen: {
       backgroundColor: colors.background,

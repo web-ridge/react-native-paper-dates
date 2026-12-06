@@ -1,9 +1,12 @@
-import { type ReactNode, useMemo, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import {
+  BackHandler,
   Image,
   Linking,
+  Platform,
   Pressable,
   ScrollView,
+  type ScrollViewInstance,
   useWindowDimensions,
   View,
 } from 'react-native'
@@ -14,10 +17,10 @@ import {
   Divider,
   Icon,
   IconButton,
-  Menu,
   RadioButton,
   Searchbar,
   Switch,
+  TouchableRipple,
   useTheme,
 } from 'react-native-paper'
 import {
@@ -83,6 +86,7 @@ type ComponentId =
 
 type ComponentSpec = {
   code: string
+  description: string
   docsUrl: string
   group: 'dialog' | 'inline'
   guidelineUrl: string | undefined
@@ -125,6 +129,7 @@ const materialTimeGuidelinesUrl =
 const componentSpecs: ComponentSpec[] = [
   {
     code: 'DatePickerInput',
+    description: 'Text field with a calendar button',
     docsUrl: `${docsBase}/guide/date-picker/input-date-picker`,
     group: 'inline',
     guidelineUrl: materialDateGuidelinesUrl,
@@ -134,6 +139,7 @@ const componentSpecs: ComponentSpec[] = [
   },
   {
     code: 'DatePickerInput · presentation="docked"',
+    description: 'Calendar drops down under the field',
     docsUrl: `${docsBase}/guide/date-picker/docked-date-picker`,
     group: 'inline',
     guidelineUrl: materialDateGuidelinesUrl,
@@ -143,6 +149,7 @@ const componentSpecs: ComponentSpec[] = [
   },
   {
     code: 'TimePicker · inputType="scroll"',
+    description: 'Hour and minute wheels',
     docsUrl: `${docsBase}/guide/time-picker`,
     group: 'inline',
     guidelineUrl: materialTimeGuidelinesUrl,
@@ -152,6 +159,7 @@ const componentSpecs: ComponentSpec[] = [
   },
   {
     code: 'DatePickerModal · mode="single"',
+    description: 'Pick one day',
     docsUrl: `${docsBase}/guide/date-picker/single-date-picker`,
     group: 'dialog',
     guidelineUrl: materialDateGuidelinesUrl,
@@ -161,6 +169,7 @@ const componentSpecs: ComponentSpec[] = [
   },
   {
     code: 'DatePickerModal · mode="range"',
+    description: 'Pick a start and end day',
     docsUrl: `${docsBase}/guide/date-picker/range-date-picker`,
     group: 'dialog',
     guidelineUrl: materialDateGuidelinesUrl,
@@ -170,6 +179,7 @@ const componentSpecs: ComponentSpec[] = [
   },
   {
     code: 'DatePickerModal · mode="multiple"',
+    description: 'Pick several days',
     docsUrl: `${docsBase}/guide/date-picker/multiple-dates-picker`,
     group: 'dialog',
     guidelineUrl: undefined,
@@ -179,6 +189,7 @@ const componentSpecs: ComponentSpec[] = [
   },
   {
     code: 'DatePickerModalInput · mode="single"',
+    description: 'Type one date in a dialog',
     docsUrl: `${docsBase}/guide/date-picker/single-date-input`,
     group: 'dialog',
     guidelineUrl: materialDateGuidelinesUrl,
@@ -188,6 +199,7 @@ const componentSpecs: ComponentSpec[] = [
   },
   {
     code: 'DatePickerModalInput · mode="range"',
+    description: 'Type a start and end date',
     docsUrl: `${docsBase}/guide/date-picker/range-date-input`,
     group: 'dialog',
     guidelineUrl: materialDateGuidelinesUrl,
@@ -197,6 +209,7 @@ const componentSpecs: ComponentSpec[] = [
   },
   {
     code: 'TimePickerModal',
+    description: 'Clock dial for hours and minutes',
     docsUrl: `${docsBase}/guide/time-picker`,
     group: 'dialog',
     guidelineUrl: materialTimeGuidelinesUrl,
@@ -382,7 +395,6 @@ export default function Example({
   const insets = useSafeAreaInsets()
   const [locale, setLocale] = useState('en')
   const [localeQuery, setLocaleQuery] = useState('')
-  const [menuOpen, setMenuOpen] = useState(false)
   const [modalInputDate, setModalInputDate] = useState<Date | undefined>(
     undefined
   )
@@ -390,12 +402,15 @@ export default function Example({
     endDate: undefined,
     startDate: undefined,
   })
+  const listOffset = useRef(0)
+  const listRef = useRef<ScrollViewInstance>(null)
   const [options, setOptions] = useState<Options>({
     disabledDate: false,
     hour24: false,
     monday: false,
     validRange: false,
   })
+  const [phoneScreen, setPhoneScreen] = useState<'detail' | 'list'>('list')
   const [range, setRange] = useState<DateRange>({
     endDate: undefined,
     startDate: undefined,
@@ -554,9 +569,76 @@ export default function Example({
   const specsFor = (group: ComponentSpec['group']) =>
     componentSpecs.filter((item) => item.group === group)
   const optionDisabled = (option: OptionSpec) => option.kind !== spec.kind
+  const openComponent = (id: ComponentId) => {
+    setComponent(id)
+    setPhoneScreen('detail')
+    if (Platform.OS === 'web') {
+      window.history.pushState({ component: id }, '')
+    }
+  }
+  const closeComponent = () => {
+    if (Platform.OS === 'web' && window.history.state?.component) {
+      window.history.back()
+      return
+    }
+    setPhoneScreen('list')
+  }
+  const optionRow = (option: OptionSpec) => (
+    <View key={option.key} style={styles.optionRow}>
+      <View style={styles.optionCopy}>
+        <AppText style={styles.optionLabel}>{option.label}</AppText>
+        <AppText style={styles.optionHint}>{option.hint}</AppText>
+      </View>
+      <Switch
+        aria-label={option.label}
+        disabled={optionDisabled(option)}
+        onValueChange={() => toggleOption(option.key)}
+        value={options[option.key]}
+      />
+    </View>
+  )
+  const showDetail = !wide && phoneScreen === 'detail'
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') {
+      return
+    }
+    const onPopState = (event: PopStateEvent) => {
+      const id: ComponentId | undefined = event.state?.component
+      if (id) {
+        setComponent(id)
+      }
+      setPhoneScreen(id ? 'detail' : 'list')
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  useEffect(() => {
+    if (Platform.OS === 'web' || !showDetail) {
+      return
+    }
+    const subscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        setPhoneScreen('list')
+        return true
+      }
+    )
+    return () => subscription.remove()
+  }, [showDetail])
 
   return (
-    <View style={[styles.screen, !wide && { paddingTop: insets.top }]}>
+    <View
+      style={[
+        styles.screen,
+        !wide && {
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+          paddingTop: insets.top,
+        },
+      ]}
+    >
       {wide ? (
         <ScrollView
           contentContainerStyle={[
@@ -650,22 +732,7 @@ export default function Example({
                   onPress={() => setDialog('locale')}
                 />
                 <AppText style={styles.controlsLabel}>Options</AppText>
-                {optionSpecs.map((option) => (
-                  <View key={option.key} style={styles.optionRow}>
-                    <View style={styles.optionCopy}>
-                      <AppText style={styles.optionLabel}>
-                        {option.label}
-                      </AppText>
-                      <AppText style={styles.optionHint}>{option.hint}</AppText>
-                    </View>
-                    <Switch
-                      aria-label={option.label}
-                      disabled={optionDisabled(option)}
-                      onValueChange={() => toggleOption(option.key)}
-                      value={options[option.key]}
-                    />
-                  </View>
-                ))}
+                {optionSpecs.map(optionRow)}
               </View>
               <View style={[styles.panel, styles.panelWide]}>{card}</View>
             </View>
@@ -673,6 +740,43 @@ export default function Example({
             <SiteFooter wide />
           </View>
         </ScrollView>
+      ) : showDetail ? (
+        <>
+          <View style={styles.bar}>
+            <IconButton
+              accessibilityLabel="Back to components"
+              icon="arrow-left"
+              onPress={closeComponent}
+              style={styles.backButton}
+            />
+            <AppText
+              accessibilityRole="header"
+              numberOfLines={1}
+              style={[styles.barCopy, styles.barTitle]}
+            >
+              {spec.label}
+            </AppText>
+            <HeaderActions onToggleTheme={onToggleTheme} />
+          </View>
+          <ScrollView
+            contentContainerStyle={{ paddingBottom: insets.bottom + 12 }}
+            keyboardShouldPersistTaps="handled"
+          >
+            <View style={[styles.panel, styles.panelNarrow]}>{card}</View>
+            <View style={styles.phoneSection}>
+              <AppText style={styles.controlsLabel}>Locale</AppText>
+              <LocaleField
+                expanded={dialog === 'locale'}
+                locale={locale}
+                onPress={() => setDialog('locale')}
+              />
+              <AppText style={styles.controlsLabel}>Options</AppText>
+              {optionSpecs
+                .filter((option) => !optionDisabled(option))
+                .map(optionRow)}
+            </View>
+          </ScrollView>
+        </>
       ) : (
         <>
           <View style={styles.bar}>
@@ -691,74 +795,58 @@ export default function Example({
             </View>
             <HeaderActions onToggleTheme={onToggleTheme} />
           </View>
-          <View style={styles.chipBar}>
-            <ScrollView
-              contentContainerStyle={styles.chipScroll}
-              horizontal
-              keyboardShouldPersistTaps="handled"
-              showsHorizontalScrollIndicator={false}
-            >
-              <Menu
-                anchor={
-                  <Chip
-                    accessibilityHint="Opens the component list"
-                    icon="chevron-down"
-                    onPress={() => setMenuOpen(true)}
-                  >
-                    {spec.label}
-                  </Chip>
-                }
-                anchorPosition="bottom"
-                onDismiss={() => setMenuOpen(false)}
-                visible={menuOpen}
-              >
-                {(['inline', 'dialog'] as const).map((group) => (
-                  <View key={group}>
-                    <AppText style={styles.menuHeading}>
-                      {group === 'inline' ? 'Inline' : 'Dialog'}
-                    </AppText>
-                    {specsFor(group).map((item) => (
-                      <Menu.Item
-                        key={item.id}
-                        leadingIcon={
-                          item.id === component ? 'check' : undefined
-                        }
-                        onPress={() => {
-                          setComponent(item.id)
-                          setMenuOpen(false)
-                        }}
-                        title={item.label}
-                      />
-                    ))}
-                  </View>
-                ))}
-              </Menu>
-              <Chip
-                accessibilityLabel={`Locale ${localeLabel(locale)}`}
-                icon="web"
-                onPress={() => setDialog('locale')}
-              >
-                {locale}
-              </Chip>
-              {optionSpecs.map((option) => (
-                <Chip
-                  disabled={optionDisabled(option)}
-                  key={option.key}
-                  mode="outlined"
-                  onPress={() => toggleOption(option.key)}
-                  selected={options[option.key]}
-                  showSelectedCheck
-                >
-                  {option.label}
-                </Chip>
-              ))}
-            </ScrollView>
-          </View>
           <ScrollView
             contentContainerStyle={{ paddingBottom: insets.bottom + 12 }}
-            keyboardShouldPersistTaps="handled"
+            onContentSizeChange={() =>
+              listRef.current?.scrollTo({
+                animated: false,
+                y: listOffset.current,
+              })
+            }
+            onScroll={(event) => {
+              listOffset.current = event.nativeEvent.contentOffset.y
+            }}
+            ref={listRef}
+            scrollEventThrottle={16}
           >
-            <View style={[styles.panel, styles.panelNarrow]}>{card}</View>
+            {(['inline', 'dialog'] as const).map((group) => (
+              <View key={group}>
+                <AppText style={[styles.controlsLabel, styles.listHeading]}>
+                  {group === 'inline' ? 'Inline' : 'Dialog'}
+                </AppText>
+                <View style={styles.listCard}>
+                  {specsFor(group).map((item, index) => (
+                    <View key={item.id}>
+                      {index > 0 ? (
+                        <Divider style={styles.listDivider} />
+                      ) : null}
+                      <TouchableRipple
+                        accessibilityHint="Opens the demo"
+                        accessibilityRole="button"
+                        onPress={() => openComponent(item.id)}
+                        style={styles.listItem}
+                      >
+                        <View style={styles.listItemRow}>
+                          <View style={styles.optionCopy}>
+                            <AppText style={styles.optionLabel}>
+                              {item.label}
+                            </AppText>
+                            <AppText style={styles.optionHint}>
+                              {item.description}
+                            </AppText>
+                          </View>
+                          <Icon
+                            color={theme.colors.onSurfaceVariant}
+                            size={24}
+                            source="chevron-right"
+                          />
+                        </View>
+                      </TouchableRipple>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            ))}
             <View style={styles.scrollContent}>
               <Divider style={styles.divider} />
               <SiteFooter wide={false} />
