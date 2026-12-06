@@ -8,10 +8,13 @@ import type { DisableWeekDaysType } from './types'
 import {
   alignIconToFirstWeekday,
   alignTextToLastWeekday,
+  compactTextButtonPadding,
+  iconButtonPadding,
 } from './weekdayColumns'
 
 interface DatePickerModalHeaderProps {
   closeIcon?: string
+  contentInset?: number
   disableWeekDays?: DisableWeekDaysType
   locale: string | undefined
   onDismiss: () => void
@@ -27,7 +30,7 @@ export default function DatePickerModalHeader(
   const color = useHeaderTextColor()
   const theme = useTheme()
 
-  const { closeIcon = 'close', disableWeekDays, locale } = props
+  const { closeIcon = 'close', contentInset, disableWeekDays, locale } = props
   const saveLabel = props.saveLabel || getTranslation(locale, 'save')
 
   return (
@@ -37,11 +40,22 @@ export default function DatePickerModalHeader(
         icon={closeIcon}
         iconColor={color}
         onPress={props.onDismiss}
-        style={[styles.closeButton, alignIconToFirstWeekday(disableWeekDays)]}
+        style={[
+          styles.closeButton,
+          contentInset === undefined
+            ? alignIconToFirstWeekday(disableWeekDays)
+            : { marginStart: contentInset - iconButtonPadding },
+        ]}
         testID="react-native-paper-dates-close"
       />
       <View style={sharedStyles.root} />
-      <View style={alignTextToLastWeekday(disableWeekDays)}>
+      <View
+        style={
+          contentInset === undefined
+            ? alignTextToLastWeekday(disableWeekDays)
+            : { marginEnd: contentInset - compactTextButtonPadding }
+        }
+      >
         <Button
           disabled={props.saveLabelDisabled ?? false}
           mode="text"

@@ -370,6 +370,60 @@ it('focuses the first field when it opens in input display mode', async () => {
   }
 })
 
+it('insets the landscape edit header, close, save and divider like the field', async () => {
+  const saved = Dimensions.get('window')
+  const open = async (width: number, height: number) => {
+    await act(async () => {
+      Dimensions.set({
+        screen: { fontScale: 1, height, scale: 2, width },
+        window: { fontScale: 1, height, scale: 2, width },
+      })
+    })
+    const screen = await render(
+      <SafeAreaProvider
+        initialMetrics={{
+          frame: { height, width, x: 0, y: 0 },
+          insets: { bottom: 0, left: 0, right: 0, top: 0 },
+        }}
+      >
+        <DatePickerModalContent
+          date={new Date(2026, 11, 3)}
+          displayMode="input"
+          locale="en"
+          mode="single"
+          onConfirm={() => null}
+          onDismiss={() => null}
+        />
+      </SafeAreaProvider>
+    )
+    let closeNode = screen.getByLabelText('Close').parent
+    while (
+      closeNode &&
+      StyleSheet.flatten(closeNode.props.style)?.marginStart === undefined
+    ) {
+      closeNode = closeNode.parent
+    }
+    const closeStart = StyleSheet.flatten(closeNode?.props.style)?.marginStart
+    const divider = screen.container.queryAll(
+      (node) =>
+        StyleSheet.flatten(node.props.style)?.marginHorizontal === 24 &&
+        StyleSheet.flatten(node.props.style)?.height !== undefined
+    ).length
+    await screen.unmount()
+    return { closeStart, divider }
+  }
+  try {
+    expect(await open(844, 390)).toEqual({ closeStart: 16, divider: 1 })
+    const portrait = await open(390, 844)
+    expect(portrait.closeStart).not.toBe(16)
+    expect(portrait.divider).toBe(0)
+  } finally {
+    await act(async () => {
+      Dimensions.set({ screen: saved, window: saved })
+    })
+  }
+})
+
 it('warns when cancel and confirm labels fall back for an unregistered locale', async () => {
   const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined)
   try {

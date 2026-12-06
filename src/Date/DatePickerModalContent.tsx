@@ -4,6 +4,7 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
+  useWindowDimensions,
   View,
   type ViewStyle,
 } from 'react-native'
@@ -85,6 +86,7 @@ export function DatePickerModalContent(
     | DatePickerModalContentMultiProps
 ) {
   const insets = useSafeAreaInsets()
+  const windowSize = useWindowDimensions()
   const isLargeScreen = useIsLargeScreen()
   const theme = useTheme()
 
@@ -162,6 +164,7 @@ export function DatePickerModalContent(
 
   const showFooter = isLargeScreen || cardLayout
   const showSheetHeader = !isLargeScreen && !cardLayout
+  const phoneLandscape = showSheetHeader && windowSize.width > windowSize.height
 
   const horizontalInset = showSheetHeader
     ? { paddingLeft: insets.left, paddingRight: insets.right }
@@ -246,6 +249,7 @@ export function DatePickerModalContent(
         endDate={state.endDate}
         endLabel={props.endLabel}
         inputEnabled={props.inputEnabled}
+        insetDivider={phoneLandscape}
         label={props.label}
         locale={locale}
         mode={mode}
@@ -281,6 +285,7 @@ export function DatePickerModalContent(
           />
           <DatePickerModalHeader
             closeIcon={props.closeIcon}
+            contentInset={phoneLandscape ? formInset : undefined}
             disableWeekDays={disableWeekDays}
             locale={locale}
             onDismiss={onDismiss}
@@ -460,6 +465,8 @@ function CalendarFrame({
     </ScrollView>
   )
 }
+
+const formInset = 24
 
 const styles = StyleSheet.create({
   action: {

@@ -91,6 +91,7 @@ function DatePickerInputForm({
   endDate,
   endLabel,
   inputEnabled,
+  insetDivider = false,
   label,
   locale,
   mode,
@@ -116,6 +117,7 @@ function DatePickerInputForm({
   endDate?: CalendarDate
   endLabel?: string
   inputEnabled?: boolean
+  insetDivider?: boolean
   label?: string
   locale: string
   mode: 'range' | 'single'
@@ -315,7 +317,12 @@ function DatePickerInputForm({
               testID="react-native-paper-dates-modal-input-calendar"
             />
           </View>
-          <Divider style={{ backgroundColor: theme.colors.outlineVariant }} />
+          <Divider
+            style={[
+              { backgroundColor: theme.colors.outlineVariant },
+              insetDivider && styles.insetDivider,
+            ]}
+          />
         </View>
       </View>
       <View style={styles.fields}>
@@ -505,6 +512,9 @@ const styles = StyleSheet.create({
     height: 48,
     margin: 0,
     width: 48,
+  },
+  insetDivider: {
+    marginHorizontal: 24,
   },
   rangeHeadline: {
     lineHeight: 28,
