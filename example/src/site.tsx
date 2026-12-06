@@ -182,6 +182,9 @@ function createStyles(colors: AppColors) {
       padding: 20,
       width: 400,
     },
+    controlsGroup: {
+      gap: 8,
+    },
     controlsLabel: {
       color: colors.onSurfaceVariant,
       fontSize: 12,
@@ -340,13 +343,6 @@ function createStyles(colors: AppColors) {
       paddingHorizontal: 16,
       paddingVertical: 8,
       textTransform: 'uppercase',
-    },
-    menuItem: {
-      maxWidth: 280,
-      minWidth: 280,
-    },
-    menuItemContent: {
-      flex: 1,
     },
     optionCopy: {
       flex: 1,

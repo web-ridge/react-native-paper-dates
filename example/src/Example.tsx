@@ -348,12 +348,7 @@ function PreviewCard({
             Opens full screen on phones and as a centered dialog on larger
             screens.
           </AppText>
-          <Button
-            icon="open-in-new"
-            mode="filled"
-            onPress={onOpen}
-            style={styles.actionButton}
-          >
+          <Button mode="filled" onPress={onOpen} style={styles.actionButton}>
             Open picker
           </Button>
         </>
@@ -635,7 +630,7 @@ export default function Example({
             <View style={styles.panes}>
               <View style={styles.controls}>
                 {(['inline', 'dialog'] as const).map((group) => (
-                  <View key={group}>
+                  <View key={group} style={styles.controlsGroup}>
                     <AppText style={styles.controlsLabel}>
                       {group === 'inline' ? 'Inline' : 'Dialog'}
                     </AppText>
@@ -732,7 +727,6 @@ export default function Example({
                     </AppText>
                     {specsFor(group).map((item) => (
                       <Menu.Item
-                        contentStyle={styles.menuItemContent}
                         key={item.id}
                         leadingIcon={
                           item.id === component ? 'check' : undefined
@@ -741,11 +735,7 @@ export default function Example({
                           setComponent(item.id)
                           setMenuOpen(false)
                         }}
-                        style={styles.menuItem}
                         title={item.label}
-                        trailingIcon={
-                          group === 'dialog' ? 'open-in-new' : undefined
-                        }
                       />
                     ))}
                   </View>
