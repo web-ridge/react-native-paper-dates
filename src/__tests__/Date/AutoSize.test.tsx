@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react-native'
-import { act } from 'react'
-import { StyleSheet, Text } from 'react-native'
+import { act, useState } from 'react'
+import { Dimensions, StyleSheet, Text } from 'react-native'
 
 import AutoSizer from '../../Date/AutoSizer'
 
@@ -64,4 +64,37 @@ it('renders with initialLayout before the first layout, then follows the measure
   })
 
   expect(getByText('320x640')).toBeTruthy()
+})
+
+it('keeps its children mounted across resizes and remounts them on rotation', async () => {
+  const saved = Dimensions.get('window')
+  const resize = (width: number, height: number) =>
+    act(() => {
+      Dimensions.set({
+        screen: { fontScale: 1, height, scale: 2, width },
+        window: { fontScale: 1, height, scale: 2, width },
+      })
+    })
+  let mounts = 0
+  function Child() {
+    useState(() => {
+      mounts += 1
+      return null
+    })
+    return null
+  }
+  try {
+    await resize(390, 844)
+    await render(<AutoSizer>{() => <Child />}</AutoSizer>)
+    expect(mounts).toBe(1)
+    await resize(400, 844)
+    await resize(420, 800)
+    expect(mounts).toBe(1)
+    await resize(844, 390)
+    expect(mounts).toBe(2)
+  } finally {
+    await act(() => {
+      Dimensions.set({ screen: saved, window: saved })
+    })
+  }
 })

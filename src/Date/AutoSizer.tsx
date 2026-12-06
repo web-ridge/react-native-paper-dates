@@ -25,7 +25,7 @@ export default function AutoSizer({
 
   const [measured, setMeasured] = useState<MeasuredLayout | null>(null)
 
-  const windowKey = `${windowWidth}x${windowHeight}`
+  const windowKey = windowWidth > windowHeight ? 'landscape' : 'portrait'
 
   const measuredReady =
     measured &&
