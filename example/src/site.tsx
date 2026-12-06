@@ -43,46 +43,6 @@ export function AppText(props: ComponentProps<typeof Text>) {
   return <Text {...props} maxFontSizeMultiplier={maxFontSizeMultiplier} />
 }
 
-type ExternalLinkProps = {
-  accessibilityLabel: string
-  hitSlop?: number
-  label: string
-  url: string
-}
-
-export function ExternalLink({
-  accessibilityLabel,
-  hitSlop,
-  label,
-  url,
-}: ExternalLinkProps) {
-  const styles = useAppStyles()
-  const theme = useTheme()
-
-  return (
-    <Pressable
-      accessibilityLabel={accessibilityLabel}
-      accessibilityRole="link"
-      hitSlop={hitSlop}
-      onPress={() => Linking.openURL(url)}
-    >
-      {(state: PressableStateCallbackType & { hovered?: boolean }) => (
-        <View style={styles.externalLink}>
-          <AppText
-            style={[
-              styles.externalLinkText,
-              (state.hovered || state.pressed) && styles.externalLinkTextActive,
-            ]}
-          >
-            {label}
-          </AppText>
-          <Icon color={theme.colors.primary} size={16} source="open-in-new" />
-        </View>
-      )}
-    </Pressable>
-  )
-}
-
 function createStyles(colors: AppColors) {
   return StyleSheet.create({
     actionButton: {
@@ -486,9 +446,80 @@ function createStyles(colors: AppColors) {
   })
 }
 
+export const darkTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: '#111418',
+    onBackground: '#E2E2E5',
+    onPrimary: '#04305F',
+    onPrimaryContainer: '#D6E3FF',
+    onSecondary: '#283041',
+    onSecondaryContainer: '#DAE2F9',
+    onSurface: '#E2E2E5',
+    onSurfaceVariant: '#C3C6CF',
+    outline: '#8D9199',
+    outlineVariant: '#43474E',
+    primary: '#A9C7FF',
+    primaryContainer: '#254777',
+    secondary: '#BEC6DC',
+    secondaryContainer: '#3E4758',
+    surface: '#1A1C1E',
+    surfaceBright: '#37393E',
+    surfaceContainer: '#1D2024',
+    surfaceContainerHigh: '#282A2F',
+    surfaceContainerHighest: '#33353A',
+    surfaceContainerLow: '#191C20',
+    surfaceContainerLowest: '#0C0E13',
+    surfaceDim: '#111318',
+    surfaceVariant: '#43474E',
+  },
+}
+
 export const docsBase = 'https://web-ridge.github.io/react-native-paper-dates'
 
 export const docsUrl = `${docsBase}/`
+
+export function ExternalLink({
+  accessibilityLabel,
+  hitSlop,
+  label,
+  url,
+}: ExternalLinkProps) {
+  const styles = useAppStyles()
+  const theme = useTheme()
+
+  return (
+    <Pressable
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole="link"
+      hitSlop={hitSlop}
+      onPress={() => Linking.openURL(url)}
+    >
+      {(state: PressableStateCallbackType & { hovered?: boolean }) => (
+        <View style={styles.externalLink}>
+          <AppText
+            style={[
+              styles.externalLinkText,
+              (state.hovered || state.pressed) && styles.externalLinkTextActive,
+            ]}
+          >
+            {label}
+          </AppText>
+          <Icon color={theme.colors.primary} size={16} source="open-in-new" />
+        </View>
+      )}
+    </Pressable>
+  )
+}
+
+type ExternalLinkProps = {
+  accessibilityLabel: string
+  hitSlop?: number
+  label: string
+  url: string
+}
+
 type FooterColumn = {
   links: { label: string; url: string }[]
   title: string
@@ -549,43 +580,8 @@ const footerColumns: FooterColumn[] = [
     title: 'Support',
   },
 ]
-export const wideBreakpoint = 960
-
-const maxFontSizeMultiplier = 1.5
-
-type WideProps = { wide: boolean }
 
 export const githubUrl = 'https://github.com/web-ridge/react-native-paper-dates'
-
-export const darkTheme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    background: '#111418',
-    onBackground: '#E2E2E5',
-    onPrimary: '#04305F',
-    onPrimaryContainer: '#D6E3FF',
-    onSecondary: '#283041',
-    onSecondaryContainer: '#DAE2F9',
-    onSurface: '#E2E2E5',
-    onSurfaceVariant: '#C3C6CF',
-    outline: '#8D9199',
-    outlineVariant: '#43474E',
-    primary: '#A9C7FF',
-    primaryContainer: '#254777',
-    secondary: '#BEC6DC',
-    secondaryContainer: '#3E4758',
-    surface: '#1A1C1E',
-    surfaceBright: '#37393E',
-    surfaceContainer: '#1D2024',
-    surfaceContainerHigh: '#282A2F',
-    surfaceContainerHighest: '#33353A',
-    surfaceContainerLow: '#191C20',
-    surfaceContainerLowest: '#0C0E13',
-    surfaceDim: '#111318',
-    surfaceVariant: '#43474E',
-  },
-}
 
 export const lightTheme = {
   ...LightTheme,
@@ -657,6 +653,7 @@ export function SiteFooter({ wide }: WideProps) {
     </View>
   )
 }
+
 export function useAppStyles() {
   const {
     colors: {
@@ -695,3 +692,9 @@ export function useAppStyles() {
     ]
   )
 }
+
+type WideProps = { wide: boolean }
+
+const maxFontSizeMultiplier = 1.5
+
+export const wideBreakpoint = 960

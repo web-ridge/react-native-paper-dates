@@ -30,39 +30,22 @@ import {
   TimePicker,
   TimePickerModal,
 } from 'react-native-paper-dates'
-import 'react-native-paper-dates/translations/ar'
-import 'react-native-paper-dates/translations/ca'
-import 'react-native-paper-dates/translations/cs'
-import 'react-native-paper-dates/translations/da'
-import 'react-native-paper-dates/translations/de'
-import 'react-native-paper-dates/translations/el'
-import 'react-native-paper-dates/translations/enGB'
-import 'react-native-paper-dates/translations/es'
-import 'react-native-paper-dates/translations/fi'
-import 'react-native-paper-dates/translations/fr'
-import 'react-native-paper-dates/translations/he'
-import 'react-native-paper-dates/translations/hi'
-import 'react-native-paper-dates/translations/id'
-import 'react-native-paper-dates/translations/it'
-import 'react-native-paper-dates/translations/ja'
-import 'react-native-paper-dates/translations/ko'
-import 'react-native-paper-dates/translations/nl'
-import 'react-native-paper-dates/translations/noNO'
-import 'react-native-paper-dates/translations/pl'
-import 'react-native-paper-dates/translations/pt'
-import 'react-native-paper-dates/translations/ro'
-import 'react-native-paper-dates/translations/ru'
-import 'react-native-paper-dates/translations/sv'
-import 'react-native-paper-dates/translations/th'
-import 'react-native-paper-dates/translations/tr'
-import 'react-native-paper-dates/translations/ukUA'
-import 'react-native-paper-dates/translations/zh'
-import 'react-native-paper-dates/translations/zhTW'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { localeCatalog, localeCompactLabel, localeLabel } from './locales'
+import {
+  type ComponentId,
+  componentSpecs,
+  type ComponentSpec,
+  isComponentId,
+  materialDateGuidelinesUrl,
+  materialTimeGuidelinesUrl,
+  type Options,
+  optionSpecs,
+  type OptionSpec,
+} from './playground'
 import {
   AppText,
-  docsBase,
   docsUrl,
   ExternalLink,
   githubUrl,
@@ -73,183 +56,9 @@ import {
 
 const libraryVersion = '__LIBRARY_VERSION__'
 
-type ComponentId =
-  | 'dateInput'
-  | 'docked'
-  | 'modalInput'
-  | 'modalInputRange'
-  | 'multi'
-  | 'range'
-  | 'scrollTime'
-  | 'single'
-  | 'time'
-
-type ComponentSpec = {
-  code: string
-  description: string
-  docsUrl: string
-  group: 'dialog' | 'inline'
-  guidelineUrl: string | undefined
-  id: ComponentId
-  kind: 'date' | 'time'
-  label: string
-}
-
 type DateRange = {
   endDate: Date | undefined
   startDate: Date | undefined
-}
-
-type Options = {
-  disabledDate: boolean
-  hour24: boolean
-  monday: boolean
-  validRange: boolean
-}
-
-type OptionSpec = {
-  hint: string
-  key: keyof Options
-  kind: 'date' | 'time'
-  label: string
-}
-
-type PreviewContent = {
-  control?: ReactNode
-  detail?: string
-  value: string
-}
-
-const materialDateGuidelinesUrl =
-  'https://m3.material.io/components/date-pickers/guidelines'
-
-const materialTimeGuidelinesUrl =
-  'https://m3.material.io/components/time-pickers/guidelines'
-
-const componentSpecs: ComponentSpec[] = [
-  {
-    code: 'DatePickerInput',
-    description: 'Text field with a calendar button',
-    docsUrl: `${docsBase}/guide/date-picker/input-date-picker`,
-    group: 'inline',
-    guidelineUrl: materialDateGuidelinesUrl,
-    id: 'dateInput',
-    kind: 'date',
-    label: 'Date input',
-  },
-  {
-    code: 'DatePickerInput · presentation="docked"',
-    description: 'Calendar drops down under the field',
-    docsUrl: `${docsBase}/guide/date-picker/docked-date-picker`,
-    group: 'inline',
-    guidelineUrl: materialDateGuidelinesUrl,
-    id: 'docked',
-    kind: 'date',
-    label: 'Docked date',
-  },
-  {
-    code: 'TimePicker · inputType="scroll"',
-    description: 'Hour and minute wheels',
-    docsUrl: `${docsBase}/guide/time-picker`,
-    group: 'inline',
-    guidelineUrl: materialTimeGuidelinesUrl,
-    id: 'scrollTime',
-    kind: 'time',
-    label: 'Scroll time',
-  },
-  {
-    code: 'DatePickerModal · mode="single"',
-    description: 'Pick one day',
-    docsUrl: `${docsBase}/guide/date-picker/single-date-picker`,
-    group: 'dialog',
-    guidelineUrl: materialDateGuidelinesUrl,
-    id: 'single',
-    kind: 'date',
-    label: 'Single date',
-  },
-  {
-    code: 'DatePickerModal · mode="range"',
-    description: 'Pick a start and end day',
-    docsUrl: `${docsBase}/guide/date-picker/range-date-picker`,
-    group: 'dialog',
-    guidelineUrl: materialDateGuidelinesUrl,
-    id: 'range',
-    kind: 'date',
-    label: 'Date range',
-  },
-  {
-    code: 'DatePickerModal · mode="multiple"',
-    description: 'Pick several days',
-    docsUrl: `${docsBase}/guide/date-picker/multiple-dates-picker`,
-    group: 'dialog',
-    guidelineUrl: undefined,
-    id: 'multi',
-    kind: 'date',
-    label: 'Multiple dates',
-  },
-  {
-    code: 'DatePickerModalInput · mode="single"',
-    description: 'Type one date in a dialog',
-    docsUrl: `${docsBase}/guide/date-picker/single-date-input`,
-    group: 'dialog',
-    guidelineUrl: materialDateGuidelinesUrl,
-    id: 'modalInput',
-    kind: 'date',
-    label: 'Single date input',
-  },
-  {
-    code: 'DatePickerModalInput · mode="range"',
-    description: 'Type a start and end date',
-    docsUrl: `${docsBase}/guide/date-picker/range-date-input`,
-    group: 'dialog',
-    guidelineUrl: materialDateGuidelinesUrl,
-    id: 'modalInputRange',
-    kind: 'date',
-    label: 'Date range input',
-  },
-  {
-    code: 'TimePickerModal',
-    description: 'Clock dial for hours and minutes',
-    docsUrl: `${docsBase}/guide/time-picker`,
-    group: 'dialog',
-    guidelineUrl: materialTimeGuidelinesUrl,
-    id: 'time',
-    kind: 'time',
-    label: 'Dial time',
-  },
-]
-
-const optionSpecs: OptionSpec[] = [
-  {
-    hint: '5 days back to 30 days ahead',
-    key: 'validRange',
-    kind: 'date',
-    label: 'Valid range',
-  },
-  {
-    hint: 'Blocks the day 5 days from today',
-    key: 'disabledDate',
-    kind: 'date',
-    label: 'Disabled date',
-  },
-  {
-    hint: 'Calendars only',
-    key: 'monday',
-    kind: 'date',
-    label: 'Start week on Monday',
-  },
-  {
-    hint: 'Off follows the locale',
-    key: 'hour24',
-    kind: 'time',
-    label: '24-hour clock',
-  },
-]
-
-function daysFromToday(days: number) {
-  const date = new Date()
-  date.setDate(date.getDate() + days)
-  return date
 }
 
 function dayCount({ endDate, startDate }: DateRange) {
@@ -260,124 +69,10 @@ function dayCount({ endDate, startDate }: DateRange) {
   return `${days} ${days === 1 ? 'day' : 'days'}`
 }
 
-function HeaderActions({ onToggleTheme }: { onToggleTheme: () => void }) {
-  const styles = useAppStyles()
-  const theme = useTheme()
-
-  return (
-    <View style={styles.headerActions}>
-      <IconButton
-        accessibilityLabel="GitHub"
-        icon="github"
-        iconColor={theme.colors.primary}
-        mode="outlined"
-        onPress={() => Linking.openURL(githubUrl)}
-        style={styles.themeToggle}
-      />
-      <IconButton
-        accessibilityLabel={
-          theme.dark ? 'Switch to light theme' : 'Switch to dark theme'
-        }
-        icon={theme.dark ? 'weather-sunny' : 'weather-night'}
-        iconColor={theme.colors.primary}
-        mode="outlined"
-        onPress={onToggleTheme}
-        style={styles.themeToggle}
-      />
-    </View>
-  )
-}
-
-function LocaleField({
-  expanded,
-  locale,
-  onPress,
-}: {
-  expanded: boolean
-  locale: string
-  onPress: () => void
-}) {
-  const styles = useAppStyles()
-  const theme = useTheme()
-
-  return (
-    <Pressable
-      accessibilityHint="Opens a list of locales"
-      accessibilityLabel={`Locale ${localeLabel(locale)}`}
-      accessibilityRole="button"
-      accessibilityState={{ expanded }}
-      onPress={onPress}
-      style={styles.localeTrigger}
-    >
-      <Icon color={theme.colors.primary} size={18} source="web" />
-      <View style={styles.localeValueBlock}>
-        <AppText style={styles.localeOverline}>Locale</AppText>
-        <AppText
-          ellipsizeMode="tail"
-          numberOfLines={1}
-          style={styles.localeValue}
-        >
-          {localeCompactLabel(locale)}
-        </AppText>
-      </View>
-      <Icon color={theme.colors.onSurface} size={18} source="chevron-down" />
-    </Pressable>
-  )
-}
-
-function PreviewCard({
-  content,
-  onOpen,
-  spec,
-}: {
-  content: PreviewContent
-  onOpen: () => void
-  spec: ComponentSpec
-}) {
-  const styles = useAppStyles()
-
-  return (
-    <View style={styles.card}>
-      <View style={styles.cardHeader}>
-        <View style={styles.cardCopy}>
-          <AppText style={styles.cardTitle} variant="titleMedium">
-            {spec.label}
-          </AppText>
-          <AppText style={styles.cardCode}>{spec.code}</AppText>
-        </View>
-      </View>
-      <View style={styles.valueBox}>
-        <AppText style={styles.valueLabel}>Selected</AppText>
-        <AppText style={styles.valueText}>{content.value}</AppText>
-        {content.detail ? (
-          <AppText style={styles.valueDetail}>{content.detail}</AppText>
-        ) : null}
-      </View>
-      {spec.group === 'inline' ? (
-        content.control
-      ) : (
-        <Button mode="filled" onPress={onOpen} style={styles.actionButton}>
-          Open picker
-        </Button>
-      )}
-      <View style={styles.cardLinks}>
-        <ExternalLink
-          accessibilityLabel={`Documentation for ${spec.label}`}
-          label="Docs"
-          url={spec.docsUrl}
-        />
-        {spec.guidelineUrl ? (
-          <ExternalLink
-            accessibilityLabel={`Material guidelines for ${spec.label}`}
-            label="Material guidelines"
-            url={spec.guidelineUrl}
-          />
-        ) : (
-          <AppText style={styles.cardCode}>Unique to this library</AppText>
-        )}
-      </View>
-    </View>
-  )
+function daysFromToday(days: number) {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return date
 }
 
 export default function Example({
@@ -393,6 +88,8 @@ export default function Example({
   const { height, width } = useWindowDimensions()
   const [inputDate, setInputDate] = useState<Date | undefined>(undefined)
   const insets = useSafeAreaInsets()
+  const listOffset = useRef(0)
+  const listRef = useRef<ScrollViewInstance>(null)
   const [locale, setLocale] = useState('en')
   const [localeQuery, setLocaleQuery] = useState('')
   const [modalInputDate, setModalInputDate] = useState<Date | undefined>(
@@ -402,8 +99,6 @@ export default function Example({
     endDate: undefined,
     startDate: undefined,
   })
-  const listOffset = useRef(0)
-  const listRef = useRef<ScrollViewInstance>(null)
   const [options, setOptions] = useState<Options>({
     disabledDate: false,
     hour24: false,
@@ -577,25 +272,23 @@ export default function Example({
     }
   }
   const closeComponent = () => {
-    if (Platform.OS === 'web' && window.history.state?.component) {
+    if (
+      Platform.OS === 'web' &&
+      isComponentId(window.history.state?.component)
+    ) {
       window.history.back()
       return
     }
     setPhoneScreen('list')
   }
   const optionRow = (option: OptionSpec) => (
-    <View key={option.key} style={styles.optionRow}>
-      <View style={styles.optionCopy}>
-        <AppText style={styles.optionLabel}>{option.label}</AppText>
-        <AppText style={styles.optionHint}>{option.hint}</AppText>
-      </View>
-      <Switch
-        aria-label={option.label}
-        disabled={optionDisabled(option)}
-        onValueChange={() => toggleOption(option.key)}
-        value={options[option.key]}
-      />
-    </View>
+    <OptionRow
+      disabled={optionDisabled(option)}
+      key={option.key}
+      onToggle={() => toggleOption(option.key)}
+      option={option}
+      value={options[option.key]}
+    />
   )
   const showDetail = !wide && phoneScreen === 'detail'
 
@@ -604,11 +297,13 @@ export default function Example({
       return
     }
     const onPopState = (event: PopStateEvent) => {
-      const id: ComponentId | undefined = event.state?.component
-      if (id) {
+      const id = event.state?.component
+      if (isComponentId(id)) {
         setComponent(id)
+        setPhoneScreen('detail')
+        return
       }
-      setPhoneScreen(id ? 'detail' : 'list')
+      setPhoneScreen('list')
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
@@ -981,6 +676,7 @@ export default function Example({
     </View>
   )
 }
+
 function formatTime(time: TimeValue, formatter: Intl.DateTimeFormat) {
   if (time.hours === undefined || time.minutes === undefined) {
     return 'No time selected.'
@@ -989,185 +685,162 @@ function formatTime(time: TimeValue, formatter: Intl.DateTimeFormat) {
   timeDate.setHours(time.hours, time.minutes, 0, 0)
   return formatter.format(timeDate)
 }
-function localeByCode(code: string) {
-  return localeCatalog.find((locale) => locale.code === code)
+
+function HeaderActions({ onToggleTheme }: { onToggleTheme: () => void }) {
+  const styles = useAppStyles()
+  const theme = useTheme()
+
+  return (
+    <View style={styles.headerActions}>
+      <IconButton
+        accessibilityLabel="GitHub"
+        icon="github"
+        iconColor={theme.colors.primary}
+        mode="outlined"
+        onPress={() => Linking.openURL(githubUrl)}
+        style={styles.themeToggle}
+      />
+      <IconButton
+        accessibilityLabel={
+          theme.dark ? 'Switch to light theme' : 'Switch to dark theme'
+        }
+        icon={theme.dark ? 'weather-sunny' : 'weather-night'}
+        iconColor={theme.colors.primary}
+        mode="outlined"
+        onPress={onToggleTheme}
+        style={styles.themeToggle}
+      />
+    </View>
+  )
 }
 
-function localeCompactLabel(code: string) {
-  const locale = localeByCode(code)
-  if (!locale) {
-    return code
-  }
-  if (locale.native) {
-    return `${code} \u00b7 \u2068${locale.native}\u2069`
-  }
-  return `${code} — ${locale.english}`
+function LocaleField({
+  expanded,
+  locale,
+  onPress,
+}: {
+  expanded: boolean
+  locale: string
+  onPress: () => void
+}) {
+  const styles = useAppStyles()
+  const theme = useTheme()
+
+  return (
+    <Pressable
+      accessibilityHint="Opens a list of locales"
+      accessibilityLabel={`Locale ${localeLabel(locale)}`}
+      accessibilityRole="button"
+      accessibilityState={{ expanded }}
+      onPress={onPress}
+      style={styles.localeTrigger}
+    >
+      <Icon color={theme.colors.primary} size={18} source="web" />
+      <View style={styles.localeValueBlock}>
+        <AppText style={styles.localeOverline}>Locale</AppText>
+        <AppText
+          ellipsizeMode="tail"
+          numberOfLines={1}
+          style={styles.localeValue}
+        >
+          {localeCompactLabel(locale)}
+        </AppText>
+      </View>
+      <Icon color={theme.colors.onSurface} size={18} source="chevron-down" />
+    </Pressable>
+  )
 }
 
-function localeLabel(code: string) {
-  const locale = localeByCode(code)
-  if (!locale) {
-    return code
-  }
-  if (
-    locale.native &&
-    locale.native.localeCompare(locale.english, undefined, {
-      sensitivity: 'accent',
-    }) !== 0
-  ) {
-    return `${code} — ${locale.english} \u00b7 \u2068${locale.native}\u2069`
-  }
-  return `${code} — ${locale.english}`
+function OptionRow({
+  disabled,
+  onToggle,
+  option,
+  value,
+}: {
+  disabled: boolean
+  onToggle: () => void
+  option: OptionSpec
+  value: boolean
+}) {
+  const styles = useAppStyles()
+
+  return (
+    <View style={styles.optionRow}>
+      <View style={styles.optionCopy}>
+        <AppText style={styles.optionLabel}>{option.label}</AppText>
+        <AppText style={styles.optionHint}>{option.hint}</AppText>
+      </View>
+      <Switch
+        aria-label={option.label}
+        disabled={disabled}
+        onValueChange={onToggle}
+        value={value}
+      />
+    </View>
+  )
 }
 
-type LocaleOption = {
-  code: string
-  english: string
-  native?: string
+function PreviewCard({
+  content,
+  onOpen,
+  spec,
+}: {
+  content: PreviewContent
+  onOpen: () => void
+  spec: ComponentSpec
+}) {
+  const styles = useAppStyles()
+
+  return (
+    <View style={styles.card}>
+      <View style={styles.cardHeader}>
+        <View style={styles.cardCopy}>
+          <AppText style={styles.cardTitle} variant="titleMedium">
+            {spec.label}
+          </AppText>
+          <AppText style={styles.cardCode}>{spec.code}</AppText>
+        </View>
+      </View>
+      <View style={styles.valueBox}>
+        <AppText style={styles.valueLabel}>Selected</AppText>
+        <AppText style={styles.valueText}>{content.value}</AppText>
+        {content.detail ? (
+          <AppText style={styles.valueDetail}>{content.detail}</AppText>
+        ) : null}
+      </View>
+      {spec.group === 'inline' ? (
+        content.control
+      ) : (
+        <Button mode="filled" onPress={onOpen} style={styles.actionButton}>
+          Open picker
+        </Button>
+      )}
+      <View style={styles.cardLinks}>
+        <ExternalLink
+          accessibilityLabel={`Documentation for ${spec.label}`}
+          label="Docs"
+          url={spec.docsUrl}
+        />
+        {spec.guidelineUrl ? (
+          <ExternalLink
+            accessibilityLabel={`Material guidelines for ${spec.label}`}
+            label="Material guidelines"
+            url={spec.guidelineUrl}
+          />
+        ) : (
+          <AppText style={styles.cardCode}>Unique to this library</AppText>
+        )}
+      </View>
+    </View>
+  )
 }
 
-const localeCatalog: LocaleOption[] = [
-  {
-    code: 'ar',
-    english: 'Arabic',
-    native: 'العربية',
-  },
-  {
-    code: 'ca',
-    english: 'Catalan',
-    native: 'català',
-  },
-  {
-    code: 'cs',
-    english: 'Czech',
-    native: 'čeština',
-  },
-  {
-    code: 'da',
-    english: 'Danish',
-    native: 'dansk',
-  },
-  {
-    code: 'de',
-    english: 'German',
-    native: 'Deutsch',
-  },
-  {
-    code: 'el',
-    english: 'Greek',
-    native: 'Ελληνικά',
-  },
-  { code: 'en', english: 'English' },
-  {
-    code: 'en-GB',
-    english: 'English (United Kingdom)',
-  },
-  {
-    code: 'es',
-    english: 'Spanish',
-    native: 'español',
-  },
-  {
-    code: 'fi',
-    english: 'Finnish',
-    native: 'suomi',
-  },
-  {
-    code: 'fr',
-    english: 'French',
-    native: 'français',
-  },
-  {
-    code: 'he',
-    english: 'Hebrew',
-    native: 'עברית',
-  },
-  {
-    code: 'hi',
-    english: 'Hindi',
-    native: 'हिन्दी',
-  },
-  {
-    code: 'id',
-    english: 'Indonesian',
-    native: 'Indonesia',
-  },
-  {
-    code: 'it',
-    english: 'Italian',
-    native: 'italiano',
-  },
-  {
-    code: 'ja',
-    english: 'Japanese',
-    native: '日本語',
-  },
-  {
-    code: 'ko',
-    english: 'Korean',
-    native: '한국어',
-  },
-  {
-    code: 'nl',
-    english: 'Dutch',
-    native: 'Nederlands',
-  },
-  {
-    code: 'no-NO',
-    english: 'Norwegian',
-    native: 'norsk',
-  },
-  {
-    code: 'pl',
-    english: 'Polish',
-    native: 'polski',
-  },
-  {
-    code: 'pt',
-    english: 'Portuguese',
-    native: 'português',
-  },
-  {
-    code: 'ro',
-    english: 'Romanian',
-    native: 'română',
-  },
-  {
-    code: 'ru',
-    english: 'Russian',
-    native: 'русский',
-  },
-  {
-    code: 'sv',
-    english: 'Swedish',
-    native: 'svenska',
-  },
-  {
-    code: 'th',
-    english: 'Thai',
-    native: 'ไทย',
-  },
-  {
-    code: 'tr',
-    english: 'Turkish',
-    native: 'Türkçe',
-  },
-  {
-    code: 'uk-UA',
-    english: 'Ukrainian',
-    native: 'українська',
-  },
-  {
-    code: 'zh',
-    english: 'Chinese',
-    native: '中文',
-  },
-  {
-    code: 'zh-TW',
-    english: 'Chinese (Taiwan)',
-    native: '中文（台灣）',
-  },
-]
+type PreviewContent = {
+  control?: ReactNode
+  detail?: string
+  value: string
+}
+
 type TimeValue = {
   hours: number | undefined
   minutes: number | undefined
