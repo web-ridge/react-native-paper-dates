@@ -293,6 +293,52 @@ it('scrolls the landscape calendar and follows the window back to portrait', asy
   }
 })
 
+it('lines the landscape header up with the weekday columns and keeps portrait padding', async () => {
+  const saved = Dimensions.get('window')
+  const rotate = (width: number, height: number) =>
+    act(async () => {
+      Dimensions.set({
+        screen: { fontScale: 1, height, scale: 2, width },
+        window: { fontScale: 1, height, scale: 2, width },
+      })
+    })
+  const headerPadding = () =>
+    StyleSheet.flatten(
+      screen.getByText('Select date').parent?.parent?.props.style
+    )
+  let screen: Awaited<ReturnType<typeof render>>
+  try {
+    await rotate(844, 390)
+    screen = await render(
+      <SafeAreaProvider
+        initialMetrics={{
+          frame: { height: 390, width: 844, x: 0, y: 0 },
+          insets: { bottom: 0, left: 0, right: 0, top: 0 },
+        }}
+      >
+        <DatePickerModalContent
+          date={new Date(2026, 4, 6)}
+          locale="en"
+          mode="single"
+          onConfirm={() => null}
+          onDismiss={() => null}
+        />
+      </SafeAreaProvider>
+    )
+    const landscape = headerPadding()
+    expect(landscape.paddingStart).toBe(0)
+    expect(landscape.paddingEnd).toBe(0)
+    await rotate(390, 844)
+    const portrait = headerPadding()
+    expect(portrait.paddingStart).toBe(24)
+    expect(portrait.paddingEnd).toBe(12)
+  } finally {
+    await act(async () => {
+      Dimensions.set({ screen: saved, window: saved })
+    })
+  }
+})
+
 it('warns when cancel and confirm labels fall back for an unregistered locale', async () => {
   const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined)
   try {

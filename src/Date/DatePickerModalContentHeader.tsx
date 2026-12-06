@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet, useWindowDimensions, View } from 'react-native'
 import { IconButton, Text, useTheme } from 'react-native-paper'
 
 import { dateTimeFormat } from '../shared/intl'
@@ -11,6 +11,10 @@ import {
   datePickerRangeHeaderHeight,
 } from './dateUtils'
 import type { DisableWeekDaysType, ModeType } from './types'
+import {
+  alignTextToFirstWeekday,
+  centerIconOnLastWeekday,
+} from './weekdayColumns'
 
 interface HeaderContentProps extends HeaderPickProps {
   collapsed: boolean
@@ -79,6 +83,7 @@ export default function DatePickerModalContentHeader(
 ) {
   const isLargeScreen = useIsLargeScreen()
   const theme = useTheme()
+  const { height, width } = useWindowDimensions()
 
   const {
     allowEditing,
@@ -96,7 +101,9 @@ export default function DatePickerModalContentHeader(
   const headlineColor = themeColor(theme.colors.onSurfaceVariant)
   const isEditingEnabled = allowEditing && mode !== 'multiple'
   const isRange = mode === 'range'
-  const compactRange = isRange && !isLargeScreen && props.layout !== 'card'
+  const sheet = !isLargeScreen && props.layout !== 'card'
+  const alignToColumns = sheet && !isRange && width > height
+  const compactRange = isRange && sheet
   const label = getLabel(props.locale, props.mode, props.label)
   const supportingTextColor = theme.colors.onSurfaceVariant
   const textFont = theme.fonts.labelLarge
@@ -107,9 +114,15 @@ export default function DatePickerModalContentHeader(
         styles.header,
         isRange && styles.rangeHeader,
         compactRange && styles.compactRangeHeader,
+        alignToColumns && styles.columnHeader,
       ]}
     >
-      <View style={styles.supporting}>
+      <View
+        style={[
+          styles.supporting,
+          alignToColumns && alignTextToFirstWeekday(props.disableWeekDays),
+        ]}
+      >
         <Text
           maxFontSizeMultiplier={1.5}
           style={[
@@ -125,6 +138,7 @@ export default function DatePickerModalContentHeader(
         <View
           style={[
             styles.headerContentContainer,
+            alignToColumns && alignTextToFirstWeekday(props.disableWeekDays),
             compactRange && styles.rangeHeaderContent,
             compactRange &&
               isEditingEnabled &&
@@ -156,7 +170,11 @@ export default function DatePickerModalContentHeader(
             iconColor={theme.colors.onSurfaceVariant}
             iconSize={24}
             onPress={onToggle}
-            style={[styles.editButton, compactRange && styles.rangeEditButton]}
+            style={[
+              styles.editButton,
+              alignToColumns && centerIconOnLastWeekday(props.disableWeekDays),
+              compactRange && styles.rangeEditButton,
+            ]}
             testID="react-native-paper-dates-toggle-edit"
           />
         ) : null}
@@ -261,6 +279,10 @@ function HeaderContentSingle({
 }
 
 const styles = StyleSheet.create({
+  columnHeader: {
+    paddingEnd: 0,
+    paddingStart: 0,
+  },
   compactRangeHeader: {
     paddingEnd: 12,
     paddingStart: 64,
