@@ -440,7 +440,7 @@ function SwiperInner({
               ) - verticalMetrics.origin
             return (
               <View
-                key={slot}
+                key={isHorizontal ? monthIndex : slot}
                 style={[
                   styles.month,
                   isHorizontal ? styles.monthHorizontal : styles.monthVertical,
