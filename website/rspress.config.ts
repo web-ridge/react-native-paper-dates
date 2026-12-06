@@ -92,10 +92,10 @@ export default defineConfig({
   },
   description:
     'Cross-platform Material Design date and time pickers for React Native Paper',
-  icon: '/favicon.svg',
+  icon: '/favicon.png',
   logo: {
-    dark: '/logo-dark.svg',
-    light: '/logo.svg',
+    dark: '/favicon.png',
+    light: '/favicon.png',
   },
   logoText: 'React Native Paper Dates',
   plugins: [
