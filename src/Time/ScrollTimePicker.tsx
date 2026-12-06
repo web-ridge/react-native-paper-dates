@@ -113,6 +113,8 @@ type WheelTarget = Pick<
 
 const ancestorHolds = new Map<ScrollChainNode, AncestorHold>()
 const androidRunway = 250000
+const chunkRows = 8
+const farRowY = -1e9
 const hourValues12 = Array.from({ length: 12 }, (_, hour) => hour + 1)
 const hourValues24 = Array.from({ length: 24 }, (_, hour) => hour)
 const minLoopSideRoom = 3840
@@ -350,6 +352,7 @@ function wheelRows({
   rendered,
   restColor,
   restFont,
+  rowY,
   scrollY,
   step,
   testID,
@@ -365,6 +368,7 @@ function wheelRows({
   rendered: number
   restColor: string
   restFont: TextStyle
+  rowY: SharedValue<number>
   scrollY: SharedValue<number>
   step: (delta: number) => void
   testID: string
@@ -383,8 +387,7 @@ function wheelRows({
     : Math.min(totalRows, (centerCopy + 1) * count + 1)
   const topHeight = startIndex * scrollItemHeight
   const bottomHeight = (totalRows - endIndex) * scrollItemHeight
-  const rows = Array.from({ length: endIndex - startIndex }, (_, offset) => {
-    const listIndex = startIndex + offset
+  const row = (listIndex: number, chunkY: SharedValue<number>) => {
     const copy = Math.floor(listIndex / count)
     const item = values[listIndex - copy * count]
     const neighbor = listIndex === center - 1 || listIndex === center + 1
@@ -393,16 +396,13 @@ function wheelRows({
         key={`${copy}-${item}`}
         activeColor={activeColor}
         activeFont={activeFont}
-        copies={copies}
-        count={count}
+        chunkY={chunkY}
         disabled={disabled}
         label={padTime(item)}
         listIndex={listIndex}
         onPress={neighbor ? () => step(listIndex - center) : undefined}
-        rendered={rendered}
         restColor={restColor}
         restFont={restFont}
-        scrollY={scrollY}
         testID={
           neighbor
             ? `${testID}-${listIndex < center ? 'previous' : 'next'}`
@@ -410,7 +410,16 @@ function wheelRows({
         }
       />
     )
-  })
+  }
+  const chunks = []
+  for (let first = startIndex; first < endIndex;) {
+    const chunk = Math.floor(first / chunkRows)
+    const last = Math.min(endIndex, (chunk + 1) * chunkRows)
+    chunks.push(
+      <WheelChunk key={chunk} first={first} last={last} row={row} rowY={rowY} />
+    )
+    first = last
+  }
   return (
     <>
       <WheelBlock
@@ -427,7 +436,7 @@ function wheelRows({
             style={{ height: topHeight }}
           />
         ) : null}
-        {rows}
+        {chunks}
         {bottomHeight > 0 ? (
           <View
             accessibilityElementsHidden
@@ -729,6 +738,9 @@ function ScrollWheel({
   }))
 
   const scrollY = useSharedValue(centeredIndex * scrollItemHeight)
+  const rowY = useDerivedValue(
+    () => scrollY.value - blockOffset(scrollY.value, count, copies, rendered)
+  )
   const draggingValue = useSharedValue(false)
   const gestureEpoch = useSharedValue(0)
   const listRef = useAnimatedRef<Animated.ScrollView>()
@@ -1137,6 +1149,7 @@ function ScrollWheel({
             rendered,
             restColor,
             restFont: theme.fonts.displayMedium,
+            rowY,
             scrollY,
             step,
             testID,
@@ -1169,39 +1182,56 @@ function WheelBlock({
   return <Animated.View style={blockStyle}>{children}</Animated.View>
 }
 
+function WheelChunk({
+  first,
+  last,
+  row,
+  rowY,
+}: {
+  first: number
+  last: number
+  row: (listIndex: number, chunkY: SharedValue<number>) => ReactNode
+  rowY: SharedValue<number>
+}) {
+  const chunkY = useDerivedValue(() => {
+    const position = rowY.value / scrollItemHeight
+    return position > first - 1 && position < last ? rowY.value : farRowY
+  })
+  return (
+    <>
+      {Array.from({ length: last - first }, (_, offset) =>
+        row(first + offset, chunkY)
+      )}
+    </>
+  )
+}
+
 const WheelRow = memo(function WheelRow({
   activeColor,
   activeFont,
-  copies,
-  count,
+  chunkY,
   disabled,
   label,
   listIndex,
   onPress,
-  rendered,
   restColor,
   restFont,
-  scrollY,
   testID,
 }: {
   activeColor: string
   activeFont: TextStyle
-  copies: number
-  count: number
+  chunkY: SharedValue<number>
   disabled?: boolean
   label: string
   listIndex: number
   onPress?: () => void
-  rendered: number
   restColor: string
   restFont: TextStyle
-  scrollY: SharedValue<number>
   testID?: string
 }) {
-  const emphasisValue = useDerivedValue(() => {
-    const y = scrollY.value
-    return rowEmphasis(y - blockOffset(y, count, copies, rendered), listIndex)
-  })
+  const emphasisValue = useDerivedValue(() =>
+    rowEmphasis(chunkY.value, listIndex)
+  )
 
   const restScale = (restFont.fontSize ?? 45) / (activeFont.fontSize ?? 57)
 
