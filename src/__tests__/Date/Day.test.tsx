@@ -120,6 +120,24 @@ it('shrinks the day when the row is shorter than the default cell', async () => 
     height: 24,
     width: 24,
   })
+  expect(view.getByTestId('react-native-paper-dates-day-2025-0-15')).toHaveProp(
+    'hitSlop',
+    { bottom: 12, top: 12 }
+  )
+})
+
+it('keeps a 48dp touch target when the day row is shorter than 48', async () => {
+  const short = await render(<Day {...defaultProps} cellHeight={40} />)
+  const shortButton = short.getByTestId(
+    'react-native-paper-dates-day-2025-0-15'
+  )
+  expect(shortButton).toHaveStyle({ height: 40 })
+  expect(shortButton).toHaveProp('hitSlop', { bottom: 4, top: 4 })
+
+  const full = await render(<Day {...defaultProps} />)
+  expect(
+    full.getByTestId('react-native-paper-dates-day-2025-0-15').props.hitSlop
+  ).toBeUndefined()
 })
 
 function painted(

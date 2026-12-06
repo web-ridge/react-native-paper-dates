@@ -151,6 +151,7 @@ function Day(props: {
     isToday && !selected && !disabled ? theme.colors.primary : baseTextColor
 
   const textFont = theme.fonts.bodyLarge
+  const verticalSlop = Math.max(0, (dayCellSize - cellHeight) / 2)
 
   const onPress = useCallback(() => {
     onPressDate(new Date(year, month, day))
@@ -173,6 +174,9 @@ function Day(props: {
           ? { 'aria-current': 'date' as const }
           : null)}
         disabled={disabled}
+        {...(verticalSlop
+          ? { hitSlop: { bottom: verticalSlop, top: verticalSlop } }
+          : null)}
         {...(Platform.OS === 'web' ? { tabIndex: isTabStop ? 0 : -1 } : null)}
         onBlur={() => setInputFocused(false)}
         onFocus={() => setInputFocused(true)}
