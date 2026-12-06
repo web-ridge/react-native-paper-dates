@@ -18,7 +18,6 @@ import {
   Icon,
   IconButton,
   RadioButton,
-  Searchbar,
   Switch,
   TouchableRipple,
   useTheme,
@@ -61,14 +60,6 @@ type DateRange = {
   startDate: Date | undefined
 }
 
-function dayCount({ endDate, startDate }: DateRange) {
-  if (!startDate || !endDate) {
-    return undefined
-  }
-  const days = Math.round((endDate.getTime() - startDate.getTime()) / 864e5) + 1
-  return `${days} ${days === 1 ? 'day' : 'days'}`
-}
-
 function daysFromToday(days: number) {
   const date = new Date()
   date.setDate(date.getDate() + days)
@@ -91,7 +82,6 @@ export default function Example({
   const listOffset = useRef(0)
   const listRef = useRef<ScrollViewInstance>(null)
   const [locale, setLocale] = useState('en')
-  const [localeQuery, setLocaleQuery] = useState('')
   const [modalInputDate, setModalInputDate] = useState<Date | undefined>(
     undefined
   )
@@ -151,25 +141,13 @@ export default function Example({
         : undefined,
     [options.disabledDate, options.validRange]
   )
-  const filteredLocales = useMemo(() => {
-    const query = localeQuery.trim().toLowerCase()
-    if (!query) {
-      return localeCatalog
-    }
-    return localeCatalog.filter(({ code }) =>
-      localeLabel(code).toLowerCase().includes(query)
-    )
-  }, [localeQuery])
   const formatDate = (value: Date | undefined) =>
     value ? dateFormatter.format(value) : 'No date selected.'
   const formatRange = (value: DateRange) =>
     value.startDate || value.endDate
       ? `${value.startDate ? dateFormatter.format(value.startDate) : ''} – ${value.endDate ? dateFormatter.format(value.endDate) : ''}`
       : 'No dates selected.'
-  const closeDialog = () => {
-    setDialog(null)
-    setLocaleQuery('')
-  }
+  const closeDialog = () => setDialog(null)
   const toggleOption = (key: keyof Options) =>
     setOptions((previous) => ({ ...previous, [key]: !previous[key] }))
   const inputIconColor =
@@ -178,7 +156,7 @@ export default function Example({
       : undefined
   const localeListMaxHeight = Math.min(
     420,
-    Math.max(120, height - insets.top - insets.bottom - 248)
+    Math.max(120, height - insets.top - insets.bottom - 180)
   )
   const wide = width >= wideBreakpoint
   const spec = componentSpecs.find(({ id }) => id === component)!
@@ -222,17 +200,14 @@ export default function Example({
       value: formatDate(dockedDate),
     }),
     modalInput: () => ({ value: formatDate(modalInputDate) }),
-    modalInputRange: () => ({
-      detail: dayCount(modalInputRange),
-      value: formatRange(modalInputRange),
-    }),
+    modalInputRange: () => ({ value: formatRange(modalInputRange) }),
     multi: () => ({
       detail: dates?.length ? `${dates.length} dates` : undefined,
       value: dates?.length
         ? dates.map((value) => dateFormatter.format(value)).join(', ')
         : 'No dates selected.',
     }),
-    range: () => ({ detail: dayCount(range), value: formatRange(range) }),
+    range: () => ({ value: formatRange(range) }),
     scrollTime: () => ({
       control: (
         <TimePicker
@@ -556,48 +531,26 @@ export default function Example({
           </Button>,
         ]}
         content={
-          <>
-            <Searchbar
-              inputStyle={styles.searchInput}
-              onChangeText={setLocaleQuery}
-              placeholder="Search locales"
-              placeholderTextColor={theme.colors.onSurfaceVariant}
-              style={styles.searchbar}
-              theme={{
-                colors: {
-                  surfaceContainerHigh: theme.colors.secondaryContainer,
-                },
+          <ScrollView
+            style={[styles.localeScroll, { maxHeight: localeListMaxHeight }]}
+          >
+            <RadioButton.Group
+              onValueChange={(code) => {
+                setLocale(code)
+                setTimeout(closeDialog, 0)
               }}
-              value={localeQuery}
-            />
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              style={[styles.localeScroll, { maxHeight: localeListMaxHeight }]}
+              value={locale}
             >
-              {filteredLocales.length === 0 ? (
-                <AppText style={styles.emptyLocales} variant="bodyMedium">
-                  No locales match.
-                </AppText>
-              ) : (
-                <RadioButton.Group
-                  onValueChange={(code) => {
-                    setLocale(code)
-                    setTimeout(closeDialog, 0)
-                  }}
-                  value={locale}
-                >
-                  {filteredLocales.map(({ code }) => (
-                    <RadioButton.Item
-                      key={code}
-                      label={localeLabel(code)}
-                      style={styles.localeOption}
-                      value={code}
-                    />
-                  ))}
-                </RadioButton.Group>
-              )}
-            </ScrollView>
-          </>
+              {localeCatalog.map(({ code }) => (
+                <RadioButton.Item
+                  key={code}
+                  label={localeLabel(code)}
+                  style={styles.localeOption}
+                  value={code}
+                />
+              ))}
+            </RadioButton.Group>
+          </ScrollView>
         }
         onDismiss={closeDialog}
         style={styles.localeDialog}

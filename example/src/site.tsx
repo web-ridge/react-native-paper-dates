@@ -165,10 +165,6 @@ function createStyles(colors: AppColors) {
       backgroundColor: colors.outlineVariant,
       marginTop: 4,
     },
-    emptyLocales: {
-      paddingHorizontal: 16,
-      paddingVertical: 12,
-    },
     externalLink: {
       alignItems: 'center',
       flexDirection: 'row',
@@ -388,15 +384,6 @@ function createStyles(colors: AppColors) {
     },
     scrollContentWide: {
       paddingHorizontal: 40,
-    },
-    searchbar: {
-      borderColor: colors.outlineVariant,
-      borderWidth: 1,
-      marginBottom: 12,
-      marginHorizontal: 16,
-    },
-    searchInput: {
-      color: colors.onSurface,
     },
     themeToggle: {
       margin: 0,
