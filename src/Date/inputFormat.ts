@@ -4,6 +4,7 @@ import { dateTimeFormat } from '../shared/intl'
 
 import {
   calendarDateKey,
+  calendarKeySet,
   dateToUnix,
   getEndOfDay,
   getStartOfDay,
@@ -57,15 +58,7 @@ export function useInputFormatter({ locale }: { locale: string | undefined }) {
 export function useRangeChecker(validRange: ValidRangeType | undefined) {
   const disabledDates = validRange?.disabledDates
 
-  const disabledKeys = useMemo(() => {
-    const keys = new Set<string>()
-    if (disabledDates) {
-      for (const disabledDate of disabledDates) {
-        keys.add(calendarDateKey(disabledDate))
-      }
-    }
-    return keys
-  }, [disabledDates])
+  const disabledKeys = calendarKeySet(disabledDates)
 
   const validEnd = validRange?.endDate
 

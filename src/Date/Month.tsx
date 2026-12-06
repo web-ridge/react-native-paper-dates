@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useState } from 'react'
+import { memo, useCallback, useState } from 'react'
 import {
   type LayoutChangeEvent,
   type StyleProp,
@@ -15,6 +15,7 @@ import { calendarArrowSize, calendarControlInset } from './CalendarHeader'
 import {
   calendarDateKey,
   calendarDayKey,
+  calendarKeySet,
   calendarOrdinal,
   currentCalendarDay,
   currentCalendarMonth,
@@ -284,15 +285,7 @@ function MonthDays({
   const range = mode === 'range' ? rangeBounds(startDate, endDate) : undefined
   const renderOutsideDays = showOutsideDays ?? isHorizontal
 
-  const selectedKeys = useMemo(() => {
-    const keys = new Set<string>()
-    if (dates) {
-      for (const selected of dates) {
-        keys.add(calendarDateKey(selected))
-      }
-    }
-    return keys
-  }, [dates])
+  const selectedKeys = calendarKeySet(dates)
 
   const today = currentCalendarDay()
   const todayDay = today.day

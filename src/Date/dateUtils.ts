@@ -11,6 +11,8 @@ const calendarDay = {
   year: 0,
 }
 
+const calendarKeySets = new WeakMap<readonly Date[], Set<string>>()
+
 const calendarMonth = {
   expiresAt: 0,
   month: 0,
@@ -35,6 +37,7 @@ export const datePickerRangeMaxHeight =
 export const defaultEndYear = 2200
 export const defaultStartYear = 1800
 export const estimatedMonthHeight = 400
+const emptyKeys = new Set<string>()
 const monthLengths = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 const nativeDigits: Record<string, string> = {}
 const startAtIndexCache = new Map<string, number>()
@@ -99,6 +102,18 @@ export function calendarDayKey(
   day: number
 ): string {
   return `${year}-${month}-${day}`
+}
+
+export function calendarKeySet(
+  dates: readonly Date[] | null | undefined
+): Set<string> {
+  if (!dates) return emptyKeys
+  let keys = calendarKeySets.get(dates)
+  if (!keys) {
+    keys = new Set(dates.map(calendarDateKey))
+    calendarKeySets.set(dates, keys)
+  }
+  return keys
 }
 
 export function calendarOrdinal(year: number, month: number, day: number) {

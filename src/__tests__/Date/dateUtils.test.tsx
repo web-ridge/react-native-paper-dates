@@ -5,6 +5,7 @@ import {
   addCalendarDays,
   addMonths,
   areDatesOnSameDay,
+  calendarKeySet,
   datePickerActionAreaHeight,
   datePickerRangeHeaderHeight,
   datePickerRangeMaxHeight,
@@ -326,4 +327,14 @@ it('sizes the range modal to the range header, a 6-week month, and actions', () 
       dayCellSize * maxWeekRows +
       datePickerActionAreaHeight
   )
+})
+
+it('builds one key set per date list and reuses it', () => {
+  const dates = [new Date(2026, 0, 5), new Date(2026, 0, 6)]
+  const keys = calendarKeySet(dates)
+  expect([...keys]).toEqual(['2026-0-5', '2026-0-6'])
+  expect(calendarKeySet(dates)).toBe(keys)
+  expect(calendarKeySet([...dates])).not.toBe(keys)
+  expect(calendarKeySet(undefined).size).toBe(0)
+  expect(calendarKeySet(null)).toBe(calendarKeySet(undefined))
 })
