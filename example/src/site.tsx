@@ -406,6 +406,9 @@ function createStyles(colors: AppColors) {
       flexDirection: 'row',
       gap: 24,
     },
+    phoneFooter: {
+      marginTop: 16,
+    },
     phoneSection: {
       backgroundColor: colors.surface,
       borderColor: colors.outlineVariant,

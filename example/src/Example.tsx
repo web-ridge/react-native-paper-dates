@@ -847,7 +847,7 @@ export default function Example({
                 </View>
               </View>
             ))}
-            <View style={styles.scrollContent}>
+            <View style={[styles.phoneFooter, styles.scrollContent]}>
               <Divider style={styles.divider} />
               <SiteFooter wide={false} />
             </View>
