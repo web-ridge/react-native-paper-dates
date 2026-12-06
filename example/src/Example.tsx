@@ -4,19 +4,20 @@ import {
   Linking,
   Pressable,
   ScrollView,
-  type StyleProp,
   useWindowDimensions,
   View,
-  type ViewStyle,
 } from 'react-native'
 import {
   Button,
+  Chip,
   Dialog,
   Divider,
   Icon,
   IconButton,
+  Menu,
   RadioButton,
   Searchbar,
+  Switch,
   useTheme,
 } from 'react-native-paper'
 import {
@@ -58,7 +59,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import {
   AppText,
-  CornerWaves,
   docsBase,
   docsUrl,
   ExternalLink,
@@ -70,10 +70,168 @@ import {
 
 const libraryVersion = '__LIBRARY_VERSION__'
 
+type ComponentId =
+  | 'dateInput'
+  | 'docked'
+  | 'modalInput'
+  | 'modalInputRange'
+  | 'multi'
+  | 'range'
+  | 'scrollTime'
+  | 'single'
+  | 'time'
+
+type ComponentSpec = {
+  code: string
+  docsUrl: string
+  group: 'dialog' | 'inline'
+  guidelineUrl: string | undefined
+  id: ComponentId
+  kind: 'date' | 'time'
+  label: string
+}
+
 type DateRange = {
   endDate: Date | undefined
   startDate: Date | undefined
 }
+
+type Options = {
+  disabledDate: boolean
+  hour24: boolean
+  monday: boolean
+  validRange: boolean
+}
+
+type OptionSpec = {
+  hint: string
+  key: keyof Options
+  kind: 'date' | 'time'
+  label: string
+}
+
+type PreviewContent = {
+  control?: ReactNode
+  detail?: string
+  value: string
+}
+
+const materialDateGuidelinesUrl =
+  'https://m3.material.io/components/date-pickers/guidelines'
+
+const materialTimeGuidelinesUrl =
+  'https://m3.material.io/components/time-pickers/guidelines'
+
+const componentSpecs: ComponentSpec[] = [
+  {
+    code: 'DatePickerInput',
+    docsUrl: `${docsBase}/guide/date-picker/input-date-picker`,
+    group: 'inline',
+    guidelineUrl: materialDateGuidelinesUrl,
+    id: 'dateInput',
+    kind: 'date',
+    label: 'Date input',
+  },
+  {
+    code: 'DatePickerInput · presentation="docked"',
+    docsUrl: `${docsBase}/guide/date-picker/docked-date-picker`,
+    group: 'inline',
+    guidelineUrl: materialDateGuidelinesUrl,
+    id: 'docked',
+    kind: 'date',
+    label: 'Docked date',
+  },
+  {
+    code: 'TimePicker · inputType="scroll"',
+    docsUrl: `${docsBase}/guide/time-picker`,
+    group: 'inline',
+    guidelineUrl: materialTimeGuidelinesUrl,
+    id: 'scrollTime',
+    kind: 'time',
+    label: 'Scroll time',
+  },
+  {
+    code: 'DatePickerModal · mode="single"',
+    docsUrl: `${docsBase}/guide/date-picker/single-date-picker`,
+    group: 'dialog',
+    guidelineUrl: materialDateGuidelinesUrl,
+    id: 'single',
+    kind: 'date',
+    label: 'Single date',
+  },
+  {
+    code: 'DatePickerModal · mode="range"',
+    docsUrl: `${docsBase}/guide/date-picker/range-date-picker`,
+    group: 'dialog',
+    guidelineUrl: materialDateGuidelinesUrl,
+    id: 'range',
+    kind: 'date',
+    label: 'Date range',
+  },
+  {
+    code: 'DatePickerModal · mode="multiple"',
+    docsUrl: `${docsBase}/guide/date-picker/multiple-dates-picker`,
+    group: 'dialog',
+    guidelineUrl: undefined,
+    id: 'multi',
+    kind: 'date',
+    label: 'Multiple dates',
+  },
+  {
+    code: 'DatePickerModalInput · mode="single"',
+    docsUrl: `${docsBase}/guide/date-picker/single-date-input`,
+    group: 'dialog',
+    guidelineUrl: materialDateGuidelinesUrl,
+    id: 'modalInput',
+    kind: 'date',
+    label: 'Single date input',
+  },
+  {
+    code: 'DatePickerModalInput · mode="range"',
+    docsUrl: `${docsBase}/guide/date-picker/range-date-input`,
+    group: 'dialog',
+    guidelineUrl: materialDateGuidelinesUrl,
+    id: 'modalInputRange',
+    kind: 'date',
+    label: 'Date range input',
+  },
+  {
+    code: 'TimePickerModal',
+    docsUrl: `${docsBase}/guide/time-picker`,
+    group: 'dialog',
+    guidelineUrl: materialTimeGuidelinesUrl,
+    id: 'time',
+    kind: 'time',
+    label: 'Dial time',
+  },
+]
+
+const optionSpecs: OptionSpec[] = [
+  {
+    hint: '5 days back to 30 days ahead',
+    key: 'validRange',
+    kind: 'date',
+    label: 'Valid range',
+  },
+  {
+    hint: 'Blocks the day 5 days from today',
+    key: 'disabledDate',
+    kind: 'date',
+    label: 'Disabled date',
+  },
+  {
+    hint: 'Calendars only',
+    key: 'monday',
+    kind: 'date',
+    label: 'Start week on Monday',
+  },
+  {
+    hint: 'Off follows the locale',
+    key: 'hour24',
+    kind: 'time',
+    label: '24-hour clock',
+  },
+]
 
 function daysFromToday(days: number) {
   const date = new Date()
@@ -81,142 +239,143 @@ function daysFromToday(days: number) {
   return date
 }
 
-function DemoCard({
-  actionLabel,
-  children,
-  docsUrl: cardDocsUrl,
-  onPress,
-  style,
-  title,
-  value,
-  wide,
-  wrapValue,
-}: DemoCardProps) {
+function dayCount({ endDate, startDate }: DateRange) {
+  if (!startDate || !endDate) {
+    return undefined
+  }
+  const days = Math.round((endDate.getTime() - startDate.getTime()) / 864e5) + 1
+  return `${days} ${days === 1 ? 'day' : 'days'}`
+}
+
+function HeaderActions({ onToggleTheme }: { onToggleTheme: () => void }) {
   const styles = useAppStyles()
   const theme = useTheme()
-  const control = (
-    <>
-      {children}
-      {actionLabel ? (
-        <Button
-          buttonColor={theme.colors.primaryContainer}
-          mode="filled"
-          onPress={onPress}
-          style={wide ? styles.actionButtonCompact : styles.actionButton}
-          textColor={theme.colors.onPrimaryContainer}
-        >
-          {actionLabel}
-        </Button>
-      ) : null}
-    </>
-  )
 
   return (
-    <View style={[styles.card, style]}>
+    <View style={styles.headerActions}>
+      <IconButton
+        accessibilityLabel="GitHub"
+        icon="github"
+        iconColor={theme.colors.primary}
+        mode="outlined"
+        onPress={() => Linking.openURL(githubUrl)}
+        style={styles.themeToggle}
+      />
+      <IconButton
+        accessibilityLabel={
+          theme.dark ? 'Switch to light theme' : 'Switch to dark theme'
+        }
+        icon={theme.dark ? 'weather-sunny' : 'weather-night'}
+        iconColor={theme.colors.primary}
+        mode="outlined"
+        onPress={onToggleTheme}
+        style={styles.themeToggle}
+      />
+    </View>
+  )
+}
+
+function LocaleField({
+  expanded,
+  locale,
+  onPress,
+}: {
+  expanded: boolean
+  locale: string
+  onPress: () => void
+}) {
+  const styles = useAppStyles()
+  const theme = useTheme()
+
+  return (
+    <Pressable
+      accessibilityHint="Opens a list of locales"
+      accessibilityLabel={`Locale ${localeLabel(locale)}`}
+      accessibilityRole="button"
+      accessibilityState={{ expanded }}
+      onPress={onPress}
+      style={styles.localeTrigger}
+    >
+      <Icon color={theme.colors.primary} size={18} source="web" />
+      <View style={styles.localeValueBlock}>
+        <AppText style={styles.localeOverline}>Locale</AppText>
+        <AppText
+          ellipsizeMode="tail"
+          numberOfLines={1}
+          style={styles.localeValue}
+        >
+          {localeCompactLabel(locale)}
+        </AppText>
+      </View>
+      <Icon color={theme.colors.onSurface} size={18} source="chevron-down" />
+    </Pressable>
+  )
+}
+
+function PreviewCard({
+  content,
+  onOpen,
+  spec,
+}: {
+  content: PreviewContent
+  onOpen: () => void
+  spec: ComponentSpec
+}) {
+  const styles = useAppStyles()
+
+  return (
+    <View style={styles.card}>
       <View style={styles.cardHeader}>
         <View style={styles.cardCopy}>
           <AppText style={styles.cardTitle} variant="titleMedium">
-            {title}
+            {spec.label}
           </AppText>
-          <AppText
-            ellipsizeMode={wrapValue ? undefined : 'tail'}
-            numberOfLines={wrapValue ? undefined : 2}
-            style={styles.cardValue}
-            variant="bodyMedium"
-          >
-            {value}
-          </AppText>
+          <AppText style={styles.cardCode}>{spec.code}</AppText>
         </View>
-        {cardDocsUrl ? (
-          <ExternalLink
-            accessibilityLabel={`Documentation for ${title}`}
-            hitSlop={8}
-            label="Docs"
-            url={cardDocsUrl}
-          />
+      </View>
+      <View style={styles.valueBox}>
+        <AppText style={styles.valueLabel}>Selected</AppText>
+        <AppText style={styles.valueText}>{content.value}</AppText>
+        {content.detail ? (
+          <AppText style={styles.valueDetail}>{content.detail}</AppText>
         ) : null}
       </View>
-      <View style={styles.cardFooter}>{control}</View>
-    </View>
-  )
-}
-
-type DemoCardProps = {
-  actionLabel?: string
-  children?: ReactNode
-  docsUrl?: string
-  onPress?: () => void
-  style?: StyleProp<ViewStyle>
-  title: string
-  value: string
-  wide?: boolean
-  wrapValue?: boolean
-}
-const materialDateGuidelinesUrl =
-  'https://m3.material.io/components/date-pickers/guidelines'
-
-const materialTimeGuidelinesUrl =
-  'https://m3.material.io/components/time-pickers/guidelines'
-
-const dockedDatePickerDocsUrl = `${docsBase}/guide/date-picker/docked-date-picker`
-
-const inputDatePickerDocsUrl = `${docsBase}/guide/date-picker/input-date-picker`
-
-const multipleDatesPickerDocsUrl = `${docsBase}/guide/date-picker/multiple-dates-picker`
-
-const rangeDateInputDocsUrl = `${docsBase}/guide/date-picker/range-date-input`
-
-const rangeDatePickerDocsUrl = `${docsBase}/guide/date-picker/range-date-picker`
-
-const singleDateInputDocsUrl = `${docsBase}/guide/date-picker/single-date-input`
-
-const singleDatePickerDocsUrl = `${docsBase}/guide/date-picker/single-date-picker`
-
-const timePickerDocsUrl = `${docsBase}/guide/time-picker`
-
-function ExampleSection({
-  children,
-  description,
-  guidelineUrl,
-  title,
-  wide,
-}: ExampleSectionProps) {
-  const styles = useAppStyles()
-
-  return (
-    <View style={styles.section}>
-      <View style={styles.sectionHeader}>
-        <View style={styles.sectionTitleRow}>
-          <AppText
-            accessibilityRole="header"
-            style={styles.sectionTitle}
-            variant="titleLarge"
-          >
-            {title}
+      {spec.group === 'inline' ? (
+        content.control
+      ) : (
+        <>
+          <AppText style={styles.valueDetail}>
+            Opens full screen on phones and as a centered dialog on larger
+            screens.
           </AppText>
-          {guidelineUrl ? (
-            <ExternalLink
-              accessibilityLabel={`Material guidelines for ${title}`}
-              label="Material guidelines"
-              url={guidelineUrl}
-            />
-          ) : (
-            <AppText style={styles.libraryNote}>Unique to this library</AppText>
-          )}
-        </View>
-        <AppText style={styles.sectionCopy}>{description}</AppText>
+          <Button
+            icon="open-in-new"
+            mode="filled"
+            onPress={onOpen}
+            style={styles.actionButton}
+          >
+            Open picker
+          </Button>
+        </>
+      )}
+      <View style={styles.cardLinks}>
+        <ExternalLink
+          accessibilityLabel={`Documentation for ${spec.label}`}
+          label="Docs"
+          url={spec.docsUrl}
+        />
+        {spec.guidelineUrl ? (
+          <ExternalLink
+            accessibilityLabel={`Material guidelines for ${spec.label}`}
+            label="Material guidelines"
+            url={spec.guidelineUrl}
+          />
+        ) : (
+          <AppText style={styles.cardCode}>Unique to this library</AppText>
+        )}
       </View>
-      <View style={wide ? styles.sectionRow : styles.stack}>{children}</View>
     </View>
   )
-}
-
-type ExampleSectionProps = {
-  children: ReactNode
-  description: string
-  guidelineUrl?: string
-  title: string
-  wide: boolean
 }
 
 export default function Example({
@@ -224,13 +383,17 @@ export default function Example({
 }: {
   onToggleTheme: () => void
 }) {
+  const [component, setComponent] = useState<ComponentId>('docked')
   const [date, setDate] = useState<Date | undefined>(undefined)
-  const [dockedDate, setDockedDate] = useState<Date | undefined>(undefined)
   const [dates, setDates] = useState<Date[] | undefined>()
-  const [dialog, setDialog] = useState<OpenDialog | null>(null)
-  const futureDate = daysFromToday(5)
+  const [dialog, setDialog] = useState<ComponentId | 'locale' | null>(null)
+  const [dockedDate, setDockedDate] = useState<Date | undefined>(undefined)
   const { height, width } = useWindowDimensions()
   const [inputDate, setInputDate] = useState<Date | undefined>(undefined)
+  const insets = useSafeAreaInsets()
+  const [locale, setLocale] = useState('en')
+  const [localeQuery, setLocaleQuery] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
   const [modalInputDate, setModalInputDate] = useState<Date | undefined>(
     undefined
   )
@@ -238,8 +401,26 @@ export default function Example({
     endDate: undefined,
     startDate: undefined,
   })
-  const insets = useSafeAreaInsets()
-  const [locale, setLocale] = useState('en')
+  const [options, setOptions] = useState<Options>({
+    disabledDate: false,
+    hour24: false,
+    monday: false,
+    validRange: false,
+  })
+  const [range, setRange] = useState<DateRange>({
+    endDate: undefined,
+    startDate: undefined,
+  })
+  const [scrollFocused, setScrollFocused] = useState<'hours' | 'minutes'>(
+    'hours'
+  )
+  const [scrollTime, setScrollTime] = useState({ hours: 9, minutes: 45 })
+  const [time, setTime] = useState<TimeValue>({
+    hours: undefined,
+    minutes: undefined,
+  })
+  const styles = useAppStyles()
+  const theme = useTheme()
   const dateFormatter = useMemo(
     () =>
       new Intl.DateTimeFormat(locale, {
@@ -249,25 +430,28 @@ export default function Example({
       }),
     [locale]
   )
-  const formatDate = (value: Date | undefined, empty = 'No date selected.') =>
-    value ? dateFormatter.format(value) : empty
-  const formatRange = (value: DateRange) =>
-    value.startDate || value.endDate
-      ? `${formatDate(value.startDate, '')} - ${formatDate(value.endDate, '')}`
-      : 'No dates selected.'
-  const dockedLabel = formatDate(dockedDate)
-  const inputLabel = formatDate(inputDate)
-  const modalInputLabel = formatDate(modalInputDate)
-  const modalInputRangeLabel = formatRange(modalInputRange)
-  const localeListMaxHeight = Math.min(
-    420,
-    Math.max(120, height - insets.top - insets.bottom - 248)
+  const timeFormatter = useMemo(
+    () =>
+      new Intl.DateTimeFormat(locale, {
+        hour: '2-digit',
+        hour12: locale === 'en' && !options.hour24,
+        minute: '2-digit',
+      }),
+    [locale, options.hour24]
   )
-  const [localeQuery, setLocaleQuery] = useState('')
-  const closeDialog = () => {
-    setDialog(null)
-    setLocaleQuery('')
-  }
+  const validRange = useMemo(
+    () =>
+      options.disabledDate || options.validRange
+        ? {
+            disabledDates: options.disabledDate
+              ? [daysFromToday(5)]
+              : undefined,
+            endDate: options.validRange ? daysFromToday(30) : undefined,
+            startDate: options.validRange ? daysFromToday(-5) : undefined,
+          }
+        : undefined,
+    [options.disabledDate, options.validRange]
+  )
   const filteredLocales = useMemo(() => {
     const query = localeQuery.trim().toLowerCase()
     if (!query) {
@@ -277,367 +461,387 @@ export default function Example({
       localeLabel(code).toLowerCase().includes(query)
     )
   }, [localeQuery])
-  const multiLabel = dates?.length
-    ? dates.map((value) => dateFormatter.format(value)).join(', ')
-    : 'No dates selected.'
-  const pastDate = daysFromToday(-5)
-  const [range, setRange] = useState<DateRange>({
-    endDate: undefined,
-    startDate: undefined,
-  })
-  const rangeLabel = formatRange(range)
-  const [scrollFocused, setScrollFocused] = useState<'hours' | 'minutes'>(
-    'hours'
-  )
-  const [scrollTime, setScrollTime] = useState({ hours: 9, minutes: 45 })
-  const [time, setTime] = useState<TimeValue>({
-    hours: undefined,
-    minutes: undefined,
-  })
-  const singleLabel = formatDate(date)
-  const styles = useAppStyles()
-  const theme = useTheme()
+  const formatDate = (value: Date | undefined) =>
+    value ? dateFormatter.format(value) : 'No date selected.'
+  const formatRange = (value: DateRange) =>
+    value.startDate || value.endDate
+      ? `${value.startDate ? dateFormatter.format(value.startDate) : ''} – ${value.endDate ? dateFormatter.format(value.endDate) : ''}`
+      : 'No dates selected.'
+  const closeDialog = () => {
+    setDialog(null)
+    setLocaleQuery('')
+  }
+  const toggleOption = (key: keyof Options) =>
+    setOptions((previous) => ({ ...previous, [key]: !previous[key] }))
   const inputIconColor =
     typeof theme.colors.onSurfaceVariant === 'string'
       ? theme.colors.onSurfaceVariant
       : undefined
-  const timeFormatter = useMemo(
-    () =>
-      new Intl.DateTimeFormat(locale, {
-        hour: '2-digit',
-        hour12: locale === 'en',
-        minute: '2-digit',
-      }),
-    [locale]
+  const localeListMaxHeight = Math.min(
+    420,
+    Math.max(120, height - insets.top - insets.bottom - 248)
   )
-  const scrollLabel = formatTime(scrollTime, timeFormatter)
-  const timeLabel = formatTime(time, timeFormatter)
   const wide = width >= wideBreakpoint
+  const spec = componentSpecs.find(({ id }) => id === component)!
+  const calendarProps = {
+    locale,
+    startWeekOnMonday: options.monday,
+    validRange,
+  }
+
+  const previews: Record<ComponentId, () => PreviewContent> = {
+    dateInput: () => ({
+      control: (
+        <DatePickerInput
+          {...calendarProps}
+          autoComplete="birthdate-full"
+          iconColor={inputIconColor}
+          inputMode="start"
+          onChange={setInputDate}
+          style={styles.dateInput}
+          theme={{ colors: { background: theme.colors.surface } }}
+          value={inputDate}
+          variant="outlined"
+        />
+      ),
+      value: formatDate(inputDate),
+    }),
+    docked: () => ({
+      control: (
+        <DatePickerInput
+          {...calendarProps}
+          iconColor={inputIconColor}
+          inputMode="start"
+          onChange={setDockedDate}
+          presentation="docked"
+          style={styles.dateInput}
+          theme={{ colors: { background: theme.colors.surface } }}
+          value={dockedDate}
+          variant="outlined"
+        />
+      ),
+      value: formatDate(dockedDate),
+    }),
+    modalInput: () => ({ value: formatDate(modalInputDate) }),
+    modalInputRange: () => ({
+      detail: dayCount(modalInputRange),
+      value: formatRange(modalInputRange),
+    }),
+    multi: () => ({
+      detail: dates?.length ? `${dates.length} dates` : undefined,
+      value: dates?.length
+        ? dates.map((value) => dateFormatter.format(value)).join(', ')
+        : 'No dates selected.',
+    }),
+    range: () => ({ detail: dayCount(range), value: formatRange(range) }),
+    scrollTime: () => ({
+      control: (
+        <TimePicker
+          focused={scrollFocused}
+          hours={scrollTime.hours}
+          inputType="scroll"
+          locale={locale}
+          minutes={scrollTime.minutes}
+          onChange={({ focused, hours, minutes }) => {
+            if (focused) setScrollFocused(focused)
+            setScrollTime({ hours, minutes })
+          }}
+          onFocusInput={setScrollFocused}
+          use24HourClock={options.hour24 || undefined}
+        />
+      ),
+      value: formatTime(scrollTime, timeFormatter),
+    }),
+    single: () => ({ value: formatDate(date) }),
+    time: () => ({ value: formatTime(time, timeFormatter) }),
+  }
+  const card = (
+    <PreviewCard
+      content={previews[component]()}
+      onOpen={() => setDialog(component)}
+      spec={spec}
+    />
+  )
+  const specsFor = (group: ComponentSpec['group']) =>
+    componentSpecs.filter((item) => item.group === group)
+  const optionDisabled = (option: OptionSpec) => option.kind !== spec.kind
 
   return (
-    <View style={styles.screen}>
-      <CornerWaves wide={wide} />
-      <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          wide && styles.scrollContentWide,
-          { paddingBottom: insets.bottom + 28, paddingTop: insets.top + 20 },
-        ]}
-      >
-        <View style={[styles.page, wide && styles.pageWide]}>
-          <View style={styles.header}>
-            <View style={styles.headerTop}>
-              <View style={[styles.brandRow, !wide && styles.brandRowNarrow]}>
-                <Image source={require('../favicon.png')} style={styles.logo} />
-                <View style={styles.brandCopy}>
-                  <AppText
-                    accessibilityHint="Opens the documentation"
-                    accessibilityRole="link"
-                    onPress={() => Linking.openURL(docsUrl)}
-                    style={[styles.title, wide && styles.titleWide]}
-                  >
-                    {wide
-                      ? 'react-native-paper-dates'
-                      : 'react-native-\npaper-dates'}
-                  </AppText>
-                  <AppText style={styles.version}>v{libraryVersion}</AppText>
-                </View>
-              </View>
-              <View style={styles.headerActions}>
-                <IconButton
-                  accessibilityLabel="GitHub"
-                  icon="github"
-                  iconColor={theme.colors.primary}
-                  mode="outlined"
-                  onPress={() => Linking.openURL(githubUrl)}
-                  style={styles.themeToggle}
-                />
-                <IconButton
-                  accessibilityLabel={
-                    theme.dark
-                      ? 'Switch to light theme'
-                      : 'Switch to dark theme'
-                  }
-                  icon={theme.dark ? 'weather-sunny' : 'weather-night'}
-                  iconColor={theme.colors.primary}
-                  mode="outlined"
-                  onPress={onToggleTheme}
-                  style={styles.themeToggle}
-                />
-              </View>
-            </View>
-            <AppText style={styles.description}>
-              Cross-platform Material Design{' '}
-              <AppText
-                accessibilityRole="link"
-                onPress={() =>
-                  Linking.openURL(
-                    'https://m3.material.io/components/date-pickers/overview'
-                  )
-                }
-                style={styles.descriptionLink}
-              >
-                date pickers
-              </AppText>{' '}
-              and{' '}
-              <AppText
-                accessibilityRole="link"
-                onPress={() =>
-                  Linking.openURL(
-                    'https://m3.material.io/components/time-pickers/overview'
-                  )
-                }
-                style={styles.descriptionLink}
-              >
-                time pickers
-              </AppText>{' '}
-              for React Native Paper.
-            </AppText>
-          </View>
-
-          <View style={[styles.localeBar, wide && styles.localeBarWide]}>
-            <Pressable
-              accessibilityHint="Opens a list of locales"
-              accessibilityLabel={`Locale ${localeLabel(locale)}`}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: dialog === 'locale' }}
-              onPress={() => setDialog('locale')}
-              style={styles.localeTrigger}
-            >
-              <Icon color={theme.colors.primary} size={18} source="web" />
-              <View style={styles.localeValueBlock}>
-                <AppText style={styles.localeOverline}>Locale</AppText>
-                <AppText
-                  ellipsizeMode="tail"
-                  numberOfLines={1}
-                  style={styles.localeValue}
-                >
-                  {localeCompactLabel(locale)}
-                </AppText>
-              </View>
-              <Icon
-                color={theme.colors.onSurface}
-                size={18}
-                source="chevron-down"
-              />
-            </Pressable>
-            <Dialog
-              actions={[
-                <Button key="close" onPress={closeDialog}>
-                  Close
-                </Button>,
-              ]}
-              content={
-                <>
-                  <Searchbar
-                    inputStyle={styles.searchInput}
-                    onChangeText={setLocaleQuery}
-                    placeholder="Search locales"
-                    placeholderTextColor={theme.colors.onSurfaceVariant}
-                    style={styles.searchbar}
-                    theme={{
-                      colors: {
-                        surfaceContainerHigh: theme.colors.secondaryContainer,
-                      },
-                    }}
-                    value={localeQuery}
+    <View style={[styles.screen, !wide && { paddingTop: insets.top }]}>
+      {wide ? (
+        <ScrollView
+          contentContainerStyle={[
+            styles.scrollContent,
+            styles.scrollContentWide,
+            { paddingBottom: insets.bottom + 28, paddingTop: insets.top + 20 },
+          ]}
+        >
+          <View style={[styles.page, styles.pageWide]}>
+            <View style={styles.header}>
+              <View style={styles.headerTop}>
+                <View style={styles.brandRow}>
+                  <Image
+                    source={require('../favicon.png')}
+                    style={styles.logo}
                   />
-                  <ScrollView
-                    keyboardShouldPersistTaps="handled"
-                    style={[
-                      styles.localeScroll,
-                      { maxHeight: localeListMaxHeight },
-                    ]}
-                  >
-                    {filteredLocales.length === 0 ? (
-                      <AppText style={styles.emptyLocales} variant="bodyMedium">
-                        No locales match.
+                  <View style={styles.brandCopy}>
+                    <AppText
+                      accessibilityHint="Opens the documentation"
+                      accessibilityRole="link"
+                      onPress={() => Linking.openURL(docsUrl)}
+                      style={[styles.title, styles.titleWide]}
+                    >
+                      react-native-paper-dates
+                    </AppText>
+                    <AppText style={styles.version}>v{libraryVersion}</AppText>
+                  </View>
+                </View>
+                <HeaderActions onToggleTheme={onToggleTheme} />
+              </View>
+              <AppText style={styles.description}>
+                Cross-platform Material Design{' '}
+                <AppText
+                  accessibilityRole="link"
+                  onPress={() =>
+                    Linking.openURL(
+                      materialDateGuidelinesUrl.replace(
+                        'guidelines',
+                        'overview'
+                      )
+                    )
+                  }
+                  style={styles.descriptionLink}
+                >
+                  date pickers
+                </AppText>{' '}
+                and{' '}
+                <AppText
+                  accessibilityRole="link"
+                  onPress={() =>
+                    Linking.openURL(
+                      materialTimeGuidelinesUrl.replace(
+                        'guidelines',
+                        'overview'
+                      )
+                    )
+                  }
+                  style={styles.descriptionLink}
+                >
+                  time pickers
+                </AppText>{' '}
+                for React Native Paper.
+              </AppText>
+            </View>
+            <View style={styles.panes}>
+              <View style={styles.controls}>
+                {(['inline', 'dialog'] as const).map((group) => (
+                  <View key={group}>
+                    <AppText style={styles.controlsLabel}>
+                      {group === 'inline' ? 'Inline' : 'Dialog'}
+                    </AppText>
+                    <View style={styles.chipRow}>
+                      {specsFor(group).map((item) => (
+                        <Chip
+                          key={item.id}
+                          mode="outlined"
+                          onPress={() => setComponent(item.id)}
+                          selected={item.id === component}
+                          showSelectedCheck
+                        >
+                          {item.label}
+                        </Chip>
+                      ))}
+                    </View>
+                  </View>
+                ))}
+                <AppText style={styles.controlsLabel}>Locale</AppText>
+                <LocaleField
+                  expanded={dialog === 'locale'}
+                  locale={locale}
+                  onPress={() => setDialog('locale')}
+                />
+                <AppText style={styles.controlsLabel}>Options</AppText>
+                {optionSpecs.map((option) => (
+                  <View key={option.key} style={styles.optionRow}>
+                    <View style={styles.optionCopy}>
+                      <AppText style={styles.optionLabel}>
+                        {option.label}
                       </AppText>
-                    ) : (
-                      <RadioButton.Group
-                        onValueChange={(code) => {
-                          setLocale(code)
-                          setTimeout(closeDialog, 0)
+                      <AppText style={styles.optionHint}>{option.hint}</AppText>
+                    </View>
+                    <Switch
+                      aria-label={option.label}
+                      disabled={optionDisabled(option)}
+                      onValueChange={() => toggleOption(option.key)}
+                      value={options[option.key]}
+                    />
+                  </View>
+                ))}
+              </View>
+              <View style={[styles.panel, styles.panelWide]}>{card}</View>
+            </View>
+            <Divider style={styles.divider} />
+            <SiteFooter wide />
+          </View>
+        </ScrollView>
+      ) : (
+        <>
+          <View style={styles.bar}>
+            <Image source={require('../favicon.png')} style={styles.barLogo} />
+            <View style={styles.barCopy}>
+              <AppText
+                accessibilityHint="Opens the documentation"
+                accessibilityRole="link"
+                numberOfLines={1}
+                onPress={() => Linking.openURL(docsUrl)}
+                style={styles.barTitle}
+              >
+                react-native-paper-dates
+              </AppText>
+              <AppText style={styles.version}>v{libraryVersion}</AppText>
+            </View>
+            <HeaderActions onToggleTheme={onToggleTheme} />
+          </View>
+          <View style={styles.chipBar}>
+            <ScrollView
+              contentContainerStyle={styles.chipScroll}
+              horizontal
+              keyboardShouldPersistTaps="handled"
+              showsHorizontalScrollIndicator={false}
+            >
+              <Menu
+                anchor={
+                  <Chip
+                    accessibilityHint="Opens the component list"
+                    icon="chevron-down"
+                    onPress={() => setMenuOpen(true)}
+                  >
+                    {spec.label}
+                  </Chip>
+                }
+                anchorPosition="bottom"
+                onDismiss={() => setMenuOpen(false)}
+                visible={menuOpen}
+              >
+                {(['inline', 'dialog'] as const).map((group) => (
+                  <View key={group}>
+                    <AppText style={styles.menuHeading}>
+                      {group === 'inline'
+                        ? 'Inline'
+                        : 'Opens full screen on phones'}
+                    </AppText>
+                    {specsFor(group).map((item) => (
+                      <Menu.Item
+                        contentStyle={styles.menuItemContent}
+                        key={item.id}
+                        leadingIcon={
+                          item.id === component ? 'check' : undefined
+                        }
+                        onPress={() => {
+                          setComponent(item.id)
+                          setMenuOpen(false)
                         }}
-                        value={locale}
-                      >
-                        {filteredLocales.map(({ code }) => (
-                          <RadioButton.Item
-                            key={code}
-                            label={localeLabel(code)}
-                            style={styles.localeOption}
-                            value={code}
-                          />
-                        ))}
-                      </RadioButton.Group>
-                    )}
-                  </ScrollView>
-                </>
-              }
-              onDismiss={closeDialog}
-              style={styles.localeDialog}
-              title="Locale"
-              visible={dialog === 'locale'}
+                        style={styles.menuItem}
+                        title={item.label}
+                        trailingIcon={
+                          group === 'dialog' ? 'open-in-new' : undefined
+                        }
+                      />
+                    ))}
+                  </View>
+                ))}
+              </Menu>
+              <Chip
+                accessibilityLabel={`Locale ${localeLabel(locale)}`}
+                icon="web"
+                onPress={() => setDialog('locale')}
+              >
+                {locale}
+              </Chip>
+              {optionSpecs.map((option) => (
+                <Chip
+                  disabled={optionDisabled(option)}
+                  key={option.key}
+                  mode="outlined"
+                  onPress={() => toggleOption(option.key)}
+                  selected={options[option.key]}
+                  showSelectedCheck
+                >
+                  {option.label}
+                </Chip>
+              ))}
+            </ScrollView>
+          </View>
+          <ScrollView
+            contentContainerStyle={{ paddingBottom: insets.bottom + 12 }}
+            keyboardShouldPersistTaps="handled"
+          >
+            <View style={[styles.panel, styles.panelNarrow]}>{card}</View>
+            <View style={styles.scrollContent}>
+              <Divider style={styles.divider} />
+              <SiteFooter wide={false} />
+            </View>
+          </ScrollView>
+        </>
+      )}
+      <Dialog
+        actions={[
+          <Button key="close" onPress={closeDialog}>
+            Close
+          </Button>,
+        ]}
+        content={
+          <>
+            <Searchbar
+              inputStyle={styles.searchInput}
+              onChangeText={setLocaleQuery}
+              placeholder="Search locales"
+              placeholderTextColor={theme.colors.onSurfaceVariant}
+              style={styles.searchbar}
+              theme={{
+                colors: {
+                  surfaceContainerHigh: theme.colors.secondaryContainer,
+                },
+              }}
+              value={localeQuery}
             />
-          </View>
-
-          <View style={[styles.examples, wide && styles.examplesWide]}>
-            <ExampleSection
-              description="Type a date in the field. The calendar opens beneath it, or full screen on a small display."
-              guidelineUrl={materialDateGuidelinesUrl}
-              title="Docked date picker"
-              wide={wide}
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              style={[styles.localeScroll, { maxHeight: localeListMaxHeight }]}
             >
-              <DemoCard
-                docsUrl={inputDatePickerDocsUrl}
-                style={wide ? styles.cardFill : undefined}
-                title="Date input"
-                value={inputLabel}
-                wide={wide}
-              >
-                <DatePickerInput
-                  autoComplete="birthdate-full"
-                  iconColor={inputIconColor}
-                  inputMode="start"
-                  locale={locale}
-                  onChange={setInputDate}
-                  style={styles.dateInput}
-                  theme={{ colors: { background: theme.colors.surface } }}
-                  value={inputDate}
-                  variant="outlined"
-                />
-              </DemoCard>
-              <DemoCard
-                docsUrl={dockedDatePickerDocsUrl}
-                style={wide ? styles.cardFill : undefined}
-                title="Docked date"
-                value={dockedLabel}
-                wide={wide}
-              >
-                <DatePickerInput
-                  iconColor={inputIconColor}
-                  inputMode="start"
-                  locale={locale}
-                  onChange={setDockedDate}
-                  presentation="docked"
-                  style={styles.dateInput}
-                  theme={{ colors: { background: theme.colors.surface } }}
-                  value={dockedDate}
-                  variant="outlined"
-                />
-              </DemoCard>
-            </ExampleSection>
-            <ExampleSection
-              description="Select one date, or a start and end date, from a calendar dialog."
-              guidelineUrl={materialDateGuidelinesUrl}
-              title="Modal date picker"
-              wide={wide}
-            >
-              <DemoCard
-                actionLabel="Pick single date"
-                docsUrl={singleDatePickerDocsUrl}
-                onPress={() => setDialog('single')}
-                style={wide ? styles.cardFill : undefined}
-                title="Single date"
-                value={singleLabel}
-                wide={wide}
-              />
-              <DemoCard
-                actionLabel="Pick range"
-                docsUrl={rangeDatePickerDocsUrl}
-                onPress={() => setDialog('range')}
-                style={wide ? styles.cardFill : undefined}
-                title="Date range"
-                value={rangeLabel}
-                wide={wide}
-              />
-            </ExampleSection>
-            <ExampleSection
-              description="Enter a date or a range with the keyboard when a calendar is not needed first."
-              guidelineUrl={materialDateGuidelinesUrl}
-              title="Modal date input"
-              wide={wide}
-            >
-              <DemoCard
-                actionLabel="Enter date"
-                docsUrl={singleDateInputDocsUrl}
-                onPress={() => setDialog('modalInput')}
-                style={wide ? styles.cardFill : undefined}
-                title="Single date input"
-                value={modalInputLabel}
-                wide={wide}
-              />
-              <DemoCard
-                actionLabel="Enter dates"
-                docsUrl={rangeDateInputDocsUrl}
-                onPress={() => setDialog('modalInputRange')}
-                style={wide ? styles.cardFill : undefined}
-                title="Date range input"
-                value={modalInputRangeLabel}
-                wide={wide}
-              />
-            </ExampleSection>
-            <ExampleSection
-              description="Select any number of individual dates from the calendar."
-              title="Multiple dates"
-              wide={wide}
-            >
-              <DemoCard
-                actionLabel="Pick multiple dates"
-                docsUrl={multipleDatesPickerDocsUrl}
-                onPress={() => setDialog('multi')}
-                style={wide ? styles.cardFill : undefined}
-                title="Multiple dates"
-                value={multiLabel}
-                wide={wide}
-                wrapValue
-              />
-            </ExampleSection>
-            <ExampleSection
-              description="Scroll to a time inline, or open the dial and type the hours and minutes."
-              guidelineUrl={materialTimeGuidelinesUrl}
-              title="Time picker"
-              wide={wide}
-            >
-              <DemoCard
-                docsUrl={timePickerDocsUrl}
-                style={wide ? styles.cardFill : undefined}
-                title="Scroll time"
-                value={scrollLabel}
-                wide={wide}
-              >
-                <TimePicker
-                  focused={scrollFocused}
-                  hours={scrollTime.hours}
-                  inputType="scroll"
-                  locale={locale}
-                  minutes={scrollTime.minutes}
-                  onChange={({ focused, hours, minutes }) => {
-                    if (focused) setScrollFocused(focused)
-                    setScrollTime({ hours, minutes })
+              {filteredLocales.length === 0 ? (
+                <AppText style={styles.emptyLocales} variant="bodyMedium">
+                  No locales match.
+                </AppText>
+              ) : (
+                <RadioButton.Group
+                  onValueChange={(code) => {
+                    setLocale(code)
+                    setTimeout(closeDialog, 0)
                   }}
-                  onFocusInput={setScrollFocused}
-                />
-              </DemoCard>
-              <DemoCard
-                actionLabel="Pick time"
-                docsUrl={timePickerDocsUrl}
-                onPress={() => setDialog('time')}
-                style={wide ? styles.cardFill : undefined}
-                title="Dial time"
-                value={timeLabel}
-                wide={wide}
-              />
-            </ExampleSection>
-          </View>
-
-          <Divider style={styles.divider} />
-          <SiteFooter wide={wide} />
-        </View>
-      </ScrollView>
+                  value={locale}
+                >
+                  {filteredLocales.map(({ code }) => (
+                    <RadioButton.Item
+                      key={code}
+                      label={localeLabel(code)}
+                      style={styles.localeOption}
+                      value={code}
+                    />
+                  ))}
+                </RadioButton.Group>
+              )}
+            </ScrollView>
+          </>
+        }
+        onDismiss={closeDialog}
+        style={styles.localeDialog}
+        title="Locale"
+        visible={dialog === 'locale'}
+      />
       <DatePickerModal
+        {...calendarProps}
         endDate={range.endDate}
-        locale={locale}
         mode="range"
         onConfirm={({ endDate, startDate }) => {
           closeDialog()
@@ -648,35 +852,30 @@ export default function Example({
         visible={dialog === 'range'}
       />
       <DatePickerModal
+        {...calendarProps}
         date={date}
-        locale={locale}
         mode="single"
         onConfirm={({ date: nextDate }) => {
           closeDialog()
           setDate(nextDate)
         }}
         onDismiss={closeDialog}
-        validRange={{
-          disabledDates: [futureDate],
-          startDate: pastDate,
-        }}
         visible={dialog === 'single'}
       />
       <DatePickerModal
+        {...calendarProps}
         dates={dates}
-        locale={locale}
         mode="multiple"
         onConfirm={({ dates: nextDates }) => {
           closeDialog()
           setDates(nextDates)
         }}
         onDismiss={closeDialog}
-        validRange={{ startDate: new Date() }}
         visible={dialog === 'multi'}
       />
       <DatePickerModalInput
+        {...calendarProps}
         date={modalInputDate}
-        locale={locale}
         mode="single"
         onConfirm={({ date: nextDate }) => {
           closeDialog()
@@ -686,8 +885,8 @@ export default function Example({
         visible={dialog === 'modalInput'}
       />
       <DatePickerModalInput
+        {...calendarProps}
         endDate={modalInputRange.endDate}
-        locale={locale}
         mode="range"
         onConfirm={({ endDate, startDate }) => {
           closeDialog()
@@ -706,6 +905,7 @@ export default function Example({
           setTime({ hours, minutes })
         }}
         onDismiss={closeDialog}
+        use24HourClock={options.hour24 || undefined}
         visible={dialog === 'time'}
       />
     </View>
@@ -898,14 +1098,6 @@ const localeCatalog: LocaleOption[] = [
     native: '中文（台灣）',
   },
 ]
-type OpenDialog =
-  | 'locale'
-  | 'modalInput'
-  | 'modalInputRange'
-  | 'multi'
-  | 'range'
-  | 'single'
-  | 'time'
 type TimeValue = {
   hours: number | undefined
   minutes: number | undefined
