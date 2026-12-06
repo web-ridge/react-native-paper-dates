@@ -36,7 +36,7 @@ type AppColors = {
   primary: ColorValue
   surface: ColorValue
   surfaceContainer: ColorValue
-  surfaceContainerLow: ColorValue
+  valueContainer: ColorValue
 }
 
 export function AppText(props: ComponentProps<typeof Text>) {
@@ -414,7 +414,7 @@ function createStyles(colors: AppColors) {
       lineHeight: 42,
     },
     valueBox: {
-      backgroundColor: colors.surfaceContainerLow,
+      backgroundColor: colors.valueContainer,
       borderRadius: 16,
       gap: 4,
       padding: 16,
@@ -664,9 +664,12 @@ export function useAppStyles() {
       primary,
       surface,
       surfaceContainer,
+      surfaceContainerHigh,
       surfaceContainerLow,
     },
+    dark,
   } = useTheme()
+  const valueContainer = dark ? surfaceContainerHigh : surfaceContainerLow
 
   return useMemo(
     () =>
@@ -678,7 +681,7 @@ export function useAppStyles() {
         primary,
         surface,
         surfaceContainer,
-        surfaceContainerLow,
+        valueContainer,
       }),
     [
       background,
@@ -688,7 +691,7 @@ export function useAppStyles() {
       primary,
       surface,
       surfaceContainer,
-      surfaceContainerLow,
+      valueContainer,
     ]
   )
 }
