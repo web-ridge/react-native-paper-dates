@@ -109,18 +109,13 @@ function createStyles(colors: AppColors) {
       gap: 2,
     },
     cardHeader: {
-      alignItems: 'flex-start',
+      alignItems: 'center',
       flexDirection: 'row',
       gap: 12,
     },
-    cardLinks: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 16,
-    },
     cardTitle: {
       color: colors.onSurface,
+      flex: 1,
       fontWeight: '700',
     },
     chipRow: {

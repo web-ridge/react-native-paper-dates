@@ -37,8 +37,8 @@ import {
   componentSpecs,
   type ComponentSpec,
   isComponentId,
-  materialDateGuidelinesUrl,
-  materialTimeGuidelinesUrl,
+  materialDatePickersUrl,
+  materialTimePickersUrl,
   type Options,
   optionSpecs,
   type OptionSpec,
@@ -343,14 +343,7 @@ export default function Example({
                 Cross-platform Material Design{' '}
                 <AppText
                   accessibilityRole="link"
-                  onPress={() =>
-                    Linking.openURL(
-                      materialDateGuidelinesUrl.replace(
-                        'guidelines',
-                        'overview'
-                      )
-                    )
-                  }
+                  onPress={() => Linking.openURL(materialDatePickersUrl)}
                   style={styles.descriptionLink}
                 >
                   date pickers
@@ -358,14 +351,7 @@ export default function Example({
                 and{' '}
                 <AppText
                   accessibilityRole="link"
-                  onPress={() =>
-                    Linking.openURL(
-                      materialTimeGuidelinesUrl.replace(
-                        'guidelines',
-                        'overview'
-                      )
-                    )
-                  }
+                  onPress={() => Linking.openURL(materialTimePickersUrl)}
                   style={styles.descriptionLink}
                 >
                   time pickers
@@ -746,13 +732,18 @@ function PreviewCard({
 
   return (
     <View style={styles.card}>
-      <View style={styles.cardHeader}>
-        <View style={styles.cardCopy}>
+      <View style={styles.cardCopy}>
+        <View style={styles.cardHeader}>
           <AppText style={styles.cardTitle} variant="titleMedium">
             {spec.label}
           </AppText>
-          <AppText style={styles.cardCode}>{spec.code}</AppText>
+          <ExternalLink
+            accessibilityLabel={`Documentation for ${spec.label}`}
+            label="Docs"
+            url={spec.docsUrl}
+          />
         </View>
+        <AppText style={styles.cardCode}>{spec.code}</AppText>
       </View>
       <View style={styles.valueBox}>
         <AppText style={styles.valueLabel}>Selected</AppText>
@@ -768,22 +759,6 @@ function PreviewCard({
           Open picker
         </Button>
       )}
-      <View style={styles.cardLinks}>
-        <ExternalLink
-          accessibilityLabel={`Documentation for ${spec.label}`}
-          label="Docs"
-          url={spec.docsUrl}
-        />
-        {spec.guidelineUrl ? (
-          <ExternalLink
-            accessibilityLabel={`Material guidelines for ${spec.label}`}
-            label="Material guidelines"
-            url={spec.guidelineUrl}
-          />
-        ) : (
-          <AppText style={styles.cardCode}>Unique to this library</AppText>
-        )}
-      </View>
     </View>
   )
 }

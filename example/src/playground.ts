@@ -1,10 +1,10 @@
 import { docsBase } from './site'
 
-export const materialDateGuidelinesUrl =
-  'https://m3.material.io/components/date-pickers/guidelines'
+export const materialDatePickersUrl =
+  'https://m3.material.io/components/date-pickers/overview'
 
-export const materialTimeGuidelinesUrl =
-  'https://m3.material.io/components/time-pickers/guidelines'
+export const materialTimePickersUrl =
+  'https://m3.material.io/components/time-pickers/overview'
 
 export type ComponentId =
   | 'dateInput'
@@ -22,7 +22,6 @@ export type ComponentSpec = {
   description: string
   docsUrl: string
   group: 'dialog' | 'inline'
-  guidelineUrl: string | undefined
   id: ComponentId
   kind: 'date' | 'time'
   label: string
@@ -34,7 +33,6 @@ export const componentSpecs: ComponentSpec[] = [
     description: 'Text field with a calendar button',
     docsUrl: `${docsBase}/guide/date-picker/input-date-picker`,
     group: 'inline',
-    guidelineUrl: materialDateGuidelinesUrl,
     id: 'dateInput',
     kind: 'date',
     label: 'Date input',
@@ -44,7 +42,6 @@ export const componentSpecs: ComponentSpec[] = [
     description: 'Calendar drops down under the field',
     docsUrl: `${docsBase}/guide/date-picker/docked-date-picker`,
     group: 'inline',
-    guidelineUrl: materialDateGuidelinesUrl,
     id: 'docked',
     kind: 'date',
     label: 'Docked date',
@@ -54,7 +51,6 @@ export const componentSpecs: ComponentSpec[] = [
     description: 'Hour and minute wheels',
     docsUrl: `${docsBase}/guide/time-picker`,
     group: 'inline',
-    guidelineUrl: materialTimeGuidelinesUrl,
     id: 'scrollTime',
     kind: 'time',
     label: 'Scroll time',
@@ -64,7 +60,6 @@ export const componentSpecs: ComponentSpec[] = [
     description: 'Pick one day',
     docsUrl: `${docsBase}/guide/date-picker/single-date-picker`,
     group: 'dialog',
-    guidelineUrl: materialDateGuidelinesUrl,
     id: 'single',
     kind: 'date',
     label: 'Single date',
@@ -74,7 +69,6 @@ export const componentSpecs: ComponentSpec[] = [
     description: 'Pick a start and end day',
     docsUrl: `${docsBase}/guide/date-picker/range-date-picker`,
     group: 'dialog',
-    guidelineUrl: materialDateGuidelinesUrl,
     id: 'range',
     kind: 'date',
     label: 'Date range',
@@ -84,7 +78,6 @@ export const componentSpecs: ComponentSpec[] = [
     description: 'Pick several days',
     docsUrl: `${docsBase}/guide/date-picker/multiple-dates-picker`,
     group: 'dialog',
-    guidelineUrl: undefined,
     id: 'multi',
     kind: 'date',
     label: 'Multiple dates',
@@ -94,7 +87,6 @@ export const componentSpecs: ComponentSpec[] = [
     description: 'Type one date in a dialog',
     docsUrl: `${docsBase}/guide/date-picker/single-date-input`,
     group: 'dialog',
-    guidelineUrl: materialDateGuidelinesUrl,
     id: 'modalInput',
     kind: 'date',
     label: 'Single date input',
@@ -104,7 +96,6 @@ export const componentSpecs: ComponentSpec[] = [
     description: 'Type a start and end date',
     docsUrl: `${docsBase}/guide/date-picker/range-date-input`,
     group: 'dialog',
-    guidelineUrl: materialDateGuidelinesUrl,
     id: 'modalInputRange',
     kind: 'date',
     label: 'Date range input',
@@ -114,7 +105,6 @@ export const componentSpecs: ComponentSpec[] = [
     description: 'Clock dial for hours and minutes',
     docsUrl: `${docsBase}/guide/time-picker`,
     group: 'dialog',
-    guidelineUrl: materialTimeGuidelinesUrl,
     id: 'time',
     kind: 'time',
     label: 'Dial time',
