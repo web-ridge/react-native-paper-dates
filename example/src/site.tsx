@@ -4,11 +4,10 @@ import {
   Linking,
   Platform,
   Pressable,
-  type PressableStateCallbackType,
   StyleSheet,
   View,
 } from 'react-native'
-import { DarkTheme, Icon, LightTheme, Text, useTheme } from 'react-native-paper'
+import { DarkTheme, LightTheme, Text, useTheme } from 'react-native-paper'
 
 export function useWebColorScheme(dark: boolean) {
   useLayoutEffect(() => {
@@ -108,14 +107,8 @@ function createStyles(colors: AppColors) {
       flex: 1,
       gap: 2,
     },
-    cardHeader: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      gap: 12,
-    },
     cardTitle: {
       color: colors.onSurface,
-      flex: 1,
       fontWeight: '700',
     },
     chipRow: {
@@ -160,21 +153,8 @@ function createStyles(colors: AppColors) {
       backgroundColor: colors.outlineVariant,
       marginTop: 4,
     },
-    externalLink: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      flexShrink: 0,
-      gap: 4,
-      minHeight: 32,
-    },
-    externalLinkText: {
-      color: colors.primary,
-      fontSize: 13,
-      fontWeight: '600',
-      lineHeight: 18,
-    },
-    externalLinkTextActive: {
-      textDecorationLine: 'underline',
+    docsButton: {
+      marginTop: 12,
     },
     footer: {
       backgroundColor: colors.background,
@@ -461,46 +441,6 @@ export const darkTheme = {
 export const docsBase = 'https://web-ridge.github.io/react-native-paper-dates'
 
 export const docsUrl = `${docsBase}/`
-
-export function ExternalLink({
-  accessibilityLabel,
-  hitSlop,
-  label,
-  url,
-}: ExternalLinkProps) {
-  const styles = useAppStyles()
-  const theme = useTheme()
-
-  return (
-    <Pressable
-      accessibilityLabel={accessibilityLabel}
-      accessibilityRole="link"
-      hitSlop={hitSlop}
-      onPress={() => Linking.openURL(url)}
-    >
-      {(state: PressableStateCallbackType & { hovered?: boolean }) => (
-        <View style={styles.externalLink}>
-          <AppText
-            style={[
-              styles.externalLinkText,
-              (state.hovered || state.pressed) && styles.externalLinkTextActive,
-            ]}
-          >
-            {label}
-          </AppText>
-          <Icon color={theme.colors.primary} size={16} source="open-in-new" />
-        </View>
-      )}
-    </Pressable>
-  )
-}
-
-type ExternalLinkProps = {
-  accessibilityLabel: string
-  hitSlop?: number
-  label: string
-  url: string
-}
 
 type FooterColumn = {
   links: { label: string; url: string }[]

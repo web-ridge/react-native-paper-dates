@@ -46,7 +46,6 @@ import {
 import {
   AppText,
   docsUrl,
-  ExternalLink,
   githubUrl,
   SiteFooter,
   useAppStyles,
@@ -266,6 +265,16 @@ export default function Example({
     />
   )
   const showDetail = !wide && phoneScreen === 'detail'
+  const docsButton = (
+    <Button
+      icon="open-in-new"
+      mode="outlined"
+      onPress={() => Linking.openURL(spec.docsUrl)}
+      style={styles.docsButton}
+    >
+      View documentation
+    </Button>
+  )
 
   useEffect(() => {
     if (Platform.OS !== 'web') {
@@ -389,6 +398,7 @@ export default function Example({
                 />
                 <AppText style={styles.controlsLabel}>Options</AppText>
                 {optionSpecs.map(optionRow)}
+                {docsButton}
               </View>
               <View style={[styles.panel, styles.panelWide]}>{card}</View>
             </View>
@@ -430,6 +440,7 @@ export default function Example({
               {optionSpecs
                 .filter((option) => !optionDisabled(option))
                 .map(optionRow)}
+              {docsButton}
             </View>
           </ScrollView>
         </>
@@ -733,16 +744,9 @@ function PreviewCard({
   return (
     <View style={styles.card}>
       <View style={styles.cardCopy}>
-        <View style={styles.cardHeader}>
-          <AppText style={styles.cardTitle} variant="titleMedium">
-            {spec.label}
-          </AppText>
-          <ExternalLink
-            accessibilityLabel={`Documentation for ${spec.label}`}
-            label="Docs"
-            url={spec.docsUrl}
-          />
-        </View>
+        <AppText style={styles.cardTitle} variant="titleMedium">
+          {spec.label}
+        </AppText>
         <AppText style={styles.cardCode}>{spec.code}</AppText>
       </View>
       <View style={styles.valueBox}>
