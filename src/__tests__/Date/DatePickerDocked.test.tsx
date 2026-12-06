@@ -1,5 +1,11 @@
 import { act, fireEvent, render } from '@testing-library/react-native'
-import { I18nManager, Platform, ScrollView } from 'react-native'
+import {
+  Dimensions,
+  I18nManager,
+  Platform,
+  ScrollView,
+  StyleSheet,
+} from 'react-native'
 
 import DatePickerDocked, { placeDockedCard } from '../../Date/DatePickerDocked'
 import DatePickerInput from '../../Date/DatePickerInput'
@@ -71,6 +77,86 @@ it('docks the menu under the field and keeps it on screen', () => {
       windowWidth: 1200,
     }).left
   ).toBe(780)
+})
+
+it('fits a short window, scrolls inside, and closes only on a backdrop tap', async () => {
+  expect(
+    placeDockedCard({
+      anchor: { height: 56, width: 280, x: 400, y: 200 },
+      cardHeight: 455,
+      cardWidth: 360,
+      windowHeight: 471,
+      windowWidth: 1024,
+    }).top
+  ).toBe(8)
+
+  const saved = Dimensions.get('window')
+  const onDismiss = jest.fn()
+  try {
+    await act(async () => {
+      Dimensions.set({
+        screen: { fontScale: 1, height: 471, scale: 3, width: 1024 },
+        window: { fontScale: 1, height: 471, scale: 3, width: 1024 },
+      })
+    })
+    const docked = await render(
+      <DatePickerDocked
+        anchor={anchor}
+        date={new Date(2026, 5, 2)}
+        locale="en"
+        onConfirm={jest.fn()}
+        onDismiss={onDismiss}
+        visible
+      />
+    )
+    const scroll = docked.getByTestId('react-native-paper-dates-docked-scroll')
+    expect(StyleSheet.flatten(scroll.parent?.props.style)?.maxHeight).toBe(455)
+
+    const backdrop = docked.getByLabelText('Close')
+    const touch = (pageX: number, pageY: number) => ({
+      nativeEvent: { pageX, pageY },
+    })
+    await fireEvent(backdrop, 'pressIn', touch(10, 300))
+    await fireEvent(backdrop, 'press', touch(10, 120))
+    expect(onDismiss).not.toHaveBeenCalled()
+    await fireEvent(backdrop, 'pressIn', touch(10, 300))
+    await fireEvent(backdrop, 'press', touch(12, 302))
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+  } finally {
+    await act(async () => {
+      Dimensions.set({ screen: saved, window: saved })
+    })
+  }
+})
+
+it('opens the year list without nesting it in a scroll view', async () => {
+  const error = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+  try {
+    const docked = await render(
+      <DatePickerDocked
+        anchor={anchor}
+        date={new Date(2026, 5, 2)}
+        locale="en"
+        onConfirm={jest.fn()}
+        onDismiss={jest.fn()}
+        visible
+      />
+    )
+    expect(
+      docked.queryByTestId('react-native-paper-dates-docked-scroll')
+    ).toBeTruthy()
+    await pressTestId(docked, 'react-native-paper-dates-docked-year')
+    expect(
+      docked.queryByTestId('react-native-paper-dates-docked-scroll')
+    ).toBeNull()
+    expect(
+      error.mock.calls.filter(([message]) =>
+        String(message).includes('VirtualizedLists should never be nested')
+      )
+    ).toHaveLength(0)
+  } finally {
+    error.mockRestore()
+  }
 })
 
 it('uses 40dp Cancel and OK buttons in the 56dp docked action row', async () => {
