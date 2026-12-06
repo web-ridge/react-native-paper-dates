@@ -240,7 +240,7 @@ export function DatePickerModalContent(
   if ((mode === 'single' || mode === 'range') && !collapsed) {
     const form = (
       <DatePickerInputForm
-        autoFocus={focusOnInput}
+        autoFocus={focusOnInput || displayMode === 'input'}
         calendarIcon={props.calendarIcon}
         date={state.date}
         endDate={state.endDate}

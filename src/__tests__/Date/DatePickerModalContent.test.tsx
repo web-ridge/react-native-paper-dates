@@ -1,5 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react-native'
-import { Dimensions, StyleSheet } from 'react-native'
+import { Dimensions, StyleSheet, TextInput } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import DatePickerInputForm from '../../Date/DatePickerInputForm'
@@ -336,6 +336,37 @@ it('lines the landscape header up with the weekday columns and keeps portrait pa
     await act(async () => {
       Dimensions.set({ screen: saved, window: saved })
     })
+  }
+})
+
+it('focuses the first field when it opens in input display mode', async () => {
+  const focus = jest.spyOn(TextInput.prototype, 'focus')
+  const metrics = {
+    frame: { height: 844, width: 390, x: 0, y: 0 },
+    insets: { bottom: 0, left: 0, right: 0, top: 0 },
+  }
+  const open = async (displayMode: 'calendar' | 'input') => {
+    focus.mockClear()
+    await render(
+      <SafeAreaProvider initialMetrics={metrics}>
+        <DatePickerModalContent
+          displayMode={displayMode}
+          endDate={new Date(2026, 4, 8)}
+          locale="en"
+          mode="range"
+          onConfirm={() => null}
+          onDismiss={() => null}
+          startDate={new Date(2026, 4, 6)}
+        />
+      </SafeAreaProvider>
+    )
+    return focus.mock.calls.length
+  }
+  try {
+    expect(await open('calendar')).toBe(0)
+    expect(await open('input')).toBe(1)
+  } finally {
+    focus.mockRestore()
   }
 })
 
