@@ -290,7 +290,7 @@ function DatePickerModalInput(props: DatePickerModalInputProps) {
             />
           ) : (
             <DatePickerInputForm
-              autoFocus={presented}
+              autoFocus={presented || Platform.OS === 'ios'}
               calendarIcon={calendarIcon}
               date={draftDate}
               endDate={draftEnd}

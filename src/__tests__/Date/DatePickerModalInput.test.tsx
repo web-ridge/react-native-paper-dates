@@ -1,6 +1,6 @@
 import { act } from '@testing-library/react-native'
 import type { ReactNode } from 'react'
-import { Dimensions, Platform, StyleSheet } from 'react-native'
+import { Dimensions, Platform, StyleSheet, TextInput } from 'react-native'
 import { PaperProvider } from 'react-native-paper'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
@@ -271,6 +271,44 @@ it('fades in on native, disables animation on web, and honors animationType', as
     expect(animationTypeOf(webScreen)).toBe('none')
   } finally {
     Platform.OS = originalOS
+  }
+})
+
+it('focuses the start field on open for iOS and after the modal shows elsewhere', async () => {
+  const originalOS = Platform.OS
+  const focus = jest.spyOn(TextInput.prototype, 'focus')
+  const open = async (os: 'android' | 'ios' | 'web') => {
+    Platform.OS = os
+    focus.mockClear()
+    const screen = await render(
+      host(
+        <DatePickerModalInput
+          locale="en"
+          mode="range"
+          onConfirm={() => null}
+          onDismiss={() => null}
+          visible
+        />
+      )
+    )
+    const opened = focus.mock.calls.length
+    const modal = screen.container.queryAll(
+      (node: { props?: { onShow?: unknown } }) =>
+        typeof node.props?.onShow === 'function'
+    )[0]
+    await act(() => {
+      modal?.props.onShow()
+    })
+    return { opened, shown: focus.mock.calls.length }
+  }
+
+  try {
+    expect(await open('ios')).toEqual({ opened: 1, shown: 1 })
+    expect(await open('android')).toEqual({ opened: 0, shown: 1 })
+    expect(await open('web')).toEqual({ opened: 0, shown: 1 })
+  } finally {
+    Platform.OS = originalOS
+    focus.mockRestore()
   }
 })
 
