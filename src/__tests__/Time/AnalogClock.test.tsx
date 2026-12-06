@@ -1,4 +1,4 @@
-import { act, render } from '@testing-library/react-native'
+import { act, fireEvent, render } from '@testing-library/react-native'
 
 import AnalogClock from '../../Time/AnalogClock'
 import AnalogClockHours from '../../Time/AnalogClockHours'
@@ -64,4 +64,63 @@ it('says Hour 23 without a total on the 24-hour dial', async () => {
 it('keeps Hour of 12 wording on the 12-hour dial', async () => {
   const screen = await render(<AnalogClockHours hours={11} is24Hour={false} />)
   expect(screen.getByLabelText('Hour 11 of 12')).toBeTruthy()
+})
+
+it('keeps hour selection stable when onChange is a new function', async () => {
+  type MemoComponent = {
+    type: (props: never) => unknown
+  }
+  const hoursFace = AnalogClockHours as unknown as MemoComponent
+  const inner = hoursFace.type
+  let renders = 0
+  hoursFace.type = ((props: never) => {
+    renders += 1
+    return inner(props)
+  }) as MemoComponent['type']
+
+  try {
+    const first = jest.fn()
+    const screen = await render(
+      <AnalogClock
+        focused="hours"
+        hours={10}
+        is24Hour
+        minutes={0}
+        onChange={first}
+      />
+    )
+    await fireEvent(screen.getByLabelText('Hour 3'), 'accessibilityAction', {
+      nativeEvent: { actionName: 'activate' },
+    })
+    expect(first).toHaveBeenCalledWith({
+      focused: 'minutes',
+      hours: 3,
+      minutes: 0,
+    })
+
+    renders = 0
+    const second = jest.fn()
+    await screen.rerender(
+      <AnalogClock
+        focused="hours"
+        hours={10}
+        is24Hour
+        minutes={0}
+        onChange={second}
+      />
+    )
+    expect(renders).toBe(0)
+
+    await fireEvent(screen.getByLabelText('Hour 4'), 'accessibilityAction', {
+      nativeEvent: { actionName: 'activate' },
+    })
+    expect(first).toHaveBeenCalledTimes(1)
+    expect(second).toHaveBeenCalledWith({
+      focused: 'minutes',
+      hours: 4,
+      minutes: 0,
+    })
+  } finally {
+    hoursFace.type = inner
+  }
 })

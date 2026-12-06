@@ -86,6 +86,25 @@ function createClockResponder(latest: { readonly current: ClockValues }) {
   })
 }
 
+function createClockPressHandlers(latest: { readonly current: ClockValues }) {
+  return {
+    onHoursPress: (nextHours: number) => {
+      const current = latest.current
+      if (current.disabled) return
+      current.onChange({
+        focused: clockTypes.minutes,
+        hours: nextHours,
+        minutes: current.minutes,
+      })
+    },
+    onMinutesPress: (nextMinutes: number) => {
+      const current = latest.current
+      if (current.disabled) return
+      current.onChange({ hours: current.hours, minutes: nextMinutes })
+    },
+  }
+}
+
 function isOwnFocus(
   event: { nativeEvent?: { target?: unknown } },
   node: ViewInstance | null
@@ -211,6 +230,9 @@ function AnalogClock({
   }, [clockActive, latest])
 
   const [panResponder] = useState(() => createClockResponder(latest))
+  const [{ onHoursPress, onMinutesPress }] = useState(() =>
+    createClockPressHandlers(latest)
+  )
 
   const degreesPerNumber = focused === clockTypes.hours ? 30 : 6
   const pointerNumber = focused === clockTypes.hours ? hours : minutes
@@ -221,28 +243,6 @@ function AnalogClock({
 
   const shortPointer = hours >= 12 && is24Hour
   const dynamicSize = focused === clockTypes.hours && shortPointer ? 33 : 0
-
-  const onHoursPress = useCallback(
-    (nextHours: number) => {
-      const current = latest.current
-      if (current.disabled) return
-      current.onChange({
-        focused: clockTypes.minutes,
-        hours: nextHours,
-        minutes: current.minutes,
-      })
-    },
-    [latest]
-  )
-
-  const onMinutesPress = useCallback(
-    (nextMinutes: number) => {
-      const current = latest.current
-      if (current.disabled) return
-      current.onChange({ hours: current.hours, minutes: nextMinutes })
-    },
-    [latest]
-  )
 
   const onNumberFocus = useCallback((isFocused: boolean, selected: boolean) => {
     setNumberFocused(isFocused)
