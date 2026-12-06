@@ -135,6 +135,7 @@ function Day(props: {
   const circle = Math.min(indicatorSize, cellHeight)
   const muted = (disabled || outside) && !selected
   const showFocus = !disabled && (focused || inputFocused)
+  const showStateLayer = showFocus || (!disabled && (hovered || pressed))
 
   const stateLayerColor = selected
     ? theme.colors.onPrimary
@@ -219,26 +220,28 @@ function Day(props: {
                 : null,
             ]}
           >
-            <View
-              pointerEvents="none"
-              style={[
-                styles.stateLayer,
-                {
-                  borderRadius: stateSize / 2,
-                  height: stateSize,
-                  left: stateOffset,
-                  top: stateOffset,
-                  width: stateSize,
-                },
-              ]}
-            >
-              <StateLayer
-                color={stateLayerColor}
-                focused={showFocus}
-                hovered={!disabled && hovered}
-                pressed={!disabled && pressed}
-              />
-            </View>
+            {showStateLayer ? (
+              <View
+                pointerEvents="none"
+                style={[
+                  styles.stateLayer,
+                  {
+                    borderRadius: stateSize / 2,
+                    height: stateSize,
+                    left: stateOffset,
+                    top: stateOffset,
+                    width: stateSize,
+                  },
+                ]}
+              >
+                <StateLayer
+                  color={stateLayerColor}
+                  focused={showFocus}
+                  hovered={!disabled && hovered}
+                  pressed={!disabled && pressed}
+                />
+              </View>
+            ) : null}
             <Text
               maxFontSizeMultiplier={1.5}
               selectable={false}

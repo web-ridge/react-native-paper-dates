@@ -75,6 +75,27 @@ it('tracks focus, hover, and press on a day', async () => {
   expect(onPressDate).toHaveBeenCalledWith(new Date(2025, 0, 15))
 })
 
+it('mounts the state layer only while the day is hovered, focused or pressed', async () => {
+  const view = await render(<Day {...defaultProps} />)
+  const nodeCount = (node: unknown): number => {
+    if (!node || typeof node !== 'object') return 0
+    if (Array.isArray(node)) return node.reduce((n, c) => n + nodeCount(c), 0)
+    return 1 + nodeCount((node as { children?: unknown }).children)
+  }
+  const idle = nodeCount(view.toJSON())
+  const button = dayHandlers(
+    view.getByTestId('react-native-paper-dates-day-2025-0-15')
+  )
+  await act(async () => {
+    ;(button.onHoverIn as () => void)()
+  })
+  expect(nodeCount(view.toJSON())).toBe(idle + 2)
+  await act(async () => {
+    ;(button.onHoverOut as () => void)()
+  })
+  expect(nodeCount(view.toJSON())).toBe(idle)
+})
+
 it('renders no day content by default', async () => {
   const view = await render(<Day {...defaultProps} />)
   expect(view.queryByTestId('day-content')).toBeNull()
