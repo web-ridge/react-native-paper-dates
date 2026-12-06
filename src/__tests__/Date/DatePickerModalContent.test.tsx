@@ -220,6 +220,79 @@ it('lets the year selector fill the phone sheet', async () => {
   }
 })
 
+it('scrolls the landscape calendar and follows the window back to portrait', async () => {
+  const saved = Dimensions.get('window')
+  const rotate = (width: number, height: number) =>
+    act(async () => {
+      Dimensions.set({
+        screen: { fontScale: 1, height, scale: 2, width },
+        window: { fontScale: 1, height, scale: 2, width },
+      })
+    })
+  try {
+    await rotate(390, 844)
+    const view = await render(
+      <SafeAreaProvider
+        initialMetrics={{
+          frame: { height: 844, width: 390, x: 0, y: 0 },
+          insets: { bottom: 21, left: 0, right: 0, top: 0 },
+        }}
+      >
+        <DatePickerModalContent
+          date={new Date(2026, 4, 6)}
+          locale="en"
+          mode="single"
+          onConfirm={() => null}
+          onDismiss={() => null}
+        />
+      </SafeAreaProvider>
+    )
+    const pageWidth = () =>
+      view.container
+        .queryAll((node) => {
+          const style = StyleSheet.flatten(node.props.style)
+          return (
+            style?.position === 'absolute' &&
+            style.left === 0 &&
+            typeof style.width === 'number'
+          )
+        })
+        .map((node) => StyleSheet.flatten(node.props.style)?.width)[0]
+    const measure = (width: number) =>
+      act(() => {
+        view.container
+          .queryAll(
+            (node) =>
+              node.props.collapsable === false &&
+              typeof node.props.onLayout === 'function'
+          )
+          .forEach((node) => {
+            node.props.onLayout({
+              nativeEvent: { layout: { height: 400, width, x: 0, y: 0 } },
+            })
+          })
+      })
+    const scroll = view.getByTestId('react-native-paper-dates-calendar-scroll')
+    expect(scroll.props.scrollEnabled).toBe(true)
+    expect(
+      StyleSheet.flatten(scroll.props.contentContainerStyle).paddingBottom
+    ).toBe(21)
+
+    await measure(390)
+    expect(pageWidth()).toBe(390)
+    await rotate(844, 390)
+    expect(pageWidth()).toBe(844)
+    await measure(726)
+    expect(pageWidth()).toBe(726)
+    await rotate(390, 844)
+    expect(pageWidth()).toBe(390)
+  } finally {
+    await act(async () => {
+      Dimensions.set({ screen: saved, window: saved })
+    })
+  }
+})
+
 it('warns when cancel and confirm labels fall back for an unregistered locale', async () => {
   const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined)
   try {

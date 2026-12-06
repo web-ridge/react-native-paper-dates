@@ -1,5 +1,12 @@
-import { memo, useCallback, useEffect, useState } from 'react'
-import { LayoutChangeEvent, Platform, StyleSheet, View } from 'react-native'
+import { memo, type ReactNode, useCallback, useEffect, useState } from 'react'
+import {
+  LayoutChangeEvent,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+  type ViewStyle,
+} from 'react-native'
 import { Button, Divider, useTheme } from 'react-native-paper'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -335,14 +342,12 @@ export function DatePickerModalContent(
           uppercase={uppercase}
         />
       </DatePickerModalHeaderBackground>
-      <View
+      <CalendarFrame
+        bottomInset={showSheetHeader ? insets.bottom : 0}
+        horizontalInset={horizontalInset}
+        hug={hugCalendar}
         onLayout={Platform.OS === 'web' ? undefined : onCalendarContainerLayout}
-        style={[
-          hugCalendar ? sharedStyles.hug : sharedStyles.root,
-          sharedStyles.minHeightZero,
-          sharedStyles.overflowHidden,
-          horizontalInset,
-        ]}
+        scrolls={mode === 'single'}
       >
         <AnimatedCrossView
           calendar={
@@ -374,7 +379,7 @@ export function DatePickerModalContent(
           collapsed={collapsed}
           fill={!hugCalendar}
         />
-      </View>
+      </CalendarFrame>
       {showFooter ? (
         <View>
           {selectingYear && collapsed ? (
@@ -409,6 +414,53 @@ export function DatePickerModalContent(
   )
 }
 
+function CalendarFrame({
+  bottomInset,
+  children,
+  horizontalInset,
+  hug,
+  onLayout,
+  scrolls,
+}: {
+  bottomInset: number
+  children: ReactNode
+  horizontalInset: ViewStyle | null
+  hug: boolean
+  onLayout?: (event: LayoutChangeEvent) => void
+  scrolls: boolean
+}) {
+  const frame = [
+    hug ? sharedStyles.hug : sharedStyles.root,
+    sharedStyles.minHeightZero,
+    sharedStyles.overflowHidden,
+  ]
+
+  if (!scrolls) {
+    return (
+      <View onLayout={onLayout} style={[frame, horizontalInset]}>
+        {children}
+      </View>
+    )
+  }
+
+  return (
+    <ScrollView
+      alwaysBounceVertical={false}
+      contentContainerStyle={[
+        horizontalInset,
+        hug ? { paddingBottom: bottomInset } : styles.fillContent,
+      ]}
+      keyboardShouldPersistTaps="handled"
+      onLayout={onLayout}
+      scrollEnabled={hug}
+      style={frame}
+      testID="react-native-paper-dates-calendar-scroll"
+    >
+      {children}
+    </ScrollView>
+  )
+}
+
 const styles = StyleSheet.create({
   action: {
     minHeight: 40,
@@ -424,6 +476,9 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     paddingHorizontal: 12,
     paddingTop: 8,
+  },
+  fillContent: {
+    flexGrow: 1,
   },
 })
 
