@@ -127,6 +127,18 @@ export function DatePickerModalContent(
     endDate,
     startDate,
   })
+  const [stateSource, setStateSource] = useState<LocalState>(state)
+
+  if (
+    stateSource.date !== date ||
+    stateSource.dates !== dates ||
+    stateSource.endDate !== endDate ||
+    stateSource.startDate !== startDate
+  ) {
+    const next = { date, dates, endDate, startDate }
+    setStateSource(next)
+    setState(next)
+  }
 
   const onDisplayModeChangeRef = useLatest(onDisplayModeChange)
 
@@ -211,15 +223,6 @@ export function DatePickerModalContent(
     setCollapsed(true)
     reportDisplayMode(true)
   }, [reportDisplayMode])
-
-  useEffect(() => {
-    setState({
-      date,
-      dates,
-      endDate,
-      startDate,
-    })
-  }, [date, dates, endDate, startDate])
 
   useEffect(() => {
     const nextCollapsed = mode === 'multiple' || displayMode !== 'input'

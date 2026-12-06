@@ -249,3 +249,25 @@ it('warns when cancel and confirm labels fall back for an unregistered locale', 
     warn.mockRestore()
   }
 })
+
+it('shows a new date prop in the header', async () => {
+  const metrics = {
+    frame: { height: 1366, width: 1024, x: 0, y: 0 },
+    insets: { bottom: 0, left: 0, right: 0, top: 0 },
+  }
+  const content = (date: Date) => (
+    <SafeAreaProvider initialMetrics={metrics}>
+      <DatePickerModalContent
+        date={date}
+        locale="en"
+        mode="single"
+        onConfirm={() => null}
+        onDismiss={() => null}
+      />
+    </SafeAreaProvider>
+  )
+  const screen = await render(content(new Date(2026, 10, 16)))
+  expect(screen.getByText(/Nov 16/)).toBeTruthy()
+  await screen.rerender(content(new Date(2026, 10, 20)))
+  expect(screen.getByText(/Nov 20/)).toBeTruthy()
+})
