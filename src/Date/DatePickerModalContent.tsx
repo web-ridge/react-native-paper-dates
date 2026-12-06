@@ -1,8 +1,8 @@
 import { memo, type ReactNode, useCallback, useEffect, useState } from 'react'
 import {
+  FlatList,
   LayoutChangeEvent,
   Platform,
-  ScrollView,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -449,21 +449,29 @@ function CalendarFrame({
   }
 
   return (
-    <ScrollView
+    <FlatList
       alwaysBounceVertical={false}
       contentContainerStyle={[
         horizontalInset,
         hug ? { paddingBottom: bottomInset } : styles.fillContent,
       ]}
+      data={noItems}
       keyboardShouldPersistTaps="handled"
+      ListHeaderComponent={<>{children}</>}
+      ListHeaderComponentStyle={hug ? undefined : styles.fillContent}
       onLayout={onLayout}
+      renderItem={renderNoItem}
       scrollEnabled={hug}
       style={frame}
       testID="react-native-paper-dates-calendar-scroll"
-    >
-      {children}
-    </ScrollView>
+    />
   )
+}
+
+const noItems: never[] = []
+
+function renderNoItem() {
+  return null
 }
 
 const formInset = 24

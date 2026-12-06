@@ -424,6 +424,51 @@ it('insets the landscape edit header, close, save and divider like the field', a
   }
 })
 
+it('opens the year list in the phone sheet without nesting it in a scroll view', async () => {
+  const error = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+  try {
+    const view = await render(
+      <SafeAreaProvider
+        initialMetrics={{
+          frame: { height: 844, width: 390, x: 0, y: 0 },
+          insets: { bottom: 0, left: 0, right: 0, top: 0 },
+        }}
+      >
+        <DatePickerModalContent
+          date={new Date(2026, 10, 16)}
+          initialLayout={{ height: 360, width: 390 }}
+          locale="en"
+          mode="single"
+          onConfirm={() => null}
+          onDismiss={() => null}
+        />
+      </SafeAreaProvider>
+    )
+    await fireEvent.press(view.getByLabelText('November 2026'))
+    const list = view.container.queryAll(
+      (node) => typeof node.props.getItemCount === 'function'
+    )[0]
+    let nested = false
+    for (let node = list?.parent; node; node = node.parent) {
+      if (
+        node.props.testID === 'react-native-paper-dates-calendar-scroll' &&
+        node.props.getItemCount === undefined
+      ) {
+        nested = true
+      }
+    }
+    expect(list).toBeTruthy()
+    expect(nested).toBe(false)
+    expect(
+      error.mock.calls.filter(([message]) =>
+        String(message).includes('VirtualizedLists should never be nested')
+      )
+    ).toHaveLength(0)
+  } finally {
+    error.mockRestore()
+  }
+})
+
 it('warns when cancel and confirm labels fall back for an unregistered locale', async () => {
   const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined)
   try {
