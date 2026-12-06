@@ -316,12 +316,10 @@ function PreviewCard({
   content,
   onOpen,
   spec,
-  wide,
 }: {
   content: PreviewContent
   onOpen: () => void
   spec: ComponentSpec
-  wide: boolean
 }) {
   const styles = useAppStyles()
 
@@ -345,17 +343,9 @@ function PreviewCard({
       {spec.group === 'inline' ? (
         content.control
       ) : (
-        <>
-          {wide ? (
-            <AppText style={styles.valueDetail}>
-              Opens full screen on phones and as a centered dialog on larger
-              screens.
-            </AppText>
-          ) : null}
-          <Button mode="filled" onPress={onOpen} style={styles.actionButton}>
-            Open picker
-          </Button>
-        </>
+        <Button mode="filled" onPress={onOpen} style={styles.actionButton}>
+          Open picker
+        </Button>
       )}
       <View style={styles.cardLinks}>
         <ExternalLink
@@ -559,7 +549,6 @@ export default function Example({
       content={previews[component]()}
       onOpen={() => setDialog(component)}
       spec={spec}
-      wide={wide}
     />
   )
   const specsFor = (group: ComponentSpec['group']) =>
