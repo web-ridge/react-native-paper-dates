@@ -126,7 +126,7 @@ it('draws the month on the first open and again after it closes', async () => {
 it('uses cancel and ok at the bottom of the centered tablet dialog', async () => {
   const saved = Dimensions.get('window')
 
-  const topInset = 47
+  const topInset = 59
 
   const renderAt = async (width: number, height: number) => {
     await act(async () => {

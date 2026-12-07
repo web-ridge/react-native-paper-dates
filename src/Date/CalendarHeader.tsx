@@ -5,7 +5,7 @@ import { IconButton } from 'react-native-paper'
 import { chevronIcon, shortcutAttrs } from '../shared/rtl'
 import { sharedStyles } from '../shared/styles'
 import { getTranslation } from '../translations/utils'
-import DayNames, { dayNamesHeight } from './DayNames'
+import DayNames, { dayNamesHeight, dayNamesRingClearance } from './DayNames'
 import type { DisableWeekDaysType } from './types'
 import { centerIconOnLastWeekday } from './weekdayColumns'
 
@@ -130,6 +130,7 @@ function CalendarHeader({
         </View>
       ) : null}
       <DayNames
+        clearance={isHorizontal ? dayNamesRingClearance : 0}
         disableWeekDays={disableWeekDays}
         locale={locale}
         startWeekOnMonday={startWeekOnMonday}

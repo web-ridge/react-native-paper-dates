@@ -3,20 +3,25 @@ import { StyleSheet, View } from 'react-native'
 import { useTheme } from 'react-native-paper'
 
 import { dateTimeFormat } from '../shared/intl'
-import { showWeekDay } from './dateUtils'
+import { focusRingReach } from '../Time/timeUtils'
+import { dayCellSize, daySize, showWeekDay } from './dateUtils'
 import DayName from './DayName'
 import type { DisableWeekDaysType } from './types'
 
 export const dayNamesHeight = 48
+export const dayNamesRingClearance =
+  focusRingReach - (dayCellSize - daySize) / 2
 
 function DayNames({
   backgroundColor,
+  clearance = 0,
   disableWeekDays,
   height = dayNamesHeight,
   locale,
   startWeekOnMonday,
 }: {
   backgroundColor?: string
+  clearance?: number
   disableWeekDays?: DisableWeekDaysType
   height?: number
   locale: string | undefined
@@ -54,7 +59,9 @@ function DayNames({
         {
           backgroundColor: backgroundColor ?? theme.colors.surfaceContainerHigh,
         },
-        ...(height === dayNamesHeight ? [] : [{ height }]),
+        ...(height === dayNamesHeight && !clearance
+          ? []
+          : [{ height: height - clearance, paddingTop: clearance }]),
       ]}
     >
       {dayNames

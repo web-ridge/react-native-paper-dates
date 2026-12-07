@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react-native'
-import { I18nManager } from 'react-native'
+import { I18nManager, StyleSheet } from 'react-native'
 
 import { iconName } from '../../testUtils'
 
@@ -135,4 +135,25 @@ it('uses the long weekday name for the column header when it is provided', async
   const named = await render(<DayName label="M" name="Monday" />)
   expect(named.getByLabelText('Monday')).toBeTruthy()
   expect(named.queryByLabelText('M')).toBeNull()
+})
+
+it('leaves the first row focus ring uncovered only in the overlaid horizontal header', async () => {
+  const weekdayRow = (scrollMode: 'horizontal' | 'vertical') =>
+    render(
+      <CalendarHeader
+        locale="en"
+        onNext={() => null}
+        onPrev={() => null}
+        scrollMode={scrollMode}
+        startWeekOnMonday={false}
+      />
+    ).then((view) =>
+      StyleSheet.flatten(
+        view.container.queryAll((node) => node.props.role === 'row')[0].props
+          .style
+      )
+    )
+
+  expect((await weekdayRow('horizontal')).height).toBeLessThan(48)
+  expect((await weekdayRow('vertical')).height).toBe(48)
 })
