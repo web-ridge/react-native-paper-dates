@@ -2,6 +2,7 @@ import { render } from '@testing-library/react-native'
 import { Dimensions, I18nManager } from 'react-native'
 
 import Calendar from '../../Date/Calendar'
+import { getInitialIndex } from '../../Date/dateUtils'
 import {
   dayFocused,
   installDateKeyListener,
@@ -37,7 +38,7 @@ it('renders the month on the first render', async () => {
   expect(getByText('January 2025')).toBeTruthy()
   const pager = root!.queryAll((node) => node.type === 'RCTScrollView')[0]
   expect(pager.props.contentOffset).toEqual({
-    x: Dimensions.get('window').width,
+    x: getInitialIndex(fixedDate) * Dimensions.get('window').width,
     y: 0,
   })
 })
@@ -55,7 +56,7 @@ it('starts the month pager on the current month instead of at 0', async () => {
   )
   const pager = root!.queryAll((node) => node.type === 'RCTScrollView')[0]
   expect(pager.props.contentOffset).toEqual({
-    x: 320,
+    x: getInitialIndex(fixedDate) * 320,
     y: 0,
   })
 })

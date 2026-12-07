@@ -40,8 +40,6 @@ import {
   useYearChange,
 } from './SwiperUtils'
 
-const HORIZONTAL_PAGES = 3
-
 function clampIndex(i: number, startYear?: number, endYear?: number) {
   if (isIndexWithinRange(i, startYear, endYear)) {
     return i
@@ -106,12 +104,21 @@ function SwiperInner({
   width,
 }: SwiperProps & { height: number; width: number }) {
   const parentRef = useRef<ScrollViewInstance | null>(null)
-  const pendingRecenter = useRef(false)
-  const pendingScroll = useRef<{ animated: boolean; y: number } | null>(null)
+  const pendingScroll = useRef<{
+    animated: boolean
+    x: number
+    y: number
+  } | null>(null)
 
   const isHorizontal = scrollMode === 'horizontal'
-  const contentWidth = isHorizontal ? width * HORIZONTAL_PAGES : width
-  const restX = width
+  const minIndex = getMinIndex(startYear, endYear)
+  const contentWidth = isHorizontal
+    ? width * (getMaxIndex(startYear, endYear) - minIndex + 1)
+    : width
+  const getPageX = useCallback(
+    (index: number) => (index - minIndex) * width,
+    [minIndex, width]
+  )
   const startIndex = clampIndex(initialIndex, startYear, endYear)
 
   const [monthWindow, setMonthWindow] = useState<{
@@ -147,7 +154,7 @@ function SwiperInner({
 
   const [initialContentOffset] = useState(() => {
     if (isHorizontal) {
-      return { x: restX, y: 0 }
+      return { x: getPageX(startIndex), y: 0 }
     }
     return {
       x: 0,
@@ -174,20 +181,19 @@ function SwiperInner({
       }
 
       idx.current = index
-      if (isHorizontal) {
-        pendingRecenter.current = true
-      } else {
-        pendingScroll.current = {
-          animated,
-          y: getVerticalMonthScrollY(
-            index,
-            verticalMetrics.origin,
-            startWeekOnMonday,
-            startYear,
-            endYear
-          ),
-        }
-      }
+      pendingScroll.current = isHorizontal
+        ? { animated, x: getPageX(index), y: 0 }
+        : {
+            animated,
+            x: 0,
+            y: getVerticalMonthScrollY(
+              index,
+              verticalMetrics.origin,
+              startWeekOnMonday,
+              startYear,
+              endYear
+            ),
+          }
       setMonthWindow((current) => {
         const indexes = getVisibleArray(index, {
           endYear,
@@ -203,6 +209,7 @@ function SwiperInner({
     },
     [
       endYear,
+      getPageX,
       isHorizontal,
       startWeekOnMonday,
       startYear,
@@ -221,23 +228,31 @@ function SwiperInner({
     const newIndex = idx.current + 1
     if (isIndexWithinRange(newIndex, startYear, endYear)) {
       if (isHorizontal) {
-        parentRef.current?.scrollTo({ animated: true, x: restX * 2, y: 0 })
+        parentRef.current?.scrollTo({
+          animated: true,
+          x: getPageX(newIndex),
+          y: 0,
+        })
         return
       }
       scrollTo(newIndex, true)
     }
-  }, [endYear, isHorizontal, restX, scrollTo, startYear])
+  }, [endYear, getPageX, isHorizontal, scrollTo, startYear])
 
   const onPrev = useCallback(() => {
     const newIndex = idx.current - 1
     if (isIndexWithinRange(newIndex, startYear, endYear)) {
       if (isHorizontal) {
-        parentRef.current?.scrollTo({ animated: true, x: 0, y: 0 })
+        parentRef.current?.scrollTo({
+          animated: true,
+          x: getPageX(newIndex),
+          y: 0,
+        })
         return
       }
       scrollTo(newIndex, true)
     }
-  }, [endYear, isHorizontal, scrollTo, startYear])
+  }, [endYear, getPageX, isHorizontal, scrollTo, startYear])
 
   const renderProps = {
     index: 0,
@@ -290,18 +305,14 @@ function SwiperInner({
         syncVerticalIndex(contentOffset.y)
         return
       }
-      const page = Math.round(contentOffset.x / width)
-      const delta = page - 1
-      if (!delta) {
-        return
-      }
-      const newIndex = idx.current + delta
-      if (!isIndexWithinRange(newIndex, startYear, endYear)) {
-        parentRef.current?.scrollTo({ animated: true, x: restX, y: 0 })
+      const newIndex = Math.round(contentOffset.x / width) + minIndex
+      if (
+        newIndex === idx.current ||
+        !isIndexWithinRange(newIndex, startYear, endYear)
+      ) {
         return
       }
       idx.current = newIndex
-      pendingRecenter.current = true
       setMonthWindow({
         activeIndex: newIndex,
         indexes: getVisibleArray(newIndex, {
@@ -312,7 +323,7 @@ function SwiperInner({
         slots: [],
       })
     },
-    [endYear, isHorizontal, restX, startYear, syncVerticalIndex, width]
+    [endYear, isHorizontal, minIndex, startYear, syncVerticalIndex, width]
   )
 
   const onScroll = useCallback(
@@ -331,17 +342,9 @@ function SwiperInner({
     const pending = pendingScroll.current
     if (pending) {
       pendingScroll.current = null
-      parentRef.current?.scrollTo({
-        animated: pending.animated,
-        x: 0,
-        y: pending.y,
-      })
+      parentRef.current?.scrollTo(pending)
     }
-    if (pendingRecenter.current) {
-      pendingRecenter.current = false
-      parentRef.current?.scrollTo({ animated: false, x: restX, y: 0 })
-    }
-  }, [restX, visibleIndexes])
+  }, [visibleIndexes])
 
   useFocusDate(
     (newIndex) => {
@@ -447,7 +450,7 @@ function SwiperInner({
                   isHorizontal
                     ? {
                         height: pageHeight,
-                        left: slot * width,
+                        left: getPageX(monthIndex),
                         width,
                       }
                     : {

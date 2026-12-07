@@ -1,4 +1,5 @@
-import { act, render } from '@testing-library/react-native'
+import { act, render, within } from '@testing-library/react-native'
+import { ScrollView, StyleSheet } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import DatePickerModalContent from '../../Date/DatePickerModalContent'
@@ -18,7 +19,7 @@ jest.mock('../../Date/Day', () => {
   return { ...actual, __esModule: true, default: Counted }
 })
 
-it('keeps the months already on screen mounted when a swipe settles', async () => {
+it('settles a swipe without moving or remounting the month on screen', async () => {
   const view = await render(
     <SafeAreaProvider
       initialMetrics={{
@@ -40,14 +41,30 @@ it('keeps the months already on screen mounted when a swipe settles', async () =
   const pager = view.container.queryAll(
     (node) => node.props.pagingEnabled === true
   )[0]
+  const scrollTo = ScrollView.prototype.scrollTo as jest.Mock
+  const pageAt = (x: number) =>
+    view.container.queryAll(
+      (node) =>
+        typeof node.type === 'string' &&
+        StyleSheet.flatten(node.props.style)?.left === x
+    )[0]
+  const startX = pager.props.contentOffset.x
 
-  for (let swipe = 0; swipe < 3; swipe += 1) {
+  for (const [swipe, month] of [5, 6, 7].entries()) {
+    const x = startX + (swipe + 1) * 390
+    const page = pageAt(x)
+    expect(
+      within(page).getByTestId(`react-native-paper-dates-day-2026-${month}-15`)
+    ).toBeTruthy()
     mockMounts.days = 0
+    scrollTo.mockClear()
     await act(() => {
       pager.props.onMomentumScrollEnd({
-        nativeEvent: { contentOffset: { x: 780, y: 0 } },
+        nativeEvent: { contentOffset: { x, y: 0 } },
       })
     })
+    expect(pageAt(x)).toBe(page)
+    expect(scrollTo).not.toHaveBeenCalled()
     expect(mockMounts.days).toBeGreaterThan(0)
     expect(mockMounts.days).toBeLessThan(initial / 2)
   }

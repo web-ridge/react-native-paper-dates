@@ -253,7 +253,7 @@ it('scrolls the landscape calendar and follows the window back to portrait', asy
           const style = StyleSheet.flatten(node.props.style)
           return (
             style?.position === 'absolute' &&
-            style.left === 0 &&
+            style.overflow === 'hidden' &&
             typeof style.width === 'number'
           )
         })
