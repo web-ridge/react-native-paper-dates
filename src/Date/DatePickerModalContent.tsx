@@ -468,13 +468,13 @@ function CalendarFrame({
   )
 }
 
+const formInset = 24
+
 const noItems: never[] = []
 
 function renderNoItem() {
   return null
 }
-
-const formInset = 24
 
 const styles = StyleSheet.create({
   action: {

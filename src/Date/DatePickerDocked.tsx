@@ -61,6 +61,7 @@ const actionHeight = 40
 const actionPaddingBottom = 8
 const actionPaddingTop = 8
 const anchorGap = 8
+const backdropTapSlop = 10
 const cardWidth = 360
 const cornerRadius = 16
 const dayHeaderInset = 12
@@ -89,7 +90,6 @@ const menuHitSlop = {
 }
 
 const screenInset = 8
-const backdropTapSlop = 10
 
 function listenForFocusVisibleInput() {
   if (Platform.OS !== 'web' || typeof window === 'undefined') {
