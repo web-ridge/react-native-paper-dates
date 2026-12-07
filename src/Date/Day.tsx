@@ -4,11 +4,11 @@ import {
   Pressable,
   type StyleProp,
   StyleSheet,
+  Text,
   View,
   type ViewInstance,
   type ViewStyle,
 } from 'react-native'
-import { Text } from 'react-native-paper'
 
 import { formatDayLabel } from '../shared/intl'
 import StateLayer from '../shared/StateLayer'
