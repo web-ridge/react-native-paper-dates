@@ -194,79 +194,78 @@ function Day(props: {
       >
         <View
           style={[
-            styles.indicator,
-            circle === daySize ? null : { height: circle, width: circle },
+            styles.day,
+            circle === daySize
+              ? null
+              : {
+                  borderRadius: circle / 2,
+                  height: circle,
+                  width: circle,
+                },
+            isToday && !selected ? { borderColor: theme.colors.primary } : null,
+            selected
+              ? {
+                  backgroundColor: disabled
+                    ? withAlpha(primaryColor, 0.38)
+                    : primaryColor,
+                }
+              : null,
           ]}
         >
-          <View
-            style={[
-              styles.day,
-              circle === daySize
-                ? null
-                : {
-                    borderRadius: circle / 2,
-                    height: circle,
-                    width: circle,
-                  },
-              isToday && !selected
-                ? { borderColor: theme.colors.primary }
-                : null,
-              selected
-                ? {
-                    backgroundColor: disabled
-                      ? withAlpha(primaryColor, 0.38)
-                      : primaryColor,
-                  }
-                : null,
-            ]}
-          >
-            {showStateLayer ? (
-              <View
-                pointerEvents="none"
-                style={[
-                  styles.stateLayer,
-                  {
-                    borderRadius: stateSize / 2,
-                    height: stateSize,
-                    left: stateOffset,
-                    top: stateOffset,
-                    width: stateSize,
-                  },
-                ]}
-              >
-                <StateLayer
-                  color={stateLayerColor}
-                  focused={showFocus}
-                  hovered={!disabled && hovered}
-                  pressed={!disabled && pressed}
-                />
-              </View>
-            ) : null}
-            <Text
-              maxFontSizeMultiplier={1.5}
-              selectable={false}
+          {showStateLayer ? (
+            <View
+              pointerEvents="none"
               style={[
+                styles.stateLayer,
                 {
-                  color:
-                    selected && disabled
-                      ? withAlpha(textColorOnPrimary, 0.38)
-                      : textColor,
+                  borderRadius: stateSize / 2,
+                  height: stateSize,
+                  left: stateOffset,
+                  top: stateOffset,
+                  width: stateSize,
                 },
-                textFont,
-                muted && styles.muted,
               ]}
             >
-              {day}
-            </Text>
-          </View>
-          {showFocus ? (
+              <StateLayer
+                color={stateLayerColor}
+                focused={showFocus}
+                hovered={!disabled && hovered}
+                pressed={!disabled && pressed}
+              />
+            </View>
+          ) : null}
+          <Text
+            maxFontSizeMultiplier={1.5}
+            selectable={false}
+            style={[
+              {
+                color:
+                  selected && disabled
+                    ? withAlpha(textColorOnPrimary, 0.38)
+                    : textColor,
+              },
+              textFont,
+              muted && styles.muted,
+            ]}
+          >
+            {day}
+          </Text>
+        </View>
+        {showFocus ? (
+          <View
+            pointerEvents="none"
+            style={[
+              styles.indicator,
+              circle === daySize ? null : { height: circle, width: circle },
+            ]}
+          >
             <FocusRing
               color={theme.colors.secondary}
               focused
               radius={circle / 2}
             />
-          ) : null}
-        </View>
+          </View>
+        ) : null}
         {dayContent ? (
           <View
             pointerEvents="none"
@@ -325,6 +324,7 @@ const styles = StyleSheet.create({
   },
   indicator: {
     height: daySize,
+    position: 'absolute',
     width: daySize,
   },
   muted: {
