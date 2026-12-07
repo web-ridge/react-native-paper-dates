@@ -96,6 +96,24 @@ it('mounts the state layer only while the day is hovered, focused or pressed', a
   expect(nodeCount(view.toJSON())).toBe(idle)
 })
 
+it('draws the focus ring only while the day is focused', async () => {
+  const view = await render(<Day {...defaultProps} />)
+  const rings = () =>
+    view.container.queryAll(
+      (node) =>
+        StyleSheet.flatten(node.props.style)?.borderColor ===
+        LightTheme.colors.secondary
+    )
+  expect(rings()).toHaveLength(0)
+  await act(async () => {
+    ;(
+      dayHandlers(view.getByTestId('react-native-paper-dates-day-2025-0-15'))
+        .onFocus as () => void
+    )()
+  })
+  expect(rings().length).toBeGreaterThan(0)
+})
+
 it('renders no day content by default', async () => {
   const view = await render(<Day {...defaultProps} />)
   expect(view.queryByTestId('day-content')).toBeNull()
