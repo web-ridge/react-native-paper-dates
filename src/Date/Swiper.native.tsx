@@ -418,9 +418,9 @@ function SwiperInner({
           ]}
         >
           {(isHorizontal
-            ? visibleIndexes.map((monthIndex, vi) => ({
+            ? visibleIndexes.map((monthIndex) => ({
                 monthIndex,
-                slot: vi,
+                slot: monthIndex,
               }))
             : monthWindow.slots
           ).map(({ monthIndex, slot }) => {
@@ -443,7 +443,7 @@ function SwiperInner({
               ) - verticalMetrics.origin
             return (
               <View
-                key={isHorizontal ? monthIndex : slot}
+                key={slot}
                 style={[
                   styles.month,
                   isHorizontal ? styles.monthHorizontal : styles.monthVertical,
