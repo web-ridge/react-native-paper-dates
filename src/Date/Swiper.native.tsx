@@ -126,11 +126,15 @@ function SwiperInner({
     indexes: number[]
     slots: MonthSlot[]
   }>(() => {
-    const indexes = getVisibleArray(startIndex, {
-      endYear,
-      isHorizontal,
-      startYear,
-    })
+    // The open month paints alone. scrollTo mounts the pages beside it after
+    // that first commit, so a swipe still has a month waiting.
+    const indexes = isHorizontal
+      ? [startIndex]
+      : getVisibleArray(startIndex, {
+          endYear,
+          isHorizontal,
+          startYear,
+        })
     return {
       activeIndex: startIndex,
       indexes,

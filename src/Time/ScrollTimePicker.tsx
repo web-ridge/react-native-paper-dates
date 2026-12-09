@@ -117,7 +117,6 @@ const chunkRows = 8
 const farRowY = -1e9
 const hourValues12 = Array.from({ length: 12 }, (_, hour) => hour + 1)
 const hourValues24 = Array.from({ length: 24 }, (_, hour) => hour)
-const minLoopSideRoom = 3840
 const minuteValues = Array.from({ length: 60 }, (_, minute) => minute)
 const wheelSettleDelay = 120
 
@@ -299,12 +298,10 @@ export function loopCopies(
   count: number,
   isAndroid = Platform.OS === 'android'
 ) {
-  if (!isAndroid) {
-    return count < 24 ? 5 : 3
-  }
-  const cycle = count * scrollItemHeight
-  const side = Math.max(2, Math.ceil(minLoopSideRoom / cycle))
-  return side * 2 + 1
+  // Android moves this window on the UI thread across the long runway, so the
+  // mounted rows only need the center copy and the seam on each side.
+  if (isAndroid) return 3
+  return count < 24 ? 5 : 3
 }
 
 function overflowY(node: ScrollChainNode) {

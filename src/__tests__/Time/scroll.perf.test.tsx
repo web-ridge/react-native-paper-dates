@@ -5,9 +5,24 @@ import { PaperProvider } from 'react-native-paper'
 
 import TimePicker from '../../Time/TimePicker'
 
-const enabled =
-  (globalThis as { process?: { env?: { BENCH?: string } } }).process?.env
-    ?.BENCH === '1'
+declare const process: {
+  env: { BENCH?: string; BENCH_OUT?: string }
+}
+
+declare const require: (id: string) => {
+  writeFileSync: (file: string, data: string) => void
+}
+
+const enabled = process.env.BENCH === '1'
+
+function writeBench(name: string, value: unknown) {
+  const out = process.env.BENCH_OUT
+  if (!out) return
+  require('node:fs').writeFileSync(
+    `${out}/${name}`,
+    JSON.stringify(value, null, 2)
+  )
+}
 
 let reactMs = 0
 const collectRender: ProfilerOnRenderCallback = (
@@ -120,6 +135,7 @@ it('records scroll time picker toggle and mount cost', async () => {
   }
 
   Platform.OS = originalOS
+  writeBench('scroll.json', results)
   console.log(`SCROLL_BENCH ${JSON.stringify(results)}`)
   expect(results.ios).toBeTruthy()
 })

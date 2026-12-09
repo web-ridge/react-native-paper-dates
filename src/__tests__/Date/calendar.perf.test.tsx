@@ -11,9 +11,24 @@ type MemoComponent = {
   type: (props: never) => unknown
 }
 
-const enabled =
-  (globalThis as { process?: { env?: { BENCH?: string } } }).process?.env
-    ?.BENCH === '1'
+declare const process: {
+  env: { BENCH?: string; BENCH_OUT?: string }
+}
+
+declare const require: (id: string) => {
+  writeFileSync: (file: string, data: string) => void
+}
+
+const enabled = process.env.BENCH === '1'
+
+function writeBench(name: string, value: unknown) {
+  const out = process.env.BENCH_OUT
+  if (!out) return
+  require('node:fs').writeFileSync(
+    `${out}/${name}`,
+    JSON.stringify(value, null, 2)
+  )
+}
 
 function countRenders(component: MemoComponent) {
   let renders = 0
@@ -101,23 +116,48 @@ function RangeCalendar({
   )
 }
 
+type CommitStat = {
+  days: number
+  months: number
+  phase: string
+  reactMs: number
+}
+
+let commitDays = 0
+let commitMonths = 0
+let commits: CommitStat[] = []
 let reactMs = 0
 const collectRender: ProfilerOnRenderCallback = (
   _id,
-  _phase,
+  phase,
   actualDuration
 ) => {
+  const days = dayRenders.read()
+  const months = monthRenders.read()
+  commits.push({
+    days: days - commitDays,
+    months: months - commitMonths,
+    phase,
+    reactMs: Number(actualDuration.toFixed(3)),
+  })
+  commitDays = days
+  commitMonths = months
   reactMs += actualDuration
 }
 
 function takeCounts() {
   const snapshot = {
+    commits: commits.splice(0),
     days: dayRenders.read(),
+    firstCommit: undefined as CommitStat | undefined,
     months: monthRenders.read(),
     reactMs: Number(reactMs.toFixed(3)),
   }
+  snapshot.firstCommit = snapshot.commits[0]
   dayRenders.reset()
   monthRenders.reset()
+  commitDays = 0
+  commitMonths = 0
   reactMs = 0
   return snapshot
 }
@@ -190,18 +230,18 @@ it('records calendar render cost', async () => {
     dayLookupTotal = total
   })
 
-  console.log(
-    `CALENDAR_BENCH ${JSON.stringify({
-      dayLookupMs: Number(dayLookupMs.toFixed(3)),
-      dayLookupTotal,
-      rangeMount,
-      rangeParentRerender,
-      rangeSelection,
-      singleMount,
-      singleParentRerender,
-      singleSelection,
-      yearMenu,
-    })}`
-  )
+  const calendarBench = {
+    dayLookupMs: Number(dayLookupMs.toFixed(3)),
+    dayLookupTotal,
+    rangeMount,
+    rangeParentRerender,
+    rangeSelection,
+    singleMount,
+    singleParentRerender,
+    singleSelection,
+    yearMenu,
+  }
+  writeBench('calendar.json', calendarBench)
+  console.log(`CALENDAR_BENCH ${JSON.stringify(calendarBench)}`)
   expect(singleMount.days).toBeGreaterThan(0)
 })

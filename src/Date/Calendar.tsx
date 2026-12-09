@@ -11,12 +11,13 @@ import {
   defaultStartYear,
   getDaysInMonth,
   getInitialIndex,
+  monthFromIndex,
   moveEnabledCalendarDay,
 } from './dateUtils'
 import Month from './Month'
 import MonthCalendar, { type MonthCalendarNav } from './MonthCalendar'
 import MonthMenu from './MonthMenu'
-import { pressDate, type PressedDate } from './selection'
+import { monthSelectionProps, pressDate, type PressedDate } from './selection'
 import Swiper from './Swiper'
 import type {
   CalendarDate,
@@ -255,36 +256,46 @@ function ScrollCalendar(
   }: {
     active?: boolean
     index: number
-  }) => (
-    <Month
-      key={index}
-      date={date}
-      dates={dates}
-      dayContent={dayContent}
-      dayContentPosition={dayContentPosition}
-      dayContentStyle={dayContentStyle}
-      disableWeekDays={disableWeekDays}
-      endDate={endDate}
-      endYear={endYear}
-      focusedDate={focusedDate}
-      index={index}
-      locale={locale}
-      mode={mode}
-      onNavigateToDate={active === false ? undefined : setNavigateDate}
-      onPressDate={onPressDate}
-      onPressYear={onPressYear}
-      primaryColor={primaryColor}
-      roundness={roundness}
-      scrollMode={scrollMode}
-      selectColor={selectColorValue}
-      selectingYear={selectingYear}
-      showOutsideDays={false}
-      startDate={startDate}
-      startWeekOnMonday={startWeekOnMondayValue}
-      startYear={startYear}
-      validRange={validRange}
-    />
-  )
+  }) => {
+    const shownMonth = monthFromIndex(index, startYear, endYear)
+    const shown = monthSelectionProps(shownMonth.year, shownMonth.month, mode, {
+      date,
+      dates,
+      endDate,
+      focusedDate,
+      startDate,
+    })
+    return (
+      <Month
+        key={index}
+        date={shown.date}
+        dates={shown.dates}
+        dayContent={dayContent}
+        dayContentPosition={dayContentPosition}
+        dayContentStyle={dayContentStyle}
+        disableWeekDays={disableWeekDays}
+        endDate={shown.endDate}
+        endYear={endYear}
+        focusedDate={shown.focusedDate}
+        index={index}
+        locale={locale}
+        mode={mode}
+        onNavigateToDate={active === false ? undefined : setNavigateDate}
+        onPressDate={onPressDate}
+        onPressYear={onPressYear}
+        primaryColor={primaryColor}
+        roundness={roundness}
+        scrollMode={scrollMode}
+        selectColor={selectColorValue}
+        selectingYear={selectingYear}
+        showOutsideDays={false}
+        startDate={shown.startDate}
+        startWeekOnMonday={startWeekOnMondayValue}
+        startYear={startYear}
+        validRange={validRange}
+      />
+    )
+  }
 
   useEffect(() => {
     onSelectingYearChange?.(scrollMode === 'horizontal' && selectingYear)

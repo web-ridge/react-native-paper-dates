@@ -5,6 +5,7 @@ import {
   calendarOrdinal,
   dateOrdinal,
   dateToUnix,
+  getDaysInMonth,
   getEndOfDay,
   getStartOfDay,
 } from './dateUtils'
@@ -174,6 +175,96 @@ export function dayMarks({
   }
 
   return { inRange, leftCrop, rangeRole, rightCrop, selected }
+}
+
+function containsCalendarMonth(
+  year: number,
+  month: number,
+  date: CalendarDate
+) {
+  return !!date && date.getFullYear() === year && date.getMonth() === month
+}
+
+function datesTouchMonth(year: number, month: number, dates: CalendarDates) {
+  if (!dates?.length) return false
+  const previous =
+    month === 0 ? { month: 11, year: year - 1 } : { month: month - 1, year }
+  const next =
+    month === 11 ? { month: 0, year: year + 1 } : { month: month + 1, year }
+  const previousLastDay = getDaysInMonth(previous)
+  return dates.some((date) => {
+    const dateMonth = date.getMonth()
+    const dateYear = date.getFullYear()
+    if (dateYear === year && dateMonth === month) return true
+    if (dateYear === previous.year && dateMonth === previous.month) {
+      return date.getDate() === previousLastDay
+    }
+    return (
+      dateYear === next.year && dateMonth === next.month && date.getDate() === 1
+    )
+  })
+}
+
+function monthIntersectsRange(
+  year: number,
+  month: number,
+  startDate: CalendarDate,
+  endDate: CalendarDate
+) {
+  if (!startDate && !endDate) return false
+  if (!startDate || !endDate) {
+    return containsCalendarMonth(year, month, startDate || endDate)
+  }
+  const monthStart = calendarOrdinal(year, month, 1)
+  const monthEnd = calendarOrdinal(year, month, getDaysInMonth({ month, year }))
+  const start = dateOrdinal(startDate)
+  const end = dateOrdinal(endDate)
+  const low = start < end ? start : end
+  const high = start < end ? end : start
+  return high >= monthStart && low <= monthEnd
+}
+
+export function monthSelectionProps(
+  year: number,
+  month: number,
+  mode: ModeType,
+  selection: {
+    date?: CalendarDate
+    dates?: CalendarDates
+    endDate?: CalendarDate
+    focusedDate?: CalendarDate
+    startDate?: CalendarDate
+  }
+) {
+  const focusedDate = containsCalendarMonth(year, month, selection.focusedDate)
+    ? selection.focusedDate
+    : undefined
+  if (mode === 'single') {
+    return {
+      date: containsCalendarMonth(year, month, selection.date)
+        ? selection.date
+        : undefined,
+      focusedDate,
+    }
+  }
+  if (mode === 'range') {
+    if (
+      !monthIntersectsRange(year, month, selection.startDate, selection.endDate)
+    ) {
+      return { focusedDate }
+    }
+    return {
+      endDate: selection.endDate,
+      focusedDate,
+      startDate: selection.startDate,
+    }
+  }
+  return {
+    dates: datesTouchMonth(year, month, selection.dates)
+      ? selection.dates
+      : undefined,
+    focusedDate,
+  }
 }
 
 export function pressDate(

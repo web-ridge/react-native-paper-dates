@@ -1271,9 +1271,9 @@ describe('scroll time picker', () => {
         (wheelSpan(count, true) - loopCopies(count, true)) * count * 32
       ).toBeGreaterThanOrEqual(250000)
     }
-    expect(loopCopies(12, true)).toBe(11)
-    expect(loopCopies(24, true)).toBe(7)
-    expect(loopCopies(60, true)).toBe(5)
+    expect(loopCopies(12, true)).toBe(3)
+    expect(loopCopies(24, true)).toBe(3)
+    expect(loopCopies(60, true)).toBe(3)
     expect(loopCopies(12, false)).toBe(5)
     expect(loopCopies(24, false)).toBe(3)
     expect(loopCopies(60, false)).toBe(3)
