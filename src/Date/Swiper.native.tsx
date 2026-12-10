@@ -1,91 +1,178 @@
 import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   View,
 } from 'react-native'
-import {
-  getHorizontalMonthOffset,
-  getIndexFromVerticalOffset,
-  getMonthHeight,
-  getVerticalMonthsOffset,
-  montHeaderHeight,
-} from './Month'
 
-import { SwiperProps, useYearChange, isIndexWithinRange } from './SwiperUtils'
-import {
-  estimatedMonthHeight,
-  getTotalMonths,
-  getBeginOffset,
-} from './dateUtils'
-import AutoSizer from './AutoSizer'
-import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { sharedStyles } from '../shared/styles'
-import { verticalScrollbarGutter } from './CalendarHeader'
+import AutoSizer from './AutoSizer'
+import {
+  getMonthHeight,
+  getVerticalListMetrics,
+  getVerticalMonthScrollY,
+  getVerticalMonthsOffset,
+  horizontalContentHeight,
+  indexFromVerticalScroll,
+} from './monthLayout'
+import {
+  assignMonthSlots,
+  getMaxIndex,
+  getMinIndex,
+  getVerticalWindow,
+  isIndexWithinRange,
+  type MonthSlot,
+  nextVisibleIndexes,
+  SwiperProps,
+  useCalendarKeyboard,
+  useFocusDate,
+  useYearChange,
+} from './SwiperUtils'
+
+function clampIndex(i: number, startYear?: number, endYear?: number) {
+  if (isIndexWithinRange(i, startYear, endYear)) {
+    return i
+  }
+  return Math.max(
+    getMinIndex(startYear, endYear),
+    Math.min(getMaxIndex(startYear, endYear), i)
+  )
+}
 
 function getVisibleArray(
   i: number,
-  { isHorizontal }: { isHorizontal: boolean; height: number }
+  {
+    endYear,
+    isHorizontal,
+    startYear,
+  }: {
+    endYear?: number
+    isHorizontal: boolean
+    startYear?: number
+  }
 ) {
-  // Vertical months are shorter than the viewport: keep two each side so a
-  // fling stays covered between onScroll window moves.
   if (isHorizontal) {
     return [i - 1, i, i + 1]
   }
-  return [i - 2, i - 1, i, i + 1, i + 2]
+  return getVerticalWindow(i, startYear, endYear)
 }
 
 function Swiper(props: SwiperProps) {
   return (
-    <AutoSizer initialLayout={props.initialLayout}>
-      {({ width, height }) => (
-        <SwiperInner {...props} width={width} height={height} />
+    <AutoSizer
+      fill={props.scrollMode !== 'horizontal'}
+      initialLayout={props.initialLayout}
+    >
+      {({ height, width }) => (
+        <SwiperInner {...props} height={height} width={width} />
       )}
     </AutoSizer>
   )
 }
 
+/* eslint-disable react-hooks/refs -- The scroll index lives in a ref so handlers stay current. Passing those handlers to render props makes the compiler skip this component, so its manual memoization stays. */
 function SwiperInner({
-  scrollMode,
-  renderItem,
-  renderHeader,
-  renderFooter,
-  selectedYear,
-  initialIndex,
-  width,
+  endYear,
+  focusDate,
   height,
+  initialIndex,
+  keyboardEnabled = true,
+  onFocusDate,
+  onKeyboardConfirm,
+  onMoveDay,
+  onMoveFocus,
+  onOpenMonthMenu,
+  onOpenYearMenu,
+  renderFooter,
+  renderHeader,
+  renderItem,
+  scrollMode,
+  selectedYear,
   startWeekOnMonday,
   startYear,
-  endYear,
-}: SwiperProps & { width: number; height: number }) {
-  const idx = useRef<number>(initialIndex)
+  width,
+}: SwiperProps & { height: number; width: number }) {
+  const parentRef = useRef<ScrollViewInstance | null>(null)
+  const pendingScroll = useRef<{
+    animated: boolean
+    x: number
+    y: number
+  } | null>(null)
+
   const isHorizontal = scrollMode === 'horizontal'
-  const [visibleIndexes, setVisibleIndexes] = useState<number[]>(
-    getVisibleArray(initialIndex, { isHorizontal, height })
+  const minIndex = getMinIndex(startYear, endYear)
+  const contentWidth = isHorizontal
+    ? width * (getMaxIndex(startYear, endYear) - minIndex + 1)
+    : width
+  const getPageX = useCallback(
+    (index: number) => (index - minIndex) * width,
+    [minIndex, width]
+  )
+  const startIndex = clampIndex(initialIndex, startYear, endYear)
+
+  const [monthWindow, setMonthWindow] = useState<{
+    activeIndex: number
+    indexes: number[]
+    slots: MonthSlot[]
+  }>(() => {
+    const indexes = getVisibleArray(startIndex, {
+      endYear,
+      isHorizontal,
+      startYear,
+    })
+    return {
+      activeIndex: startIndex,
+      indexes,
+      slots: isHorizontal ? [] : assignMonthSlots([], indexes),
+    }
+  })
+
+  const idx = useRef<number>(startIndex)
+
+  const verticalMetrics = useMemo(
+    () =>
+      getVerticalListMetrics(
+        getMinIndex(startYear, endYear),
+        getMaxIndex(startYear, endYear),
+        startWeekOnMonday,
+        startYear,
+        endYear
+      ),
+    [endYear, startWeekOnMonday, startYear]
   )
 
-  const parentRef = useRef<ScrollView | null>(null)
-
-  // Start on the current month instead of at 0 (where no month is rendered)
-  // and then jumping there after mount. Later moves go through scrollTo.
   const [initialContentOffset] = useState(() => {
-    if (!isIndexWithinRange(initialIndex, startYear, endYear)) {
-      return undefined
+    if (isHorizontal) {
+      return { x: getPageX(startIndex), y: 0 }
     }
-    return isHorizontal
-      ? { x: getHorizontalMonthOffset(initialIndex, width), y: 0 }
-      : {
-          x: 0,
-          y:
-            getVerticalMonthsOffset(
-              initialIndex,
-              startWeekOnMonday,
-              startYear,
-              endYear
-            ) - montHeaderHeight,
-        }
+    return {
+      x: 0,
+      y: getVerticalMonthScrollY(
+        startIndex,
+        verticalMetrics.origin,
+        startWeekOnMonday,
+        startYear,
+        endYear
+      ),
+    }
   })
+
+  const visibleIndexes = monthWindow.indexes
+
+  const pageHeight = isHorizontal ? horizontalContentHeight : height
+
+  const contentHeight = isHorizontal ? pageHeight : verticalMetrics.height
 
   const scrollTo = useCallback(
     (index: number, animated: boolean) => {
@@ -94,141 +181,194 @@ function SwiperInner({
       }
 
       idx.current = index
-      setVisibleIndexes(getVisibleArray(index, { isHorizontal, height }))
-
-      if (!parentRef.current) {
-        return
-      }
-      const offset = isHorizontal
-        ? getHorizontalMonthOffset(index, width)
-        : getVerticalMonthsOffset(
-            index,
-            startWeekOnMonday,
-            startYear,
-            endYear
-          ) - montHeaderHeight
-
-      if (isHorizontal) {
-        parentRef.current.scrollTo({
-          y: 0,
-          x: offset,
-          animated,
+      pendingScroll.current = isHorizontal
+        ? { animated, x: getPageX(index), y: 0 }
+        : {
+            animated,
+            x: 0,
+            y: getVerticalMonthScrollY(
+              index,
+              verticalMetrics.origin,
+              startWeekOnMonday,
+              startYear,
+              endYear
+            ),
+          }
+      setMonthWindow((current) => {
+        const indexes = getVisibleArray(index, {
+          endYear,
+          isHorizontal,
+          startYear,
         })
-      } else {
-        parentRef.current.scrollTo({
-          y: offset,
-          x: 0,
-          animated,
-        })
-      }
+        return {
+          activeIndex: index,
+          indexes,
+          slots: isHorizontal ? [] : assignMonthSlots(current.slots, indexes),
+        }
+      })
     },
     [
-      parentRef,
+      endYear,
+      getPageX,
       isHorizontal,
-      width,
-      height,
       startWeekOnMonday,
       startYear,
-      endYear,
+      verticalMetrics.origin,
     ]
   )
 
-  const onPrev = useCallback(() => {
-    const newIndex = idx.current - 1
-    if (isIndexWithinRange(newIndex, startYear, endYear)) {
-      scrollTo(newIndex, true)
-    }
-  }, [scrollTo, idx, startYear, endYear])
+  const moveMonth = useCallback(
+    (delta: number) => {
+      scrollTo(idx.current + delta, false)
+    },
+    [scrollTo]
+  )
 
   const onNext = useCallback(() => {
     const newIndex = idx.current + 1
     if (isIndexWithinRange(newIndex, startYear, endYear)) {
+      if (isHorizontal) {
+        parentRef.current?.scrollTo({
+          animated: true,
+          x: getPageX(newIndex),
+          y: 0,
+        })
+        return
+      }
       scrollTo(newIndex, true)
     }
-  }, [scrollTo, idx, startYear, endYear])
+  }, [endYear, getPageX, isHorizontal, scrollTo, startYear])
+
+  const onPrev = useCallback(() => {
+    const newIndex = idx.current - 1
+    if (isIndexWithinRange(newIndex, startYear, endYear)) {
+      if (isHorizontal) {
+        parentRef.current?.scrollTo({
+          animated: true,
+          x: getPageX(newIndex),
+          y: 0,
+        })
+        return
+      }
+      scrollTo(newIndex, true)
+    }
+  }, [endYear, getPageX, isHorizontal, scrollTo, startYear])
+
+  const renderProps = {
+    index: 0,
+    onNext,
+    onPrev,
+  }
 
   const scrollToCurrent = useCallback(() => {
     scrollTo(idx.current, false)
   }, [scrollTo])
 
-  // onLayout can run against the previous page width during rotation, before
-  useEffect(scrollToCurrent, [scrollToCurrent])
-
-  const getIndexFromScroll = useCallback(
-    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const contentOffset = e.nativeEvent.contentOffset
-      const viewSize = e.nativeEvent.layoutMeasurement
-      const dynamicBeginOffset = getBeginOffset(startYear, endYear)
-      const newIndex = isHorizontal
-        ? Math.round(contentOffset.x / viewSize.width)
-        : getIndexFromVerticalOffset(
-            contentOffset.y - dynamicBeginOffset,
-            startWeekOnMonday,
-            startYear,
-            endYear
-          )
-
-      if (newIndex === 0 || !isIndexWithinRange(newIndex, startYear, endYear)) {
-        return undefined
-      }
-      return newIndex
-    },
-    [isHorizontal, startWeekOnMonday, startYear, endYear]
-  )
-
-  const showAround = useCallback(
-    (index: number) => {
-      setVisibleIndexes((prev) =>
-        prev[(prev.length - 1) / 2] === index
-          ? prev
-          : getVisibleArray(index, { isHorizontal, height })
+  const syncVerticalIndex = useCallback(
+    (scrollY: number) => {
+      const newIndex = indexFromVerticalScroll(
+        scrollY,
+        verticalMetrics.origin,
+        startWeekOnMonday,
+        startYear,
+        endYear
       )
-    },
-    [isHorizontal, height]
-  )
-
-  // Move the mounted months while scrolling, not only when the fling ends,
-  // otherwise a fast fling on Android outruns them and shows blank space.
-  // idx is left alone here so an animated onPrev/onNext keeps its target.
-  const onScroll = useCallback(
-    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const newIndex = getIndexFromScroll(e)
-      if (newIndex !== undefined) {
-        showAround(newIndex)
+      if (
+        newIndex === idx.current ||
+        !isIndexWithinRange(newIndex, startYear, endYear)
+      ) {
+        return
       }
+      idx.current = newIndex
+      setMonthWindow((current) => {
+        const indexes = nextVisibleIndexes(
+          current.indexes,
+          newIndex,
+          startYear,
+          endYear
+        )
+        if (indexes === current.indexes) return current
+        return {
+          activeIndex: newIndex,
+          indexes,
+          slots: assignMonthSlots(current.slots, indexes),
+        }
+      })
     },
-    [getIndexFromScroll, showAround]
+    [endYear, startWeekOnMonday, startYear, verticalMetrics.origin]
   )
 
   const onMomentumScrollEnd = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const newIndex = getIndexFromScroll(e)
-      if (newIndex !== undefined) {
-        idx.current = newIndex
-        showAround(newIndex)
+      const contentOffset = e.nativeEvent.contentOffset
+      if (!isHorizontal) {
+        syncVerticalIndex(contentOffset.y)
+        return
       }
+      const newIndex = Math.round(contentOffset.x / width) + minIndex
+      if (
+        newIndex === idx.current ||
+        !isIndexWithinRange(newIndex, startYear, endYear)
+      ) {
+        return
+      }
+      idx.current = newIndex
+      setMonthWindow({
+        activeIndex: newIndex,
+        indexes: getVisibleArray(newIndex, {
+          endYear,
+          isHorizontal,
+          startYear,
+        }),
+        slots: [],
+      })
     },
-    [getIndexFromScroll, showAround]
+    [endYear, isHorizontal, minIndex, startYear, syncVerticalIndex, width]
   )
 
-  const renderProps = {
-    index: 0,
-    onPrev,
-    onNext,
-  }
+  const onScroll = useCallback(
+    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      if (isHorizontal) {
+        return
+      }
+      syncVerticalIndex(e.nativeEvent.contentOffset.y)
+    },
+    [isHorizontal, syncVerticalIndex]
+  )
 
-  const needsMonthScroll =
-    isHorizontal &&
-    visibleIndexes.some(
-      (monthIndex) =>
-        getMonthHeight(
-          scrollMode,
-          monthIndex,
-          startWeekOnMonday,
-          startYear,
-          endYear
-        ) > height
-    )
+  useEffect(scrollToCurrent, [scrollToCurrent])
+
+  useLayoutEffect(() => {
+    const pending = pendingScroll.current
+    if (pending) {
+      pendingScroll.current = null
+      parentRef.current?.scrollTo(pending)
+    }
+  }, [visibleIndexes])
+
+  useFocusDate(
+    (newIndex) => {
+      scrollTo(newIndex, false)
+    },
+    {
+      currentIndexRef: idx,
+      endYear,
+      focusDate,
+      startYear,
+    }
+  )
+
+  useCalendarKeyboard(keyboardEnabled, idx, {
+    endYear,
+    onConfirm: onKeyboardConfirm,
+    onFocusDate,
+    onMoveDay,
+    onMoveFocus,
+    onMoveMonth: moveMonth,
+    onOpenMonthMenu,
+    onOpenYearMenu,
+    startYear,
+  })
 
   useYearChange(
     (newIndex) => {
@@ -237,105 +377,127 @@ function SwiperInner({
       }
     },
     {
-      selectedYear,
       currentIndexRef: idx,
-      startYear,
       endYear,
+      selectedYear,
+      startYear,
     }
   )
 
   return (
     <>
       <ScrollView
-        scrollsToTop={false}
         ref={parentRef}
-        horizontal={isHorizontal}
-        pagingEnabled={isHorizontal}
-        nestedScrollEnabled={isHorizontal}
-        directionalLockEnabled={isHorizontal}
-        style={[sharedStyles.root, sharedStyles.minHeightZero]}
-        onMomentumScrollEnd={onMomentumScrollEnd}
-        onScrollEndDrag={onMomentumScrollEnd}
-        onScroll={onScroll}
-        onLayout={scrollToCurrent}
         contentOffset={initialContentOffset}
+        decelerationRate={isHorizontal ? 'fast' : 'normal'}
+        directionalLockEnabled={isHorizontal}
+        horizontal={isHorizontal}
+        nestedScrollEnabled={isHorizontal}
+        onLayout={isHorizontal ? scrollToCurrent : undefined}
+        onMomentumScrollEnd={onMomentumScrollEnd}
+        onScroll={isHorizontal ? undefined : onScroll}
+        onScrollEndDrag={onMomentumScrollEnd}
+        pagingEnabled={isHorizontal}
+        scrollEventThrottle={16}
+        scrollsToTop={false}
         showsHorizontalScrollIndicator={false}
         showsVerticalScrollIndicator={false}
-        decelerationRate="fast"
-        scrollEventThrottle={10}
+        style={
+          isHorizontal
+            ? [styles.horizontalPager, { height: pageHeight }]
+            : [sharedStyles.root, sharedStyles.minHeightZero]
+        }
       >
         <View
           style={[
             styles.inner,
             {
-              height: isHorizontal
-                ? height
-                : estimatedMonthHeight * getTotalMonths(startYear, endYear),
-              width: isHorizontal
-                ? width * getTotalMonths(startYear, endYear)
-                : width,
+              height: contentHeight,
+              width: contentWidth,
             },
           ]}
         >
-          {visibleIndexes
-            ? visibleIndexes.map((monthIndex) => {
-                const monthHeight = getMonthHeight(
+          {(isHorizontal
+            ? visibleIndexes.map((monthIndex) => ({
+                monthIndex,
+                slot: monthIndex,
+              }))
+            : monthWindow.slots
+          ).map(({ monthIndex, slot }) => {
+            const inRange = isIndexWithinRange(monthIndex, startYear, endYear)
+            const monthHeight = inRange
+              ? getMonthHeight(
                   scrollMode,
                   monthIndex,
                   startWeekOnMonday,
                   startYear,
                   endYear
                 )
-                // Horizontal paging does not scroll inside a month. Bound the
-                // page to the dialog so the day grid can scroll in landscape.
-                return (
-                  <View
-                    // Keyed by month so a window shift mounts only the new month.
-                    key={monthIndex}
-                    // eslint-disable-next-line react-native/no-inline-styles
-                    style={{
-                      top: isHorizontal
-                        ? 0
-                        : getVerticalMonthsOffset(
-                            monthIndex,
-                            startWeekOnMonday,
-                            startYear,
-                            endYear
-                          ),
-                      left: isHorizontal
-                        ? getHorizontalMonthOffset(monthIndex, width)
-                        : 0,
-                      right: isHorizontal ? undefined : 0,
-                      position: 'absolute',
-                      width: isHorizontal ? width : undefined,
-                      height: isHorizontal ? height : monthHeight,
-                      overflow: 'hidden',
-                    }}
-                  >
-                    {renderItem({
+              : height
+            const monthOffset =
+              getVerticalMonthsOffset(
+                monthIndex,
+                startWeekOnMonday,
+                startYear,
+                endYear
+              ) - verticalMetrics.origin
+            return (
+              <View
+                key={slot}
+                style={[
+                  styles.month,
+                  isHorizontal ? styles.monthHorizontal : styles.monthVertical,
+                  isHorizontal
+                    ? {
+                        height: pageHeight,
+                        left: getPageX(monthIndex),
+                        width,
+                      }
+                    : {
+                        height: monthHeight,
+                        top: monthOffset,
+                      },
+                ]}
+              >
+                {inRange
+                  ? renderItem({
+                      active:
+                        !isHorizontal || monthIndex === monthWindow.activeIndex,
                       index: monthIndex,
-                      onPrev: onPrev,
                       onNext: onNext,
-                    })}
-                  </View>
-                )
-              })
-            : null}
+                      onPrev: onPrev,
+                    })
+                  : null}
+              </View>
+            )
+          })}
         </View>
       </ScrollView>
-      {renderHeader &&
-        renderHeader({
-          ...renderProps,
-          endInset: needsMonthScroll ? verticalScrollbarGutter : 0,
-        })}
+      {renderHeader && renderHeader(renderProps)}
       {renderFooter && renderFooter(renderProps)}
     </>
   )
 }
 
+/* eslint-enable react-hooks/refs */
+
 const styles = StyleSheet.create({
+  horizontalPager: {
+    flexGrow: 0,
+  },
   inner: {
     position: 'relative',
+  },
+  month: {
+    overflow: 'hidden',
+    position: 'absolute',
+  },
+  monthHorizontal: {
+    top: 0,
+  },
+  monthVertical: {
+    left: 0,
+    right: 0,
   },
 })
 
