@@ -1,17 +1,17 @@
 {
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",
-    "expo": "^58.1.5",
-    "expo-font": "~58.0.12",
-    "expo-status-bar": "~58.0.6",
+    "expo": "^59.0.7",
+    "expo-font": "~59.0.1",
+    "expo-status-bar": "~59.0.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-native": "0.88.2",
+    "react-native": "0.89.1",
     "react-native-paper": "^6.0.0-beta.0",
-    "react-native-reanimated": "4.7.1",
+    "react-native-reanimated": "4.8.1",
     "react-native-safe-area-context": "~5.11.1",
-    "react-native-web": "^0.21.4",
-    "react-native-worklets": "0.13.3"
+    "react-native-web": "0.22.0",
+    "react-native-worklets": "0.14.1"
   },
   "description": "Example app for react-native-paper-dates",
   "devDependencies": {
