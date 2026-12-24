@@ -9,6 +9,7 @@ import {
 } from 'react'
 import {
   type ColorValue,
+  type KeyDownEvent,
   Platform,
   Pressable,
   type StyleProp,
@@ -35,7 +36,7 @@ import { scheduleOnRN } from 'react-native-worklets'
 
 import { TimePickerPlacementContext } from '../contexts/TimePickerPlacementContext'
 import StateLayer from '../shared/StateLayer'
-import { isTextField, themeColor, useLatest, withAlpha } from '../shared/utils'
+import { themeColor, useLatest, withAlpha } from '../shared/utils'
 import { getTranslation } from '../translations/utils'
 import AmPmSwitcher from './AmPmSwitcher'
 import FocusRing from './FocusRing'
@@ -683,12 +684,9 @@ function ScrollWheel({
   const draggingRef = useRef(false)
   const epochRef = useRef(0)
   const lastEmitted = useRef(value)
-  const onChangeRef = useLatest(onChange)
   const pendingSettle = useRef(false)
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const touchingRef = useRef(false)
-  const valueRef = useLatest(value)
-  const valuesRef = useLatest(values)
   const workletLifecycle = useRef(false)
 
   const count = values.length
@@ -870,6 +868,13 @@ function ScrollWheel({
     onChange(values[(values.indexOf(value) + delta + count) % count])
   }
 
+  const onKeyDown = (event: KeyDownEvent) => {
+    const { key } = event.nativeEvent
+    if (disabled || (key !== 'ArrowUp' && key !== 'ArrowDown')) return
+    event.preventDefault()
+    step(key === 'ArrowDown' ? 1 : -1)
+  }
+
   useEffect(() => {
     lastEmitted.current = value
   }, [value])
@@ -912,23 +917,6 @@ function ScrollWheel({
       clearTimeout(timer)
     }
   }, [])
-
-  useEffect(() => {
-    if (disabled || !focused || !visible || Platform.OS !== 'web') return
-    const target = globalThis.window
-    if (!target?.addEventListener || !target.removeEventListener) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (isTextField(event.target)) return
-      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
-      event.preventDefault()
-      const list = valuesRef.current
-      const current = list.indexOf(valueRef.current)
-      const delta = event.key === 'ArrowDown' ? 1 : -1
-      onChangeRef.current(list[(current + delta + list.length) % list.length])
-    }
-    target.addEventListener('keydown', onKeyDown)
-    return () => target.removeEventListener('keydown', onKeyDown)
-  }, [disabled, focused, onChangeRef, valueRef, valuesRef, visible])
 
   useEffect(() => {
     return () => {
@@ -1040,6 +1028,7 @@ function ScrollWheel({
         onFocus={() => {
           if (!disabled) onFocus()
         }}
+        onKeyDown={Platform.OS === 'web' ? onKeyDown : undefined}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => {
           setHovered(false)

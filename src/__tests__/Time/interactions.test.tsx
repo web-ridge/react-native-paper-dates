@@ -1717,89 +1717,35 @@ describe('scroll time picker', () => {
     )
   })
 
-  it('moves the focused wheel from the arrow keys on web', async () => {
+  it('moves only the wheel that holds focus from the arrow keys on web', async () => {
     const previousOS = Platform.OS
     Platform.OS = 'web'
-    const listeners = new Set<(event: KeyboardEvent) => void>()
-    const previousWindow = globalThis.window
-    Object.defineProperty(globalThis, 'window', {
-      configurable: true,
-      value: {
-        addEventListener: (
-          _type: string,
-          listener: (event: KeyboardEvent) => void
-        ) => {
-          listeners.add(listener)
-        },
-        removeEventListener: (
-          _type: string,
-          listener: (event: KeyboardEvent) => void
-        ) => {
-          listeners.delete(listener)
-        },
-      },
-    })
-    const key = (name: string, target: EventTarget | null = null) =>
-      ({
-        key: name,
-        preventDefault: jest.fn(),
-        target,
-      }) as unknown as KeyboardEvent
-
     try {
-      const picker = await renderScroll({
+      const { getByRole, getByTestId, onChange } = await renderScroll({
         hours: 9,
-        is24Hour: true,
         minutes: 30,
       })
-      expect(listeners.size).toBe(1)
-      const hourListener = [...listeners][0]
-      hourListener(key('ArrowLeft'))
-      hourListener(
-        key('ArrowDown', { tagName: 'INPUT' } as unknown as EventTarget)
-      )
-      hourListener(
-        key('ArrowDown', { tagName: 'TEXTAREA' } as unknown as EventTarget)
-      )
-      hourListener(key('ArrowDown', 1 as unknown as EventTarget))
-      hourListener(key('ArrowDown'))
-      hourListener(key('ArrowDown', {} as unknown as EventTarget))
-      hourListener(key('ArrowUp'))
-      hourListener(
-        key('ArrowDown', { tagName: 'DIV' } as unknown as EventTarget)
-      )
-      expect(picker.onChange).toHaveBeenCalledWith(
-        expect.objectContaining({ hours: 10 })
-      )
-      expect(picker.onChange).toHaveBeenCalledWith(
-        expect.objectContaining({ hours: 8 })
-      )
+      const press = (node: Parameters<typeof fireEvent>[0], key: string) =>
+        fireEvent(node, 'keyDown', {
+          nativeEvent: { key },
+          preventDefault: jest.fn(),
+        })
+      const hours = getByTestId('time-scroll-hours-control')
 
-      const idle = await renderScroll({
-        focused: 'minutes',
-        hours: 9,
-        is24Hour: true,
-        minutes: 30,
-      })
-      const minuteListener = [...listeners].find(
-        (listener) => listener !== hourListener
-      )
-      minuteListener?.(key('ArrowDown'))
-      expect(idle.onChange).toHaveBeenCalledWith(
-        expect.objectContaining({ focused: 'minutes', minutes: 31 })
-      )
+      await press(getByRole('radio', { name: 'PM' }), 'ArrowDown')
+      await press(hours, 'ArrowLeft')
+      expect(onChange).not.toHaveBeenCalled()
 
-      Object.defineProperty(globalThis, 'window', {
-        configurable: true,
-        value: {},
-      })
-      await renderScroll({ hours: 4, is24Hour: true, minutes: 0 })
+      await press(hours, 'ArrowDown')
+      await press(hours, 'ArrowUp')
+      await press(getByTestId('time-scroll-minutes-control'), 'ArrowDown')
+      expect(onChange.mock.calls.map(([next]) => next)).toEqual([
+        { focused: 'hours', hours: 10, minutes: 30 },
+        { focused: 'hours', hours: 8, minutes: 30 },
+        { focused: 'minutes', hours: 9, minutes: 31 },
+      ])
     } finally {
       Platform.OS = previousOS
-      Object.defineProperty(globalThis, 'window', {
-        configurable: true,
-        value: previousWindow,
-      })
     }
   })
 
