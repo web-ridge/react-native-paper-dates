@@ -124,7 +124,6 @@ function TimeInputs({
           ref={startInput}
           accessibilityLabel={hourLabel}
           autoFocus={autoFocus}
-          blurOnSubmit={false}
           clockType={clockTypes.hours}
           disabled={disabled}
           error={error}
@@ -144,6 +143,7 @@ function TimeInputs({
           pressed={focused === clockTypes.hours}
           returnKeyType={'next'}
           selectionColor={selectionColor}
+          submitBehavior="submit"
           value={toHourInputFormat(hours, is24Hour)}
           width={fieldWidth}
         />
