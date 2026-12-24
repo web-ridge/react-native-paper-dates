@@ -2,7 +2,7 @@ import { memo, useState } from 'react'
 import { type ColorValue, Pressable, StyleSheet, View } from 'react-native'
 import { Text, useTheme } from 'react-native-paper'
 
-import { withAlpha } from '../shared/utils'
+import { ariaPressed, withAlpha } from '../shared/utils'
 import FocusRing from './FocusRing'
 
 function ClockNumber({
@@ -46,6 +46,7 @@ function ClockNumber({
           ? { disabled: disabled || undefined, selected }
           : undefined
       }
+      {...(accessibilityLabel ? ariaPressed(selected) : null)}
       accessible={Boolean(accessibilityLabel)}
       importantForAccessibility={accessibilityLabel ? 'yes' : 'no'}
       onAccessibilityAction={(event) => {

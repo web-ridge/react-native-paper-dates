@@ -173,10 +173,10 @@ function SwitchButton({
         accessibilityLabel={label}
         accessibilityRole="radio"
         accessibilityState={{
-          checked: selected,
           disabled: disabled || undefined,
           selected,
         }}
+        aria-checked={selected}
         aria-invalid={error || undefined}
         disabled={disabled}
         hitSlop={hitSlop}

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon, Text, useTheme } from 'react-native-paper'
 
 import StateLayer from '../shared/StateLayer'
+import { ariaPressed } from '../shared/utils'
 
 export const selectionMenuItemHeight = 48
 
@@ -26,6 +27,7 @@ function SelectionMenuItem({
       accessibilityLabel={label}
       accessibilityRole="button"
       accessibilityState={{ selected }}
+      {...ariaPressed(selected)}
       onBlur={() => setFocused(false)}
       onFocus={() => setFocused(true)}
       onHoverIn={() => setHovered(true)}

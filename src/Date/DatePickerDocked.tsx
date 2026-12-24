@@ -497,7 +497,8 @@ function DockedStepper({
     <Pressable
       accessibilityLabel={`${label}, ${chooseLabel}`}
       accessibilityRole="button"
-      accessibilityState={{ disabled, expanded: open }}
+      accessibilityState={{ disabled }}
+      aria-expanded={open}
       disabled={disabled}
       hitSlop={menuHitSlop}
       {...shortcutAttrs(`${label}, ${chooseLabel}`, chooseHint)}

@@ -11,7 +11,7 @@ import { Text, useTheme } from 'react-native-paper'
 
 import StateLayer from '../shared/StateLayer'
 import { sharedStyles } from '../shared/styles'
-import { range, scrollbarThumb } from '../shared/utils'
+import { ariaPressed, range, scrollbarThumb } from '../shared/utils'
 import FocusRing from '../Time/FocusRing'
 import { calendarControlHeight } from './CalendarHeader'
 import {
@@ -223,6 +223,7 @@ function GridYear({ current, onPressYear, selected, year }: YearProps) {
         accessibilityLabel={label}
         accessibilityRole="button"
         accessibilityState={{ selected }}
+        {...ariaPressed(selected)}
         android_ripple={{ color: 'transparent' }}
         hitSlop={yearHitSlop}
         onBlur={() => setInputFocused(false)}

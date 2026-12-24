@@ -32,6 +32,10 @@ export const supportedOrientations: (
   'landscape-right',
 ]
 
+export function ariaPressed(selected: boolean) {
+  return Platform.OS === 'web' ? { 'aria-pressed': selected } : null
+}
+
 function channelByte(value: number) {
   return Math.max(0, Math.min(255, Number(value.toFixed(0))))
 }

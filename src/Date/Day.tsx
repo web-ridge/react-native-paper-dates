@@ -12,7 +12,7 @@ import {
 
 import { formatDayLabel } from '../shared/intl'
 import StateLayer from '../shared/StateLayer'
-import { type PaperTheme, withAlpha } from '../shared/utils'
+import { ariaPressed, type PaperTheme, withAlpha } from '../shared/utils'
 import FocusRing from '../Time/FocusRing'
 import { getTranslation } from '../translations/utils'
 import { dayCellSize, daySize } from './dateUtils'
@@ -171,6 +171,7 @@ function Day(props: {
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
         accessibilityState={{ disabled, selected }}
+        {...ariaPressed(selected)}
         {...(Platform.OS === 'web' && isToday
           ? { 'aria-current': 'date' as const }
           : null)}

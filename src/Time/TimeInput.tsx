@@ -25,6 +25,7 @@ import { useTheme } from 'react-native-paper'
 
 import StateLayer from '../shared/StateLayer'
 import { sharedStyles } from '../shared/styles'
+import { ariaPressed } from '../shared/utils'
 import FocusRing from './FocusRing'
 import {
   clockTypes,
@@ -318,6 +319,7 @@ function TimeInput(
                 disabled: disabled || undefined,
                 selected: pressed,
               }}
+              {...ariaPressed(pressed)}
               aria-invalid={showError || undefined}
               disabled={disabled}
               onBlur={() => setSelectorFocused(false)}

@@ -1010,15 +1010,13 @@ function ScrollWheel({
           disabled: disabled || undefined,
           selected: focused,
         }}
-        accessibilityValue={{
-          max: values[count - 1],
-          min: values[0],
-          now: value,
-          text: padTime(value),
-        }}
         accessible
         aria-disabled={disabled ? true : undefined}
         aria-invalid={showError || undefined}
+        aria-valuemax={values[count - 1]}
+        aria-valuemin={values[0]}
+        aria-valuenow={value}
+        aria-valuetext={padTime(value)}
         focusable={!disabled}
         onAccessibilityAction={(event) => {
           if (disabled) return
