@@ -13,9 +13,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { sharedStyles } from '../shared/styles'
 import { themeColor, useIsLargeScreen, useLatest } from '../shared/utils'
+import { focusRingReach } from '../Time/timeUtils'
 import { actionLabels } from '../translations/utils'
 import AnimatedCrossView from './AnimatedCrossView'
 import Calendar, { type BaseCalendarProps } from './Calendar'
+import { calendarControlInset } from './CalendarHeader'
 import DatePickerInputForm from './DatePickerInputForm'
 import DatePickerModalContentHeader, {
   HeaderPickProps,
@@ -462,12 +464,16 @@ function CalendarFrame({
       onLayout={onLayout}
       renderItem={renderNoItem}
       scrollEnabled={hug}
-      style={frame}
+      style={[
+        frame,
+        Platform.OS === 'web' ? styles.calendarScrollRingClearance : null,
+      ]}
       testID="react-native-paper-dates-calendar-scroll"
     />
   )
 }
 
+const arrowRingClearance = focusRingReach - calendarControlInset + 1
 const formInset = 24
 
 const noItems: never[] = []
@@ -491,6 +497,10 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     paddingHorizontal: 12,
     paddingTop: 8,
+  },
+  calendarScrollRingClearance: {
+    marginTop: -arrowRingClearance,
+    paddingTop: arrowRingClearance,
   },
   fillContent: {
     flexGrow: 1,

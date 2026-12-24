@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { Platform, StyleSheet, View } from 'react-native'
 import { IconButton } from 'react-native-paper'
 
 import { chevronIcon, shortcutAttrs } from '../shared/rtl'
@@ -84,7 +84,13 @@ function CalendarHeader({
       }
     >
       {isHorizontal ? (
-        <View pointerEvents={'box-none'} style={styles.buttonContainer}>
+        <View
+          pointerEvents={'box-none'}
+          style={[
+            styles.buttonContainer,
+            Platform.OS === 'web' ? styles.buttonContainerOnTop : null,
+          ]}
+        >
           <View pointerEvents={'box-none'} style={sharedStyles.root} />
           {selectingYear ? null : (
             <View
@@ -153,6 +159,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     height: buttonContainerHeight,
+  },
+  buttonContainerOnTop: {
+    zIndex: 1,
   },
   datePickerHeader: {
     left: 0,
