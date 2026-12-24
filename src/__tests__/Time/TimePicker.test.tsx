@@ -45,6 +45,51 @@ it('follows a later hours value onto PM', async () => {
   )
 })
 
+it.each([
+  { expected: 0, hours: 11, period: 'AM' },
+  { expected: 12, hours: 23, period: 'PM' },
+])(
+  'keeps $period when 12 is typed, pressed, or stepped to',
+  async ({ expected, hours }) => {
+    const onChange = jest.fn()
+    const props = {
+      focused: 'hours' as const,
+      hours,
+      locale: 'en',
+      minutes: 10,
+      onChange,
+      onFocusInput: () => null,
+      use24HourClock: false,
+    }
+
+    const typed = await render(<TimePicker {...props} inputType="keyboard" />)
+    await fireEvent.changeText(typed.getByLabelText('Hour'), '12')
+
+    const dial = await render(<TimePickerView {...props} inputType="picker" />)
+    await fireEvent(
+      dial.getByLabelText('Hour 12 of 12'),
+      'accessibilityAction',
+      { nativeEvent: { actionName: 'activate' } }
+    )
+    await fireEvent(
+      dial.getByTestId('react-native-paper-dates-clock'),
+      'accessibilityAction',
+      { nativeEvent: { actionName: 'increment' } }
+    )
+
+    const wheel = await render(<TimePicker {...props} inputType="scroll" />)
+    await fireEvent(
+      wheel.getByTestId('time-scroll-hours-control'),
+      'accessibilityAction',
+      { nativeEvent: { actionName: 'increment' } }
+    )
+
+    expect(onChange.mock.calls.map(([next]) => next.hours)).toEqual(
+      Array(4).fill(expected)
+    )
+  }
+)
+
 it('shows a consumer error on the scroll wheels', async () => {
   const screen = await render(
     <TimePicker

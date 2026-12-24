@@ -273,17 +273,6 @@ function holdAncestors(node: {
   }
 }
 
-function hoursFromWheel(
-  wheelHour: number,
-  previousHours: number,
-  is24Hour: boolean
-) {
-  if (!is24Hour && wheelHour === 12) {
-    return previousHours >= 12 ? 12 : 0
-  }
-  return toHourOutputFormat(wheelHour, previousHours, is24Hour)
-}
-
 function isWheelTarget(node: unknown): node is WheelTarget {
   if (!node || typeof node !== 'object') return false
   const candidate = node as WheelTarget
@@ -555,7 +544,7 @@ function ScrollTimePicker({
           onChange={(wheelHourNext) => {
             onChange({
               focused: clockTypes.hours,
-              hours: hoursFromWheel(wheelHourNext, hours, is24Hour),
+              hours: toHourOutputFormat(wheelHourNext, hours, is24Hour),
               minutes,
             })
           }}

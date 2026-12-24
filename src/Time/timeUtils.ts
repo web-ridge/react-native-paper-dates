@@ -346,6 +346,9 @@ export function toHourOutputFormat(
   if (is24Hour) {
     return newHours
   }
+  if (newHours === 12) {
+    return previousHours >= 12 ? 12 : 0
+  }
   if (previousHours === 0 && newHours !== 0) {
     return newHours - 12 < 0 ? newHours : newHours - 12
   }
