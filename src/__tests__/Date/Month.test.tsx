@@ -1,5 +1,5 @@
 import { render, within } from '@testing-library/react-native'
-import { StyleSheet } from 'react-native'
+import { Platform, StyleSheet } from 'react-native'
 
 import {
   dayCellSize,
@@ -38,6 +38,54 @@ const defaultProps = {
   selectingYear: false,
   startWeekOnMonday: false,
 }
+
+it.each([
+  { props: { date: new Date(2026, 1, 15) }, reason: 'selected', tabbable: 15 },
+  { props: { date: new Date(2026, 0, 15) }, reason: 'first', tabbable: 1 },
+  {
+    props: {
+      date: undefined,
+      disableWeekDays: [0, 1],
+      validRange: { disabledDates: [new Date(2026, 1, 3)] },
+    },
+    reason: 'first enabled',
+    tabbable: 4,
+  },
+  {
+    props: {
+      date: new Date(2026, 1, 2),
+      validRange: { startDate: new Date(2026, 1, 10) },
+    },
+    reason: 'first enabled',
+    tabbable: 10,
+  },
+])(
+  'keeps only the $reason day $tabbable tabbable on web',
+  async ({ props, tabbable }) => {
+    const previousOS = Platform.OS
+    Platform.OS = 'web'
+    try {
+      const screen = await render(
+        <Month
+          {...defaultProps}
+          {...props}
+          index={getInitialIndex(new Date(2026, 1, 1))}
+          mode="single"
+          scrollMode="horizontal"
+        />
+      )
+      const tabbableDays = screen
+        .getAllByTestId(/react-native-paper-dates-day-/)
+        .filter((day) => day.props.tabIndex === 0)
+        .map((day) => day.props.testID)
+      expect(tabbableDays).toEqual([
+        `react-native-paper-dates-day-2026-1-${tabbable}`,
+      ])
+    } finally {
+      Platform.OS = previousOS
+    }
+  }
+)
 
 it('keeps a horizontal month the same height for five and six week rows', async () => {
   const april = getInitialIndex(new Date(2026, 3, 1))

@@ -276,6 +276,7 @@ function ScrollCalendar(
         disableWeekDays={disableWeekDays}
         endDate={shown.endDate}
         endYear={endYear}
+        fallbackTabStop={active}
         focusedDate={shown.focusedDate}
         index={index}
         locale={locale}

@@ -5,7 +5,11 @@ import { DarkTheme, ThemeProvider } from 'react-native-paper'
 
 import { getStartAtIndex } from '../../Date/dateUtils'
 import { getVerticalMonthsOffset } from '../../Date/monthLayout'
-import { getMaxIndex, isIndexWithinRange } from '../../Date/SwiperUtils'
+import {
+  getMaxIndex,
+  getMinIndex,
+  isIndexWithinRange,
+} from '../../Date/SwiperUtils'
 import { pressNode } from '../../testUtils'
 
 jest.mock('../../Date/SwiperUtils', () => {
@@ -189,6 +193,39 @@ describe('web swiper', () => {
         selectedYear={undefined}
         startWeekOnMonday={false}
       />
+    )
+  })
+
+  it('marks only the month in view as active while scrolling', async () => {
+    const SwiperWeb = (
+      require('../../Date/Swiper.tsx') as {
+        default: ComponentType<Record<string, unknown>>
+      }
+    ).default
+    const start = getStartAtIndex(2020, 2030)
+    const screen = await render(
+      <SwiperWeb
+        endYear={2030}
+        initialIndex={start}
+        initialLayout={{ height: 400, width: 280 }}
+        renderItem={({ active, index }: { active: boolean; index: number }) =>
+          active ? <Text testID="active-month">{index}</Text> : null
+        }
+        scrollMode="vertical"
+        startWeekOnMonday={false}
+        startYear={2020}
+      />
+    )
+    expect(screen.getByTestId('active-month')).toHaveTextContent(String(start))
+
+    const [scroller] = screen.container.queryAll(
+      (node) => typeof node.props.onScroll === 'function'
+    )
+    await act(async () => {
+      scroller.props.onScroll({ currentTarget: { scrollTop: 0 } })
+    })
+    expect(screen.getByTestId('active-month')).toHaveTextContent(
+      String(getMinIndex(2020, 2030))
     )
   })
 

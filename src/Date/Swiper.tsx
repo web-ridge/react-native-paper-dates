@@ -199,6 +199,7 @@ function VerticalScroller({
         getMinIndex(effectiveStartYear)
       )
 
+  const [activeIndex, setActiveIndex] = useState(constrainedInitialIndex)
   const [monthWindow, setMonthWindow] = useState<{
     indexes: number[]
     slots: MonthSlot[]
@@ -248,6 +249,16 @@ function VerticalScroller({
     if (top === undefined) {
       return
     }
+
+    setActiveIndex(
+      indexFromVerticalScroll(
+        top + height / 2,
+        verticalMetrics.origin,
+        startWeekOnMonday,
+        effectiveStartYear,
+        effectiveEndYear
+      )
+    )
 
     const index = indexFromVerticalScroll(
       top,
@@ -323,6 +334,7 @@ function VerticalScroller({
           return (
             <div key={slot} style={monthStyle}>
               {renderItem({
+                active: monthIndex === activeIndex,
                 index: monthIndex,
                 onNext: empty,
                 onPrev: empty,

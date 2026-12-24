@@ -62,6 +62,7 @@ interface BaseMonthProps {
   disableWeekDays?: DisableWeekDaysType
   endDate?: CalendarDate
   endYear?: number
+  fallbackTabStop?: boolean
   focusedDate?: CalendarDate
   hideHeader?: boolean
   index: number
@@ -105,6 +106,7 @@ function Month(props: BaseMonthProps & CalendarMode) {
     disableWeekDays,
     endDate,
     endYear,
+    fallbackTabStop,
     focusedDate,
     hideHeader,
     index,
@@ -222,6 +224,7 @@ function Month(props: BaseMonthProps & CalendarMode) {
         disableWeekDays={disableWeekDays}
         endDate={endDate}
         endYear={endYear}
+        fallbackTabStop={fallbackTabStop}
         focusedDate={focusedDate}
         hideHeader={hideHeader}
         index={index}
@@ -254,6 +257,7 @@ function MonthDays({
   disableWeekDays,
   endDate,
   endYear,
+  fallbackTabStop = true,
   focusedDate,
   hideHeader,
   index,
@@ -291,18 +295,36 @@ function MonthDays({
   const todayDay = today.day
   const todayMonth = today.month
   const todayYear = today.year
-  const tabStopKey = focusedDate
-    ? calendarDateKey(focusedDate)
-    : date
-      ? calendarDateKey(date)
-      : startDate
-        ? calendarDateKey(startDate)
-        : dates?.[0]
-          ? calendarDateKey(dates[0])
-          : calendarDayKey(todayYear, todayMonth, todayDay)
   const validEndOrdinal = validEnd ? dateOrdinal(validEnd) : undefined
   const validStartOrdinal = validStart ? dateOrdinal(validStart) : undefined
   const weeks = []
+
+  const isDisabled = (cellYear: number, cellMonth: number, cellDay: number) => {
+    const ordinal = calendarOrdinal(cellYear, cellMonth, cellDay)
+    return (
+      disabledKeys.has(calendarDayKey(cellYear, cellMonth, cellDay)) ||
+      (validStartOrdinal !== undefined && ordinal < validStartOrdinal) ||
+      (validEndOrdinal !== undefined && ordinal > validEndOrdinal)
+    )
+  }
+
+  const enabledKeys = Array.from(
+    { length: daysInMonth },
+    (_, offset) => offset + 1
+  )
+    .filter(
+      (day) =>
+        showWeekDay((day + dayOfWeek - 1) % 7, disableWeekDays) &&
+        !isDisabled(year, month, day)
+    )
+    .map((day) => calendarDayKey(year, month, day))
+  const preferredKeys = [focusedDate, date, startDate, ...(dates ?? [])].map(
+    (preferred) => preferred && calendarDateKey(preferred)
+  )
+  preferredKeys.push(calendarDayKey(todayYear, todayMonth, todayDay))
+  const tabStopKey =
+    preferredKeys.find((key) => key && enabledKeys.includes(key)) ??
+    (fallbackTabStop ? enabledKeys[0] : undefined)
 
   const weeksInMonth = isHorizontal
     ? maxWeekRows
@@ -346,16 +368,7 @@ function MonthDays({
       const cellDay = resolved?.day ?? dayOfMonth
       const cellMonth = resolved?.month ?? month
       const cellYear = resolved?.year ?? year
-      let disabled = disabledKeys.has(
-        calendarDayKey(cellYear, cellMonth, cellDay)
-      )
-      const ordinal = calendarOrdinal(cellYear, cellMonth, cellDay)
-      if (
-        (validStartOrdinal !== undefined && ordinal < validStartOrdinal) ||
-        (validEndOrdinal !== undefined && ordinal > validEndOrdinal)
-      ) {
-        disabled = true
-      }
+      const disabled = isDisabled(cellYear, cellMonth, cellDay)
       const marks = dayMarks({
         cellDay,
         cellMonth,
@@ -390,7 +403,6 @@ function MonthDays({
           indicatorSize={indicatorSize}
           inRange={marks.inRange}
           isTabStop={
-            !disabled &&
             calendarDayKey(cellYear, cellMonth, cellDay) === tabStopKey
           }
           isToday={
