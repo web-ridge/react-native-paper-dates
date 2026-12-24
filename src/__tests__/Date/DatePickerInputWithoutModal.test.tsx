@@ -211,3 +211,60 @@ it('clears a typed-date error when the saved date changes', async () => {
   expect(screen.queryByText(/^Date format must be /)).toBeNull()
   expect(onValidationError).toHaveBeenLastCalledWith(null)
 })
+
+async function typeDate(locale: string, text: string, paste = false) {
+  const onChange = jest.fn()
+  const screen = await render(
+    <DatePickerInputWithoutModal
+      inputMode="start"
+      locale={locale}
+      onChange={onChange}
+      testID="date"
+      value={undefined}
+    />
+  )
+  const input = () => screen.getByTestId('date')
+  const value = () => String(input().props.value ?? '')
+  await fireEvent(input(), 'focus')
+  if (paste) {
+    await fireEvent.changeText(input(), text)
+  } else {
+    for (const char of text) {
+      await fireEvent.changeText(input(), value() + char)
+    }
+  }
+  return { input, onChange, screen, value }
+}
+
+it('adds the locale separators while digits are typed or pasted', async () => {
+  expect((await typeDate('en', '12242026')).value()).toBe('12/24/2026')
+  expect((await typeDate('de', '12242026')).value()).toBe('12.24.2026')
+  expect((await typeDate('en', '12242026', true)).value()).toBe('12/24/2026')
+
+  const typed = await typeDate('en', '12/24/2026')
+  expect(typed.value()).toBe('12/24/2026')
+  await fireEvent(typed.input(), 'blur')
+  expect(typed.onChange).toHaveBeenCalledWith(new Date(2026, 11, 24))
+})
+
+it('keeps typed separators as entered and still parses them on blur', async () => {
+  for (const [locale, text] of [
+    ['en', '2026-12-24'],
+    ['en', '6/2/2026'],
+    ['ja', '6/2/2026'],
+    ['ja', '1/2/26'],
+  ] as const) {
+    expect((await typeDate(locale, text)).value()).toBe(text)
+    expect((await typeDate(locale, text, true)).value()).toBe(text)
+  }
+
+  const single = await typeDate('en', '6/2/2026')
+  await fireEvent(single.input(), 'blur')
+  expect(single.onChange).toHaveBeenCalledWith(new Date(2026, 5, 2))
+
+  const edited = await typeDate('en', '12242026')
+  await fireEvent.changeText(edited.input(), '12/24/202')
+  expect(edited.value()).toBe('12/24/202')
+  await fireEvent.changeText(edited.input(), '12/24202')
+  expect(edited.value()).toBe('12/24202')
+})

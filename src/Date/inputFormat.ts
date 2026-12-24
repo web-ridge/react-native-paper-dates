@@ -12,6 +12,7 @@ import {
 } from './dateUtils'
 import type { ValidRangeType } from './types'
 
+const digitPattern = /\d|[٠-٩۰-۹]/
 const inputSample = new Date(2020, 9, 1)
 
 function maskFromFormatter(
@@ -27,6 +28,73 @@ function maskFromFormatter(
       return part.value
     })
     .join('')
+}
+
+function formatDigits(digits: string, groups: number[], separators: string[]) {
+  let offset = 0
+  let result = ''
+  for (let index = 0; index < groups.length; index += 1) {
+    const size = groups[index]!
+    const chunk = digits.slice(offset, offset + size)
+    if (!chunk) break
+    result += chunk
+    offset += chunk.length
+    if (chunk.length === size && offset < digits.length) {
+      result += separators[index]
+    }
+  }
+  return result
+}
+
+function isPlaceholder(char: string) {
+  return 'ADMYadmy'.includes(char)
+}
+
+function maskLayout(mask: string) {
+  const groups: number[] = []
+  let index = 0
+  const separators: string[] = []
+  while (index < mask.length) {
+    let size = 0
+    while (index < mask.length && isPlaceholder(mask[index]!)) {
+      size += 1
+      index += 1
+    }
+    if (size === 0) break
+    let separator = ''
+    while (index < mask.length && !isPlaceholder(mask[index]!)) {
+      separator += mask[index]
+      index += 1
+    }
+    groups.push(size)
+    separators.push(separator)
+  }
+  return { groups, separators }
+}
+
+function startsOtherOrder(digits: string, mask: string) {
+  if (digits.length < 3 || mask.startsWith('YYYY') || mask.startsWith('AAAA')) {
+    return false
+  }
+  const first = Number(digits.slice(0, 2))
+  return mask.startsWith('MM') ? first > 12 : first > 31
+}
+
+export function maskTypedDate(previous: string, text: string, mask: string) {
+  const { groups, separators } = maskLayout(mask)
+  const digitsIn = (value: string) =>
+    [...value].filter((char) => digitPattern.test(char)).join('')
+  const format = (digits: string) => formatDigits(digits, groups, separators)
+  const chars = [...text]
+  if (chars.length && chars.every((char) => digitPattern.test(char))) {
+    return startsOtherOrder(text, mask) ? text : format(text)
+  }
+  if (previous !== format(digitsIn(previous))) return text
+  const added = text.startsWith(previous) ? text.slice(previous.length) : ''
+  if (added.length && [...added].every((char) => digitPattern.test(char))) {
+    return format(digitsIn(text))
+  }
+  return text
 }
 
 export function useInputFormat({

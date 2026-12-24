@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { getTranslation } from '../translations/utils'
 import { interpretTypedDate } from './dateUtils'
 import {
+  maskTypedDate,
   useInputFormat,
   useInputFormatter,
   useRangeChecker,
@@ -50,7 +51,11 @@ export default function useDateInput({
   const displayedValue = focused ? draft : (rejected ?? formattedValue)
 
   const onChangeText = (text: string) => {
-    setDraft(text)
+    setDraft(
+      text.length < draft.length
+        ? text
+        : maskTypedDate(draft, text, inputFormat)
+    )
     if (rejected) setRejected(null)
   }
 
