@@ -72,6 +72,11 @@ function maskLayout(mask: string) {
   return { groups, separators }
 }
 
+function startsIsoDate(digits: string, mask: string, separator: string) {
+  if (!mask.startsWith('DD') || !/^(19|20)\d\d$/.test(digits)) return false
+  return separator !== '-' || Number(digits.slice(2)) > 12
+}
+
 function startsOtherOrder(digits: string, mask: string) {
   if (digits.length < 3 || mask.startsWith('YYYY') || mask.startsWith('AAAA')) {
     return false
@@ -86,11 +91,17 @@ export function maskTypedDate(previous: string, text: string, mask: string) {
     [...value].filter((char) => digitPattern.test(char)).join('')
   const format = (digits: string) => formatDigits(digits, groups, separators)
   const chars = [...text]
-  if (chars.length && chars.every((char) => digitPattern.test(char))) {
-    return startsOtherOrder(text, mask) ? text : format(text)
-  }
-  if (previous !== format(digitsIn(previous))) return text
   const added = text.startsWith(previous) ? text.slice(previous.length) : ''
+  if (chars.length && chars.every((char) => digitPattern.test(char))) {
+    const capacity = groups.reduce((total, size) => total + size, 0)
+    const wouldDropDigits = chars.length > capacity && added.length !== 1
+    return wouldDropDigits || startsOtherOrder(text, mask) ? text : format(text)
+  }
+  const previousDigits = digitsIn(previous)
+  if (previous !== format(previousDigits)) return text
+  if (added === '-' && startsIsoDate(previousDigits, mask, separators[0])) {
+    return `${previousDigits}-`
+  }
   if (added.length && [...added].every((char) => digitPattern.test(char))) {
     return format(digitsIn(text))
   }

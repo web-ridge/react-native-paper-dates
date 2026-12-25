@@ -185,6 +185,12 @@ function fieldOrder(inputFormat: string): Array<'D' | 'M' | 'Y'> {
     .map((entry) => entry.field)
 }
 
+function fullYear(year: number) {
+  if (year > 99) return year
+  const next = 2000 + year
+  return next > new Date().getFullYear() + 20 ? next - 100 : next
+}
+
 export function getBeginOffset(startYear?: number, endYear?: number): number {
   return estimatedMonthHeight * getStartAtIndex(startYear, endYear)
 }
@@ -428,6 +434,8 @@ function normalizeDigits(text: string) {
   return text.replace(/[٠-٩۰-۹]/g, (digit) => nativeDigits[digit])
 }
 
+const isoOrder = ['Y', 'M', 'D'] as const
+
 export function parseLooseDate(
   text: string,
   inputFormat: string
@@ -443,24 +451,27 @@ export function parseLooseDate(
 
   if (parts.length === 1) {
     const digits = parts[0]
-    if (digits.length < 6 || digits.length > 8) return null
+    if (digits.length !== 6 && digits.length !== 8) return null
     let offset = 0
     for (const field of order) {
-      const size = field === 'Y' ? 4 : 2
+      const size = field === 'Y' ? digits.length - 4 : 2
       const chunk = digits.slice(offset, offset + size)
       if (chunk.length === 0) return null
       values[field] = Number(chunk)
       offset += chunk.length
     }
   } else if (parts.length === 3) {
-    order.forEach((field, index) => {
+    const partOrder = parts[0].length === 4 ? isoOrder : order
+    partOrder.forEach((field, index) => {
       values[field] = Number(parts[index])
     })
+    const yearLength = parts[partOrder.indexOf('Y')].length
+    if (yearLength !== 2 && yearLength !== 4) return null
   } else {
     return null
   }
 
-  return { day: values.D, month: values.M, year: values.Y }
+  return { day: values.D, month: values.M, year: fullYear(values.Y) }
 }
 
 export function resolveCalendarDay(year: number, month: number, day: number) {

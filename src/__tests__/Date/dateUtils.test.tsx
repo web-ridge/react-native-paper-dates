@@ -34,6 +34,7 @@ import {
 } from '../../Date/dateUtils'
 import { monthHeaderHeight } from '../../Date/monthLayout'
 import {
+  maskTypedDate,
   useInputFormat,
   useInputFormatter,
   useRangeChecker,
@@ -78,6 +79,35 @@ describe('dateUtils', () => {
       month: 1,
       year: 2024,
     })
+  })
+
+  it('reads ISO dates and two-digit years in any locale order', () => {
+    const day = { day: 24, month: 12, year: 2026 }
+    for (const [text, format] of [
+      ['2026-12-24', 'MM/DD/YYYY'],
+      ['2026-12-24', 'DD.MM.YYYY'],
+      ['12/24/26', 'MM/DD/YYYY'],
+      ['24.12.26', 'DD.MM.YYYY'],
+      ['122426', 'MM/DD/YYYY'],
+    ]) {
+      expect(parseLooseDate(text, format)).toEqual(day)
+    }
+    expect(parseLooseDate('12/24/99', 'MM/DD/YYYY')?.year).toBe(1999)
+    expect(parseLooseDate('12/24/202', 'MM/DD/YYYY')).toBeNull()
+  })
+
+  it('keeps every digit and recognises an ISO year while masking', () => {
+    const type = (text: string, mask: string) =>
+      [...text].reduce(
+        (value, char) => maskTypedDate(value, value + char, mask),
+        ''
+      )
+    expect(type('12242026', 'MM/DD/YYYY')).toBe('12/24/2026')
+    expect(type('2026-12-24', 'DD.MM.YYYY')).toBe('2026-12-24')
+    expect(type('24.12.2026', 'DD.MM.YYYY')).toBe('24.12.2026')
+    expect(maskTypedDate('14221242', '114221242', 'MM/DD/YYYY')).toBe(
+      '114221242'
+    )
   })
 
   it('compares each part of a calendar day', () => {
