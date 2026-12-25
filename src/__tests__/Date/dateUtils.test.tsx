@@ -18,6 +18,7 @@ import {
   getFirstDayOfMonth,
   getGridCount,
   getGridCountForDate,
+  getInitialFocusDay,
   getInitialIndex,
   getRealIndex,
   getStartAtIndex,
@@ -108,6 +109,17 @@ describe('dateUtils', () => {
     expect(maskTypedDate('14221242', '114221242', 'MM/DD/YYYY')).toBe(
       '114221242'
     )
+  })
+
+  it('starts keyboard focus on the nearest enabled day of the month', () => {
+    const day = new Date(2026, 11, 25)
+    expect(getInitialFocusDay(day, {})).toBe(day)
+    expect(
+      getInitialFocusDay(day, { startDate: new Date(2026, 11, 28) })
+    ).toEqual(new Date(2026, 11, 28))
+    expect(
+      getInitialFocusDay(day, { startDate: new Date(2027, 1, 1) })
+    ).toBeUndefined()
   })
 
   it('compares each part of a calendar day', () => {

@@ -44,6 +44,14 @@ export function displayCase(text: string, uppercase: boolean) {
   return uppercase ? text.toUpperCase() : text
 }
 
+export function isFocusVisible(event: { target?: unknown }) {
+  if (Platform.OS !== 'web') return true
+  const target = event.target as {
+    matches?: (selector: string) => boolean
+  } | null
+  return target?.matches?.(':focus-visible') ?? true
+}
+
 export function isTextField(target: EventTarget | null) {
   if (!target || typeof target !== 'object' || !('tagName' in target)) {
     return false
@@ -109,6 +117,12 @@ function rgbaString({ a, b, g, r }: Rgb) {
 export function scrollbarThumb(color: unknown): ViewStyle | null {
   if (Platform.OS !== 'web' || typeof color !== 'string') return null
   return { scrollbarColor: `${color} transparent` } as ViewStyle
+}
+
+export function selectedState(selected: boolean, disabled?: boolean) {
+  return Platform.OS === 'web'
+    ? { 'accessibilityState': { disabled }, 'aria-pressed': selected }
+    : { accessibilityState: { disabled, selected } }
 }
 
 export function themeColor(color: unknown) {

@@ -11,6 +11,7 @@ it('tracks focus and hover and selects a year from the menu', async () => {
   const grid = await render(
     <YearPicker
       endYear={2026}
+      onClose={() => null}
       onPressYear={onPressYear}
       selectedYear={2025}
       selectingYear
@@ -29,6 +30,7 @@ it('tracks focus and hover and selects a year from the menu', async () => {
   const menu = await render(
     <YearPicker
       endYear={2026}
+      onClose={() => null}
       onPressYear={onPressYear}
       selectedYear={2025}
       selectingYear
@@ -45,6 +47,7 @@ it('keeps the year chip 72 by 36 and expands the press target to 48dp', async ()
   const view = await render(
     <YearPicker
       endYear={2026}
+      onClose={() => null}
       onPressYear={() => null}
       selectedYear={2025}
       selectingYear
@@ -64,6 +67,7 @@ it('treats the current year like today and rings keyboard focus', async () => {
   const view = await render(
     <YearPicker
       endYear={year + 1}
+      onClose={() => null}
       onPressYear={() => null}
       selectedYear={year + 1}
       selectingYear
@@ -119,6 +123,7 @@ it('opens the menu on the selected year after the list is measured', async () =>
     const menu = await render(
       <YearPicker
         endYear={2030}
+        onClose={() => null}
         onPressYear={() => null}
         selectedYear={2026}
         selectingYear
@@ -156,6 +161,7 @@ it('opens the menu on the selected year after the list is measured', async () =>
     const start = await render(
       <YearPicker
         endYear={2026}
+        onClose={() => null}
         onPressYear={() => null}
         selectedYear={2026}
         selectingYear
@@ -176,6 +182,7 @@ it('opens the menu on the selected year after the list is measured', async () =>
     const grid = await render(
       <YearPicker
         endYear={2026}
+        onClose={() => null}
         onPressYear={() => null}
         selectedYear={2026}
         selectingYear
@@ -203,10 +210,33 @@ it('renders', async () => {
   await render(
     <YearPicker
       endYear={defaultEndYear}
+      onClose={() => null}
       onPressYear={() => null}
       selectedYear={undefined}
       selectingYear={false}
       startYear={defaultStartYear}
     />
   )
+})
+
+it('disables years outside the valid range', async () => {
+  const onPressYear = jest.fn()
+  const years = await render(
+    <YearPicker
+      endYear={2027}
+      onClose={() => null}
+      onPressYear={onPressYear}
+      selectedYear={2026}
+      selectingYear
+      startYear={2024}
+      validRange={{
+        endDate: new Date(2026, 11, 31),
+        startDate: new Date(2025, 5, 1),
+      }}
+    />
+  )
+  for (const year of ['2024', '2025', '2026', '2027']) {
+    await fireEvent.press(years.getByLabelText(year))
+  }
+  expect(onPressYear.mock.calls).toEqual([[2025], [2026]])
 })

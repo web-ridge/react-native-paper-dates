@@ -17,6 +17,7 @@ import {
 import ElevatedCard from '../shared/ElevatedCard'
 import ModalScrim from '../shared/ModalScrim'
 import { useModalAnimation } from '../shared/motion'
+import { useDialogProps } from '../shared/rtl'
 import { supportedOrientations } from '../shared/utils'
 import DatePickerInputForm, {
   dateInputCardMaxWidth,
@@ -24,13 +25,14 @@ import DatePickerInputForm, {
   releaseFieldFocus,
 } from './DatePickerInputForm'
 import DatePickerModalContent from './DatePickerModalContent'
+import { getLabel } from './DatePickerModalContentHeader'
 import {
   dateInputMaxHeight,
   datePickerRangeMaxHeight,
-  datePickerSingleMaxHeight,
   defaultEndYear,
   defaultStartYear,
 } from './dateUtils'
+import { datePickerSingleMaxHeight } from './monthLayout'
 import type {
   CalendarDate,
   DisableWeekDaysType,
@@ -131,6 +133,8 @@ function DatePickerModalInput(props: DatePickerModalInputProps) {
     Platform.OS === 'web' ? 'none' : 'fade'
   )
 
+  const dialogProps = useDialogProps(getLabel(locale, mode, label))
+
   const calendarHeight = Math.min(
     props.mode === 'single'
       ? datePickerSingleMaxHeight
@@ -223,6 +227,7 @@ function DatePickerModalInput(props: DatePickerModalInputProps) {
 
   return (
     <Modal
+      {...dialogProps}
       animationType={animation}
       onRequestClose={dismiss}
       onShow={focusField}

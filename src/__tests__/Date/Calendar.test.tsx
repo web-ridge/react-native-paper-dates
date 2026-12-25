@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react-native'
-import { Dimensions, I18nManager } from 'react-native'
+import { Dimensions } from 'react-native'
+import { LocaleProvider } from 'react-native-paper'
 
 import Calendar from '../../Date/Calendar'
 import { getInitialIndex } from '../../Date/dateUtils'
@@ -158,7 +159,6 @@ it('moves the focused day from the keyboard and clamps a short month', async () 
 it('moves the focused day with the arrow keys and skips disabled dates', async () => {
   const keys = installDateKeyListener()
   const layout = { height: 400, width: 320 }
-  const wasRtl = I18nManager.isRTL
   try {
     const screen = await render(
       <Calendar
@@ -192,22 +192,22 @@ it('moves the focused day with the arrow keys and skips disabled dates', async (
       true
     )
 
-    I18nManager.isRTL = true
     const rtl = await render(
-      <Calendar
-        date={new Date(2026, 0, 15)}
-        endYear={2026}
-        initialLayout={layout}
-        locale="en"
-        mode="single"
-        onChange={() => null}
-        startYear={2026}
-      />
+      <LocaleProvider direction="rtl">
+        <Calendar
+          date={new Date(2026, 0, 15)}
+          endYear={2026}
+          initialLayout={layout}
+          locale="en"
+          mode="single"
+          onChange={() => null}
+          startYear={2026}
+        />
+      </LocaleProvider>
     )
     await keys.press('ArrowLeft')
     expect(dayFocused(rtl, 'react-native-paper-dates-day-2026-0-16')).toBe(true)
   } finally {
-    I18nManager.isRTL = wasRtl
     keys.restore()
   }
 })

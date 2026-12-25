@@ -306,6 +306,7 @@ it('opens the month menu on the selected month after android lays it out', async
     const empty = await render(
       <MonthMenu
         locale="en"
+        onClose={() => null}
         onPressMonth={() => null}
         selectedMonth={undefined}
       />
@@ -492,10 +493,7 @@ it('uses a pill target and state layers for the month and year', async () => {
     'react-native-paper-dates-docked-month',
     'react-native-paper-dates-docked-year',
   ]) {
-    expect(docked.getByTestId(id)).toHaveStyle({
-      borderRadius: 20,
-      overflow: 'hidden',
-    })
+    expect(docked.getByTestId(id)).toHaveStyle({ height: 40 })
   }
 
   const month = docked.getByTestId('react-native-paper-dates-docked-month')
@@ -745,6 +743,7 @@ it('maps web keyboard shortcuts onto the date picker', async () => {
       key: 'Enter',
       preventDefault,
       shiftKey: false,
+      stopPropagation: jest.fn(),
       target: null,
     } as unknown as KeyboardEvent)
     keydown?.({

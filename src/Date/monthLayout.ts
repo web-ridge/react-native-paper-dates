@@ -5,6 +5,8 @@ import {
 } from './CalendarHeader'
 import {
   currentCalendarMonth,
+  datePickerActionAreaHeight,
+  datePickerHeaderHeight,
   dayCellSize,
   defaultEndYear,
   defaultStartYear,
@@ -188,6 +190,14 @@ function getWeekPrefix(
 
 export const horizontalContentHeight =
   horizontalMonthChrome + dayCellSize * maxWeekRows
+
+const datePickerDividerHeight = 1
+
+export const datePickerSingleMaxHeight =
+  datePickerHeaderHeight +
+  datePickerDividerHeight +
+  horizontalContentHeight +
+  datePickerActionAreaHeight
 
 export function horizontalMonthScrolls(viewportHeight: number): boolean {
   return dayCellSize * maxWeekRows > viewportHeight - horizontalMonthChrome

@@ -1,5 +1,13 @@
 import type { DisableWeekDaysType } from './types'
 
+export type CalendarBounds = {
+  disabledDates?: Date[]
+  endDate?: Date | null
+  endYear?: number
+  startDate?: Date | null
+  startYear?: number
+}
+
 type TypedDateIssue = 'disabled' | 'format' | 'range'
 
 export type { DisableWeekDaysType }
@@ -23,8 +31,8 @@ const calendarMonth = {
 export const dateInputMaxHeight = 512
 export const datePickerActionAreaHeight = 60
 export const datePickerHeaderHeight = 120
+export const compactRangeHeaderHeight = 72
 export const datePickerRangeHeaderHeight = 128
-export const datePickerSingleMaxHeight = 524
 export const dayCellSize = 48
 export const daySize = 40
 export const maxWeekRows = 6
@@ -243,6 +251,17 @@ export function getGridCountForDate(date: Date, startWeekOnMonday: boolean) {
   return monthWeekRows(date.getFullYear(), date.getMonth(), startWeekOnMonday)
 }
 
+export function getInitialFocusDay(day: Date, bounds: CalendarBounds) {
+  if (!isCalendarDayUnavailable(day, bounds)) return day
+  return [1, -1]
+    .map((delta) => moveEnabledCalendarDay(day, delta, bounds))
+    .find(
+      (next) =>
+        next?.getMonth() === day.getMonth() &&
+        next.getFullYear() === day.getFullYear()
+    )
+}
+
 export function getInitialIndex(
   date: Date | undefined,
   startYear?: number,
@@ -344,19 +363,7 @@ export function interpretTypedDate(
 
 export function isCalendarDayUnavailable(
   day: Date,
-  {
-    disabledDates,
-    endDate,
-    endYear,
-    startDate,
-    startYear,
-  }: {
-    disabledDates?: Date[]
-    endDate?: Date | null
-    endYear?: number
-    startDate?: Date | null
-    startYear?: number
-  } = {}
+  { disabledDates, endDate, endYear, startDate, startYear }: CalendarBounds = {}
 ) {
   const year = day.getFullYear()
   if (startYear !== undefined && year < startYear) return true
@@ -412,13 +419,7 @@ export function monthWeekRows(
 export function moveEnabledCalendarDay(
   from: Date,
   deltaDays: number,
-  bounds?: {
-    disabledDates?: Date[]
-    endDate?: Date | null
-    endYear?: number
-    startDate?: Date | null
-    startYear?: number
-  }
+  bounds?: CalendarBounds
 ) {
   if (deltaDays === 0) return from
   const direction = Math.sign(deltaDays)

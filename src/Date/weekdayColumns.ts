@@ -1,4 +1,4 @@
-import { type DimensionValue, I18nManager, type ViewStyle } from 'react-native'
+import type { DimensionValue, ViewStyle } from 'react-native'
 
 import { showWeekDay } from './dateUtils'
 import type { DisableWeekDaysType } from './types'
@@ -12,54 +12,66 @@ export const weekdaySpanOvershoot: ViewStyle = {
 }
 
 export function alignIconToFirstWeekday(
+  rtl: boolean,
   disableWeekDays?: DisableWeekDaysType
 ): ViewStyle {
   return alignToFirstColumn(
+    rtl,
     disableWeekDays,
     letterHalfWidth + iconButtonPadding
   )
 }
 
 export function alignTextToFirstWeekday(
+  rtl: boolean,
   disableWeekDays?: DisableWeekDaysType,
   contentInset = 0
 ): ViewStyle {
-  return alignToFirstColumn(disableWeekDays, letterHalfWidth + contentInset)
+  return alignToFirstColumn(
+    rtl,
+    disableWeekDays,
+    letterHalfWidth + contentInset
+  )
 }
 
 export function alignTextToLastWeekday(
+  rtl: boolean,
   disableWeekDays?: DisableWeekDaysType
 ): ViewStyle {
   return alignToLastColumn(
+    rtl,
     disableWeekDays,
     letterHalfWidth + compactTextButtonPadding
   )
 }
 
 function alignToFirstColumn(
+  rtl: boolean,
   disableWeekDays: DisableWeekDaysType | undefined,
   nudge: number
 ): ViewStyle {
   return {
     marginStart: columnCentreInset(disableWeekDays),
-    transform: [{ translateX: I18nManager.isRTL ? nudge : -nudge }],
+    transform: [{ translateX: rtl ? nudge : -nudge }],
   }
 }
 
 function alignToLastColumn(
+  rtl: boolean,
   disableWeekDays: DisableWeekDaysType | undefined,
   nudge: number
 ): ViewStyle {
   return {
     marginEnd: columnCentreInset(disableWeekDays),
-    transform: [{ translateX: I18nManager.isRTL ? -nudge : nudge }],
+    transform: [{ translateX: rtl ? -nudge : nudge }],
   }
 }
 
 export function centerIconOnLastWeekday(
+  rtl: boolean,
   disableWeekDays?: DisableWeekDaysType
 ): ViewStyle {
-  return alignToLastColumn(disableWeekDays, iconButtonSize / 2)
+  return alignToLastColumn(rtl, disableWeekDays, iconButtonSize / 2)
 }
 
 function columnCentreInset(

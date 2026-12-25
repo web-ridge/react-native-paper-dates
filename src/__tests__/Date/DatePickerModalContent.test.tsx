@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import DatePickerInputForm from '../../Date/DatePickerInputForm'
 import DatePickerModalContent from '../../Date/DatePickerModalContent'
-import { pressTestId } from '../../testUtils'
+import { installDateKeyListener, pressTestId } from '../../testUtils'
 
 it('sizes the calendar header to 120dp, or 128dp for a range', async () => {
   const metrics = {
@@ -519,4 +519,39 @@ it('shows a new date prop in the header', async () => {
   expect(screen.getByText(/Nov 16/)).toBeTruthy()
   await screen.rerender(content(new Date(2026, 10, 20)))
   expect(screen.getByText(/Nov 20/)).toBeTruthy()
+})
+
+it('selects and saves the focused day with Enter', async () => {
+  const onConfirm = jest.fn()
+  const keys = installDateKeyListener()
+  try {
+    const single = await render(
+      <SafeAreaProvider
+        initialMetrics={{
+          frame: { height: 844, width: 390, x: 0, y: 0 },
+          insets: { bottom: 0, left: 0, right: 0, top: 0 },
+        }}
+      >
+        <DatePickerModalContent
+          date={new Date(2026, 0, 15)}
+          locale="en"
+          mode="single"
+          onConfirm={onConfirm}
+          onDismiss={() => null}
+        />
+      </SafeAreaProvider>
+    )
+    await fireEvent(
+      single.getByTestId('react-native-paper-dates-day-2026-0-20'),
+      'focus',
+      {}
+    )
+    await keys.press('Enter')
+    expect(onConfirm).toHaveBeenCalledTimes(1)
+    expect(onConfirm.mock.calls[0][0].date.toDateString()).toBe(
+      new Date(2026, 0, 20).toDateString()
+    )
+  } finally {
+    keys.restore()
+  }
 })

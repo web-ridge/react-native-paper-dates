@@ -244,12 +244,12 @@ describe('calendar interactions', () => {
       disableWeekDays: [6],
       index,
       locale: 'en',
+      menuOpen: true,
       onPressDate,
       onPressYear,
       primaryColor: '#6200ee',
       roundness: 4,
       selectColor: '#eee',
-      selectingYear: true,
       startWeekOnMonday: true,
     }
     const single = await render(
@@ -277,7 +277,7 @@ describe('calendar interactions', () => {
         endDate={undefined}
         mode="range"
         scrollMode="vertical"
-        selectingYear={false}
+        menuOpen={false}
         startDate={new Date(2026, 10, 10)}
       />
     )
@@ -714,6 +714,7 @@ describe('inputs, headers, and pickers', () => {
         endYear={2026}
         onPressYear={onPressYear}
         selectedYear={2024}
+        onClose={() => null}
         selectingYear
         startYear={2024}
       />
@@ -731,6 +732,7 @@ describe('inputs, headers, and pickers', () => {
         endYear={1800}
         onPressYear={onPressYear}
         selectedYear={undefined}
+        onClose={() => null}
         selectingYear={false}
         startYear={Number.NaN}
       />
@@ -740,6 +742,7 @@ describe('inputs, headers, and pickers', () => {
         endYear={Number.NaN}
         onPressYear={onPressYear}
         selectedYear={2200}
+        onClose={() => null}
         selectingYear
         startYear={2200}
       />

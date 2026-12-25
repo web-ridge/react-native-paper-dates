@@ -30,11 +30,12 @@ export type RenderProps = {
 export type SwiperProps = {
   endYear?: number
   focusDate?: Date
+  getFocusedDay?: () => Date | undefined
   initialIndex: number
   initialLayout?: { height: number; width: number }
   keyboardEnabled?: boolean
   onFocusDate?: (date: Date) => void
-  onKeyboardConfirm?: () => void
+  onKeyboardConfirm?: (day?: Date) => void
   onMoveDay?: (deltaDays: number) => void
   onMoveFocus?: (deltaMonths: number) => void
   onOpenMonthMenu?: () => void
@@ -187,6 +188,7 @@ export function useCalendarKeyboard(
   indexRef: MutableRefObject<number>,
   {
     endYear,
+    getFocusedDay,
     onConfirm,
     onFocusDate,
     onMoveDay,
@@ -197,7 +199,8 @@ export function useCalendarKeyboard(
     startYear,
   }: {
     endYear?: number
-    onConfirm?: () => void
+    getFocusedDay?: () => Date | undefined
+    onConfirm?: (day?: Date) => void
     onFocusDate?: (date: Date) => void
     onMoveDay?: (deltaDays: number) => void
     onMoveFocus?: (deltaMonths: number) => void
@@ -208,6 +211,7 @@ export function useCalendarKeyboard(
   }
 ) {
   useDatePickerKeys(enabled, {
+    getFocusedDay,
     getVisibleMonth: () =>
       addMonths(new Date(), getRealIndex(indexRef.current, startYear, endYear)),
     onConfirm,

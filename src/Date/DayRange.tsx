@@ -83,15 +83,15 @@ const styles = StyleSheet.create({
     top: (dayCellSize - daySize) / 2,
   },
   leftRadius: {
-    borderBottomLeftRadius: daySize / 2,
-    borderTopLeftRadius: daySize / 2,
+    borderBottomStartRadius: daySize / 2,
+    borderTopStartRadius: daySize / 2,
   },
   rangeRootBoth: {
     borderRadius: daySize / 2,
   },
   rightRadius: {
-    borderBottomRightRadius: daySize / 2,
-    borderTopRightRadius: daySize / 2,
+    borderBottomEndRadius: daySize / 2,
+    borderTopEndRadius: daySize / 2,
   },
 })
 

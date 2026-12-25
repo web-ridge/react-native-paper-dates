@@ -1,5 +1,5 @@
-import { type ReactNode, useCallback, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { type ReactNode, useCallback, useRef, useState } from 'react'
+import { Platform, StyleSheet, View } from 'react-native'
 import { useTheme } from 'react-native-paper'
 
 import { themeColor, useLatest } from '../shared/utils'
@@ -11,10 +11,13 @@ import {
   defaultEndYear,
   defaultStartYear,
   getEndOfDay,
+  getInitialFocusDay,
   getInitialIndex,
+  isCalendarDayUnavailable,
   maxWeekRows,
   moveEnabledCalendarDay,
 } from './dateUtils'
+import type { FocusClaim } from './Day'
 import DayNames from './DayNames'
 import Month from './Month'
 import MonthMenu from './MonthMenu'
@@ -56,6 +59,10 @@ function defaultMonthBody(navigation: MonthCalendarNav) {
   return navigation.body
 }
 
+function isSameMonth(a: Date, b: Date) {
+  return a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()
+}
+
 function MonthCalendar({
   children = defaultMonthBody,
   date,
@@ -92,6 +99,8 @@ function MonthCalendar({
     return new Date(initial.getFullYear(), initial.getMonth(), 1)
   })
 
+  const focusPending = useRef<FocusClaim>({ preventScroll: true })
+  const focusedDay = useRef<Date | undefined>(undefined)
   const onChangeRef = useLatest(onChange)
   const onMonthConfirmRef = useLatest(onMonthConfirm)
 
@@ -107,6 +116,36 @@ function MonthCalendar({
 
   const resolvedEndYear = endYear ?? defaultEndYear
   const resolvedStartYear = startYear ?? defaultStartYear
+
+  const bounds = {
+    disabledDates: validRange?.disabledDates,
+    endDate: validRange?.endDate,
+    endYear: resolvedEndYear,
+    startDate: validRange?.startDate,
+    startYear: resolvedStartYear,
+  }
+
+  const preferredDay = focusedDate ?? draft ?? new Date()
+
+  const tabbableDay =
+    Platform.OS === 'web'
+      ? getInitialFocusDay(
+          isSameMonth(preferredDay, visibleMonth) ? preferredDay : visibleMonth,
+          bounds
+        )
+      : focusedDate
+
+  const claimFocus = useCallback(() => {
+    const pending = focusPending.current
+    focusPending.current = undefined
+    return pending
+  }, [])
+
+  const closeMenu = useCallback(() => setMenu('day'), [])
+
+  const onFocusDay = useCallback((day: Date | undefined) => {
+    focusedDay.current = day
+  }, [])
 
   const index = getInitialIndex(
     visibleMonth,
@@ -149,6 +188,7 @@ function MonthCalendar({
   )
 
   const showMonth = useCallback((next: Date) => {
+    focusPending.current = {}
     setFocusedDate(next)
     setVisibleMonth(new Date(next.getFullYear(), next.getMonth(), 1))
   }, [])
@@ -168,6 +208,7 @@ function MonthCalendar({
           <MonthMenu
             embedded
             locale={locale}
+            onClose={closeMenu}
             onPressMonth={(month) => {
               setVisibleMonth(new Date(visibleMonth.getFullYear(), month, 1))
               setMenu('day')
@@ -181,6 +222,7 @@ function MonthCalendar({
           <YearPicker
             embedded
             endYear={resolvedEndYear}
+            onClose={closeMenu}
             onPressYear={(year) => {
               setVisibleMonth(new Date(year, visibleMonth.getMonth(), 1))
               setMenu('day')
@@ -188,6 +230,7 @@ function MonthCalendar({
             selectedYear={visibleMonth.getFullYear()}
             selectingYear
             startYear={resolvedStartYear}
+            validRange={validRange}
             variant="menu"
           />
         </View>
@@ -199,27 +242,30 @@ function MonthCalendar({
               backgroundColor="transparent"
               disableWeekDays={disableWeekDays}
               height={weekdayRowHeight}
+              inGrid
               locale={locale}
               startWeekOnMonday={monday}
             />
           </View>
           <Month
+            claimFocus={claimFocus}
             date={draft}
             disableWeekDays={disableWeekDays}
             endYear={resolvedEndYear}
-            focusedDate={focusedDate}
+            focusedDate={tabbableDay}
             hideHeader
             index={index}
             indicatorSize={daySize}
             locale={locale}
+            menuOpen={false}
             mode="single"
+            onFocusDay={onFocusDay}
             onPressDate={commitDate}
             onPressYear={toggleYear}
             primaryColor={themeColor(theme.colors.primary)}
             roundness={theme.shapes.corner.extraSmall}
             scrollMode="horizontal"
             selectColor={themeColor(theme.colors.secondaryContainer)}
-            selectingYear={false}
             showOutsideDays
             startWeekOnMonday={monday}
             startYear={resolvedStartYear}
@@ -231,27 +277,26 @@ function MonthCalendar({
   )
 
   useDatePickerKeys(menu === 'day', {
+    getFocusedDay: () => focusedDay.current,
     getVisibleMonth: () => visibleMonth,
-    onConfirm: () => {
-      onMonthConfirmRef.current?.({ date: resolvedDateRef.current })
+    onConfirm: (day) => {
+      if (day && isCalendarDayUnavailable(day, bounds)) return
+      const confirmed = day && dateMode === 'end' ? getEndOfDay(day) : day
+      onMonthConfirmRef.current?.({
+        date: confirmed ?? resolvedDateRef.current,
+      })
     },
     onFocusDate: showMonth,
     onMoveDay: (deltaDays) => {
       const next = moveEnabledCalendarDay(
-        focusedDate || draft || visibleMonth,
+        focusedDay.current || tabbableDay || preferredDay,
         deltaDays,
-        {
-          disabledDates: validRange?.disabledDates,
-          endDate: validRange?.endDate,
-          endYear: resolvedEndYear,
-          startDate: validRange?.startDate,
-          startYear: resolvedStartYear,
-        }
+        bounds
       )
       if (next) showMonth(next)
     },
     onMoveFocus: (delta) => {
-      const base = focusedDate || draft || visibleMonth
+      const base = focusedDay.current || tabbableDay || preferredDay
       const next = addMonths(base, delta)
       if (
         next.getFullYear() < resolvedStartYear ||

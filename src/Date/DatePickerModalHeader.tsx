@@ -2,8 +2,13 @@ import { StyleSheet, View } from 'react-native'
 import { Button, IconButton, useTheme } from 'react-native-paper'
 
 import { sharedStyles } from '../shared/styles'
+import { useIsRtl } from '../shared/rtl'
 import { displayCase, useHeaderTextColor } from '../shared/utils'
 import { getTranslation } from '../translations/utils'
+import {
+  compactRangeHeaderHeight,
+  datePickerRangeHeaderHeight,
+} from './dateUtils'
 import type { DisableWeekDaysType } from './types'
 import {
   alignIconToFirstWeekday,
@@ -14,6 +19,7 @@ import {
 
 interface DatePickerModalHeaderProps {
   closeIcon?: string
+  compact?: boolean
   contentInset?: number
   disableWeekDays?: DisableWeekDaysType
   locale: string | undefined
@@ -28,13 +34,14 @@ export default function DatePickerModalHeader(
   props: DatePickerModalHeaderProps
 ) {
   const color = useHeaderTextColor()
+  const rtl = useIsRtl()
   const theme = useTheme()
 
   const { closeIcon = 'close', contentInset, disableWeekDays, locale } = props
   const saveLabel = props.saveLabel || getTranslation(locale, 'save')
 
   return (
-    <View style={styles.headerBar}>
+    <View style={[styles.headerBar, props.compact && styles.compactHeaderBar]}>
       <IconButton
         accessibilityLabel={getTranslation(locale, 'close')}
         icon={closeIcon}
@@ -43,7 +50,7 @@ export default function DatePickerModalHeader(
         style={[
           styles.closeButton,
           contentInset === undefined
-            ? alignIconToFirstWeekday(disableWeekDays)
+            ? alignIconToFirstWeekday(rtl, disableWeekDays)
             : { marginStart: contentInset - iconButtonPadding },
         ]}
         testID="react-native-paper-dates-close"
@@ -52,7 +59,7 @@ export default function DatePickerModalHeader(
       <View
         style={
           contentInset === undefined
-            ? alignTextToLastWeekday(disableWeekDays)
+            ? alignTextToLastWeekday(rtl, disableWeekDays)
             : { marginEnd: contentInset - compactTextButtonPadding }
         }
       >
@@ -76,6 +83,10 @@ const styles = StyleSheet.create({
     marginBottom: 0,
     marginEnd: 0,
     marginTop: 0,
+  },
+  compactHeaderBar: {
+    height: datePickerRangeHeaderHeight - compactRangeHeaderHeight,
+    paddingTop: 8,
   },
   headerBar: {
     alignItems: 'center',

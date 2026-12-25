@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native'
+import { Platform, StyleSheet, type ViewStyle } from 'react-native'
 
 export const sharedStyles = StyleSheet.create({
   flexDirectionRow: {
@@ -12,6 +12,10 @@ export const sharedStyles = StyleSheet.create({
   minHeightZero: {
     minHeight: 0,
   },
+  noOutline: Platform.select({
+    default: {},
+    web: { outlineStyle: 'none' } as unknown as ViewStyle,
+  }),
   opacity0: {
     opacity: 0,
   },

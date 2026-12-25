@@ -260,6 +260,9 @@ function DatePickerInputForm({
     onRequestCalendar()
   }, [onRequestCalendar])
 
+  const submitLast =
+    Platform.OS === 'web' && !confirmDisabled ? confirm : undefined
+
   const submitStart = useCallback(() => {
     endRef.current?.focus()
   }, [])
@@ -334,7 +337,7 @@ function DatePickerInputForm({
           locale={locale}
           onChange={(next) => changeDate('start', next)}
           onChangeText={(text) => applyText(text, 'start')}
-          onSubmitEditing={mode === 'range' ? submitStart : undefined}
+          onSubmitEditing={mode === 'range' ? submitStart : submitLast}
           onValidationError={(error) =>
             setInvalid((current) => ({ ...current, start: !!error }))
           }
@@ -356,6 +359,7 @@ function DatePickerInputForm({
             locale={locale}
             onChange={(next) => changeDate('end', next)}
             onChangeText={(text) => applyText(text, 'end')}
+            onSubmitEditing={submitLast}
             onValidationError={(error) =>
               setInvalid((current) => ({ ...current, end: !!error }))
             }
@@ -451,6 +455,7 @@ function DateField({
         onValidationError={onValidationError}
         placeholder={placeholder}
         returnKeyType={returnKeyType}
+        submitBehavior={Platform.OS === 'web' ? 'submit' : undefined}
         supportingText={supportingText}
         testID={testID}
         theme={{ colors: { background: surface } }}
@@ -477,7 +482,7 @@ const styles = StyleSheet.create({
     gap: 16,
     justifyContent: 'flex-end',
     paddingBottom: 12,
-    paddingRight: 16,
+    paddingEnd: 16,
     paddingTop: 0,
   },
   field: {
@@ -498,15 +503,15 @@ const styles = StyleSheet.create({
   headline: {
     flex: 1,
     includeFontPadding: false,
-    marginRight: 12,
+    marginEnd: 12,
     minWidth: 0,
   },
   headlineRow: {
     alignItems: 'center',
     flexDirection: 'row',
     paddingBottom: 10,
-    paddingLeft: 24,
-    paddingRight: 12,
+    paddingEnd: 12,
+    paddingStart: 24,
   },
   iconButton: {
     height: 48,

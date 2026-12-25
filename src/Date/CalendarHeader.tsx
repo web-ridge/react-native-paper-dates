@@ -2,7 +2,8 @@ import { memo } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
 import { IconButton } from 'react-native-paper'
 
-import { chevronIcon, shortcutAttrs } from '../shared/rtl'
+import { chevronIcon, useIsRtl } from '../shared/rtl'
+import ShortcutTip, { shortcutAttrs } from '../shared/ShortcutTip'
 import { sharedStyles } from '../shared/styles'
 import { getTranslation } from '../translations/utils'
 import DayNames, { dayNamesHeight, dayNamesRingClearance } from './DayNames'
@@ -53,22 +54,31 @@ function CalendarHeader({
   disableWeekDays,
   endInset = 0,
   locale,
+  menuOpen = false,
   onNext,
   onPrev,
   scrollMode,
-  selectingYear = false,
   startWeekOnMonday,
 }: {
   disableWeekDays?: DisableWeekDaysType
   endInset?: number
   locale: string | undefined
+  menuOpen?: boolean
   onNext: () => void
   onPrev: () => void
   scrollMode: 'horizontal' | 'vertical'
-  selectingYear?: boolean
   startWeekOnMonday: boolean
 }) {
   const isHorizontal = scrollMode === 'horizontal'
+  const nextHint = getTranslation(locale, 'nextMonthHint', 'Page Down')
+  const nextLabel = getTranslation(locale, 'nextMonth', 'Next month')
+  const previousHint = getTranslation(locale, 'previousMonthHint', 'Page Up')
+  const previousLabel = getTranslation(
+    locale,
+    'previousMonth',
+    'Previous month'
+  )
+  const rtl = useIsRtl()
 
   return (
     <View
@@ -78,7 +88,7 @@ function CalendarHeader({
           ? [
               styles.datePickerHeader,
               isHorizontal ? { top: calendarControlInset } : null,
-              endInset ? { right: endInset } : null,
+              endInset ? { end: endInset } : null,
             ]
           : styles.datePickerHeader
       }
@@ -92,45 +102,39 @@ function CalendarHeader({
           ]}
         >
           <View pointerEvents={'box-none'} style={sharedStyles.root} />
-          {selectingYear ? null : (
+          {menuOpen ? null : (
             <View
               style={[
                 styles.arrowGroup,
-                centerIconOnLastWeekday(disableWeekDays),
+                centerIconOnLastWeekday(rtl, disableWeekDays),
               ]}
             >
-              <IconButton
-                accessibilityLabel={getTranslation(
-                  locale,
-                  'previousMonth',
-                  'Previous month'
-                )}
-                icon={chevronIcon('previous')}
-                iconSize={24}
-                onPress={onPrev}
-                style={styles.arrowButton}
-                testID="react-native-paper-dates-prev-month"
-                {...shortcutAttrs(
-                  getTranslation(locale, 'previousMonth', 'Previous month'),
-                  getTranslation(locale, 'previousMonthHint', 'Page Up')
-                )}
-              />
-              <IconButton
-                accessibilityLabel={getTranslation(
-                  locale,
-                  'nextMonth',
-                  'Next month'
-                )}
-                icon={chevronIcon('next')}
-                iconSize={24}
-                onPress={onNext}
-                style={styles.arrowButton}
-                testID="react-native-paper-dates-next-month"
-                {...shortcutAttrs(
-                  getTranslation(locale, 'nextMonth', 'Next month'),
-                  getTranslation(locale, 'nextMonthHint', 'Page Down')
-                )}
-              />
+              <ShortcutTip
+                align="end"
+                hint={previousHint}
+                label={previousLabel}
+              >
+                <IconButton
+                  accessibilityLabel={previousLabel}
+                  icon={chevronIcon('previous', rtl)}
+                  iconSize={24}
+                  onPress={onPrev}
+                  style={styles.arrowButton}
+                  testID="react-native-paper-dates-prev-month"
+                  {...shortcutAttrs(previousLabel, previousHint)}
+                />
+              </ShortcutTip>
+              <ShortcutTip align="end" hint={nextHint} label={nextLabel}>
+                <IconButton
+                  accessibilityLabel={nextLabel}
+                  icon={chevronIcon('next', rtl)}
+                  iconSize={24}
+                  onPress={onNext}
+                  style={styles.arrowButton}
+                  testID="react-native-paper-dates-next-month"
+                  {...shortcutAttrs(nextLabel, nextHint)}
+                />
+              </ShortcutTip>
             </View>
           )}
         </View>
@@ -164,9 +168,9 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   datePickerHeader: {
-    left: 0,
+    end: 0,
     position: 'absolute',
-    right: 0,
+    start: 0,
     top: 0,
     zIndex: 10,
   },

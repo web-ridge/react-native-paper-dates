@@ -12,12 +12,14 @@ import {
   ScrollView,
   StyleSheet,
   View,
+  type ViewInstance,
 } from 'react-native'
 import { useTheme } from 'react-native-paper'
 
 import { dateTimeFormat } from '../shared/intl'
 import { scrollbarThumb } from '../shared/utils'
 import { calendarControlHeight } from './CalendarHeader'
+import { useMenuKeys } from './datePickerKeys'
 import SelectionMenuItem, { selectionMenuItemHeight } from './SelectionMenuItem'
 
 function monthScrollOffset(selectedMonth: number | undefined) {
@@ -28,17 +30,20 @@ function monthScrollOffset(selectedMonth: number | undefined) {
 function MonthMenu({
   embedded = false,
   locale,
+  onClose,
   onPressMonth,
   selectedMonth,
 }: {
   embedded?: boolean
   locale: string | undefined
+  onClose: () => void
   onPressMonth: (month: number) => void
   selectedMonth: number | undefined
 }) {
   const theme = useTheme()
 
   const listRef = useRef<ComponentRef<typeof ScrollView>>(null)
+  const menuRef = useRef<ViewInstance>(null)
   const ready = useRef({ laidOut: false, sized: false })
   const shownOffset = useRef<number | null>(null)
 
@@ -84,6 +89,8 @@ function MonthMenu({
     [revealMonth]
   )
 
+  useMenuKeys(menuRef, { columns: 1, onClose })
+
   const list = (
     <ScrollView
       ref={listRef}
@@ -111,10 +118,17 @@ function MonthMenu({
     revealMonth()
   }, [offset, revealMonth])
 
-  if (embedded) return list
+  if (embedded) {
+    return (
+      <View ref={menuRef} style={styles.fill}>
+        {list}
+      </View>
+    )
+  }
 
   return (
     <View
+      ref={menuRef}
       style={[
         StyleSheet.absoluteFill,
         styles.overlay,

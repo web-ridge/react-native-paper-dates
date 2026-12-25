@@ -30,12 +30,12 @@ function bars(screen: { container: { queryAll: Function } }, color: string) {
 const defaultProps = {
   index: getStartAtIndex(),
   locale: 'en',
+  menuOpen: false,
   onPressDate: () => null,
   onPressYear: () => null,
   primaryColor: '#000',
   roundness: 4,
   selectColor: '#ccc',
-  selectingYear: false,
   startWeekOnMonday: false,
 }
 

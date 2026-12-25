@@ -9,17 +9,20 @@ import {
   useRef,
   useState,
 } from 'react'
-import { View } from 'react-native'
+import { PanResponder, View, type ViewStyle } from 'react-native'
 import { useTheme } from 'react-native-paper'
 
+import { useIsRtl } from '../shared/rtl'
 import { sharedStyles } from '../shared/styles'
 import { themeColor, useLatest } from '../shared/utils'
+import { focusRingReach } from '../Time/timeUtils'
 import AutoSizer from './AutoSizer'
 import {
   overlayScrollbarPadding,
   weekdayScrollbarInset,
 } from './CalendarHeader'
 import { defaultEndYear, defaultStartYear } from './dateUtils'
+import { dayNamesHeight } from './DayNames'
 import {
   getMonthHeight,
   getVerticalListMetrics,
@@ -46,10 +49,27 @@ const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
 const empty = () => null
+const swipeDistance = 48
+const swipeSlop = 12
+const swipeSurface = { touchAction: 'pan-y' } as ViewStyle
+
+function createSwipeResponder(latest: {
+  readonly current: { onSwipe: (delta: number) => void; rtl: boolean }
+}) {
+  return PanResponder.create({
+    onMoveShouldSetPanResponder: (_, { dx, dy }) =>
+      Math.abs(dx) > swipeSlop && Math.abs(dx) > Math.abs(dy) * 2,
+    onPanResponderRelease: (_, { dx }) => {
+      if (Math.abs(dx) < swipeDistance) return
+      latest.current.onSwipe(dx < 0 === latest.current.rtl ? -1 : 1)
+    },
+  })
+}
 
 function Swiper({
   endYear,
   focusDate,
+  getFocusedDay,
   initialIndex,
   initialLayout,
   keyboardEnabled = true,
@@ -81,6 +101,9 @@ function Swiper({
   const onNext = () => shiftIndex(1)
   const onPrev = () => shiftIndex(-1)
 
+  const swipe = useLatest({ onSwipe: shiftIndex, rtl: useIsRtl() })
+  const [responder] = useState(() => createSwipeResponder(swipe))
+
   const renderProps = {
     index,
     onNext,
@@ -99,6 +122,7 @@ function Swiper({
   )
   useCalendarKeyboard(keyboardEnabled, indexRef, {
     endYear,
+    getFocusedDay,
     onConfirm: onKeyboardConfirm,
     onFocusDate,
     onMoveDay,
@@ -125,7 +149,10 @@ function Swiper({
   return (
     <>
       {isHorizontal ? (
-        <View style={sharedStyles.hug}>
+        <View
+          {...responder.panHandlers}
+          style={[sharedStyles.hug, swipeSurface]}
+        >
           {renderItem({
             active: true,
             index,
@@ -147,6 +174,7 @@ function Swiper({
                 contentInset={overlayScrollbarPadding()}
                 endYear={endYear}
                 height={height}
+                index={index}
                 initialIndex={initialIndex}
                 renderItem={renderItem}
                 startWeekOnMonday={startWeekOnMonday}
@@ -166,6 +194,7 @@ function VerticalScroller({
   contentInset,
   endYear,
   height,
+  index: requestedIndex,
   initialIndex,
   renderItem,
   startWeekOnMonday,
@@ -175,6 +204,7 @@ function VerticalScroller({
   contentInset: number
   endYear?: number
   height: number
+  index: number
   initialIndex: number
   renderItem: (renderProps: RenderProps) => ReactNode
   startWeekOnMonday: boolean
@@ -220,10 +250,12 @@ function VerticalScroller({
     height,
     overflow: 'auto',
     overflowAnchor: 'none',
-    paddingRight: contentInset,
+    paddingInlineEnd: contentInset,
     scrollbarColor: `${themeColor(theme.colors.outline)} ${themeColor(
       theme.colors.surfaceContainerHigh
     )}`,
+    scrollPaddingBottom: focusRingReach,
+    scrollPaddingTop: dayNamesHeight + focusRingReach,
     width,
   }
 
@@ -307,8 +339,32 @@ function VerticalScroller({
     })
   }, [])
 
+  const requestedMounted = monthWindow.indexes.includes(requestedIndex)
+
+  const revealRequested = useLatest(() => {
+    if (requestedMounted) return
+    parentRef.current?.scrollTo({
+      top: getVerticalMonthScrollY(
+        requestedIndex,
+        verticalMetrics.origin,
+        startWeekOnMonday,
+        effectiveStartYear,
+        effectiveEndYear
+      ),
+    })
+  })
+
+  useEffect(() => {
+    revealRequested.current()
+  }, [requestedIndex, revealRequested])
+
   return (
-    <div ref={parentRef} onScroll={onScroll} style={scrollerStyle}>
+    <div
+      ref={parentRef}
+      onScroll={onScroll}
+      style={scrollerStyle}
+      tabIndex={-1}
+    >
       <div style={trackStyle}>
         {monthWindow.slots.map(({ monthIndex, slot }) => {
           const monthStyle: CSSProperties = {

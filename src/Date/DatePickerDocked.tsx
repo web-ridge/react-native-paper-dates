@@ -20,8 +20,11 @@ import {
 } from 'react-native-paper'
 
 import { dateTimeFormat } from '../shared/intl'
-import { chevronIcon, shortcutAttrs } from '../shared/rtl'
+import { chevronIcon, useDialogProps, useIsRtl } from '../shared/rtl'
+import ShortcutTip, { shortcutAttrs } from '../shared/ShortcutTip'
 import StateLayer from '../shared/StateLayer'
+import { sharedStyles } from '../shared/styles'
+import TouchTarget from '../shared/TouchTarget'
 import { supportedOrientations, themeColor } from '../shared/utils'
 import { actionLabels, getTranslation } from '../translations/utils'
 import Calendar from './Calendar'
@@ -82,7 +85,20 @@ const actionHitSlop = {
   top: (minTouchTarget - actionHeight) / 2,
 }
 
-const iconHitSlop = (minTouchTarget - iconButtonSize) / 2
+const iconHitSlop = {
+  bottom: (minTouchTarget - iconButtonSize) / 2,
+  top: (minTouchTarget - iconButtonSize) / 2,
+}
+
+const leftIconHitSlop = {
+  ...iconHitSlop,
+  left: minTouchTarget - iconButtonSize,
+}
+
+const rightIconHitSlop = {
+  ...iconHitSlop,
+  right: minTouchTarget - iconButtonSize,
+}
 
 const menuHitSlop = {
   bottom: (minTouchTarget - menuButtonHeight) / 2,
@@ -90,6 +106,13 @@ const menuHitSlop = {
 }
 
 const screenInset = 8
+
+function focusFieldAt({ clientX, clientY }: MouseEvent) {
+  const field = document
+    .elementsFromPoint?.(clientX, clientY)
+    .find((node) => node instanceof HTMLInputElement)
+  if (field) requestAnimationFrame(() => (field as HTMLElement).focus())
+}
 
 function listenForFocusVisibleInput() {
   if (Platform.OS !== 'web' || typeof window === 'undefined') {
@@ -229,6 +252,7 @@ function DatePickerDocked({
   const { height: windowHeight, width: windowWidth } = useWindowDimensions()
 
   const [cardHeight, setCardHeight] = useState(480)
+  const dialogProps = useDialogProps(getTranslation(locale, 'selectSingle'))
   const pressStart = useRef({ x: 0, y: 0 })
 
   if (!visible) return null
@@ -271,6 +295,7 @@ function DatePickerDocked({
 
   return (
     <Modal
+      {...dialogProps}
       animationType="none"
       onRequestClose={onDismiss}
       supportedOrientations={supportedOrientations}
@@ -278,12 +303,24 @@ function DatePickerDocked({
       visible
     >
       <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
-        <Pressable
-          accessibilityLabel={getTranslation(locale, 'close')}
-          onPress={onBackdropPress}
-          onPressIn={onBackdropPressIn}
-          style={StyleSheet.absoluteFill}
-        />
+        {Platform.OS === 'web' ? (
+          <View
+            onClick={(event) => {
+              onDismiss()
+              focusFieldAt(event as unknown as MouseEvent)
+            }}
+            style={StyleSheet.absoluteFill}
+            testID="react-native-paper-dates-docked-backdrop"
+          />
+        ) : (
+          <Pressable
+            accessibilityLabel={getTranslation(locale, 'close')}
+            onPress={onBackdropPress}
+            onPressIn={onBackdropPressIn}
+            style={StyleSheet.absoluteFill}
+            testID="react-native-paper-dates-docked-backdrop"
+          />
+        )}
         <Surface
           backgroundColor={theme.colors.surfaceContainerHigh}
           borderRadius={cornerRadius}
@@ -306,7 +343,7 @@ function DatePickerDocked({
               locale={locale}
               mode="single"
               onChange={() => undefined}
-              onMonthConfirm={onConfirm}
+              onMonthConfirm={saveLabelDisabled ? undefined : onConfirm}
               singleMonth
               startWeekOnMonday={startWeekOnMonday}
               startYear={startYear}
@@ -314,6 +351,40 @@ function DatePickerDocked({
             >
               {(nav) => {
                 const content = (
+                  <>
+                    {nav.body}
+                    {nav.menu === 'day' ? (
+                      <View style={styles.actions}>
+                        <Button
+                          contentStyle={styles.actionContent}
+                          hitSlop={actionHitSlop}
+                          labelStyle={styles.actionLabel}
+                          mode="text"
+                          onPress={onDismiss}
+                          style={styles.action}
+                          testID="react-native-paper-dates-docked-cancel"
+                          textColor={actionColor}
+                        >
+                          {cancelLabel}
+                        </Button>
+                        <Button
+                          contentStyle={styles.actionContent}
+                          disabled={saveLabelDisabled ?? false}
+                          hitSlop={actionHitSlop}
+                          labelStyle={styles.actionLabel}
+                          mode="text"
+                          onPress={() => onConfirm({ date: nav.resolvedDate })}
+                          style={styles.action}
+                          testID="react-native-paper-dates-docked-confirm"
+                          textColor={actionColor}
+                        >
+                          {confirmLabel}
+                        </Button>
+                      </View>
+                    ) : null}
+                  </>
+                )
+                return (
                   <>
                     <View
                       style={[
@@ -371,49 +442,19 @@ function DatePickerDocked({
                         testID="react-native-paper-dates-docked-divider"
                       />
                     )}
-                    {nav.body}
-                    {nav.menu === 'day' ? (
-                      <View style={styles.actions}>
-                        <Button
-                          contentStyle={styles.actionContent}
-                          hitSlop={actionHitSlop}
-                          labelStyle={styles.actionLabel}
-                          mode="text"
-                          onPress={onDismiss}
-                          style={styles.action}
-                          testID="react-native-paper-dates-docked-cancel"
-                          textColor={actionColor}
-                        >
-                          {cancelLabel}
-                        </Button>
-                        <Button
-                          contentStyle={styles.actionContent}
-                          disabled={saveLabelDisabled ?? false}
-                          hitSlop={actionHitSlop}
-                          labelStyle={styles.actionLabel}
-                          mode="text"
-                          onPress={() => onConfirm({ date: nav.resolvedDate })}
-                          style={styles.action}
-                          testID="react-native-paper-dates-docked-confirm"
-                          textColor={actionColor}
-                        >
-                          {confirmLabel}
-                        </Button>
-                      </View>
-                    ) : null}
+                    {nav.menu === 'year' ? (
+                      content
+                    ) : (
+                      <ScrollView
+                        alwaysBounceVertical={false}
+                        keyboardShouldPersistTaps="handled"
+                        style={styles.scroll}
+                        testID="react-native-paper-dates-docked-scroll"
+                      >
+                        {content}
+                      </ScrollView>
+                    )}
                   </>
-                )
-                return nav.menu === 'year' ? (
-                  content
-                ) : (
-                  <ScrollView
-                    alwaysBounceVertical={false}
-                    keyboardShouldPersistTaps="handled"
-                    style={styles.scroll}
-                    testID="react-native-paper-dates-docked-scroll"
-                  >
-                    {content}
-                  </ScrollView>
                 )
               }}
             </Calendar>
@@ -446,6 +487,7 @@ function DockedStepper({
   unit: 'month' | 'year'
 }) {
   const interaction = useMenuButtonInteraction(disabled, open)
+  const rtl = useIsRtl()
   const theme = useTheme()
   const chooseLabel = getTranslation(
     locale,
@@ -512,15 +554,18 @@ function DockedStepper({
       }}
       onPressIn={interaction.onPressIn}
       onPressOut={interaction.onPressOut}
-      style={[styles.menuButton, { borderRadius: menuButtonHeight / 2 }]}
+      style={[styles.menuButton, sharedStyles.noOutline]}
       testID={testID}
     >
-      <StateLayer
-        color={theme.colors.onSurfaceVariant}
-        focused={interaction.focused}
-        hovered={interaction.hovered}
-        pressed={interaction.pressed}
-      />
+      <TouchTarget vertical={menuHitSlop.top} />
+      <View pointerEvents="none" style={styles.menuState}>
+        <StateLayer
+          color={theme.colors.onSurfaceVariant}
+          focused={interaction.focused}
+          hovered={interaction.hovered}
+          pressed={interaction.pressed}
+        />
+      </View>
       <View
         style={[styles.menuContent, disabled ? styles.menuLabelDisabled : null]}
       >
@@ -532,41 +577,56 @@ function DockedStepper({
 
   const showArrows = !disabled && !open
 
-  if (!showArrows) return menuControl
+  const align = unit === 'year' ? 'end' : 'start'
 
   return (
     <View style={styles.stepper}>
-      <IconButton
-        accessibilityLabel={previousLabel}
-        hitSlop={iconHitSlop}
-        icon={chevronIcon('previous')}
-        iconColor={labelColor}
-        iconSize={24}
-        onPress={onPrev}
-        style={styles.iconButton}
-        testID={
-          unit === 'month'
-            ? 'react-native-paper-dates-docked-prev'
-            : 'react-native-paper-dates-docked-year-prev'
-        }
-        {...shortcutAttrs(previousLabel, previousHint)}
-      />
-      {menuControl}
-      <IconButton
-        accessibilityLabel={nextLabel}
-        hitSlop={iconHitSlop}
-        icon={chevronIcon('next')}
-        iconColor={labelColor}
-        iconSize={24}
-        onPress={onNext}
-        style={styles.iconButton}
-        testID={
-          unit === 'month'
-            ? 'react-native-paper-dates-docked-next'
-            : 'react-native-paper-dates-docked-year-next'
-        }
-        {...shortcutAttrs(nextLabel, nextHint)}
-      />
+      {showArrows ? (
+        <ShortcutTip align={align} hint={previousHint} label={previousLabel}>
+          <IconButton
+            accessibilityLabel={previousLabel}
+            hitSlop={rtl ? rightIconHitSlop : leftIconHitSlop}
+            icon={chevronIcon('previous', rtl)}
+            iconColor={labelColor}
+            iconSize={24}
+            onPress={onPrev}
+            style={styles.iconButton}
+            testID={
+              unit === 'month'
+                ? 'react-native-paper-dates-docked-prev'
+                : 'react-native-paper-dates-docked-year-prev'
+            }
+            {...shortcutAttrs(previousLabel, previousHint)}
+          />
+        </ShortcutTip>
+      ) : null}
+      <ShortcutTip
+        key="menu"
+        align={align}
+        hint={chooseHint}
+        label={chooseLabel}
+      >
+        {menuControl}
+      </ShortcutTip>
+      {showArrows ? (
+        <ShortcutTip align={align} hint={nextHint} label={nextLabel}>
+          <IconButton
+            accessibilityLabel={nextLabel}
+            hitSlop={rtl ? leftIconHitSlop : rightIconHitSlop}
+            icon={chevronIcon('next', rtl)}
+            iconColor={labelColor}
+            iconSize={24}
+            onPress={onNext}
+            style={styles.iconButton}
+            testID={
+              unit === 'month'
+                ? 'react-native-paper-dates-docked-next'
+                : 'react-native-paper-dates-docked-year-next'
+            }
+            {...shortcutAttrs(nextLabel, nextHint)}
+          />
+        </ShortcutTip>
+      ) : null}
     </View>
   )
 }
@@ -610,7 +670,6 @@ const styles = StyleSheet.create({
     height: menuButtonHeight,
     justifyContent: 'center',
     minWidth: 0,
-    overflow: 'hidden',
     paddingHorizontal: menuButtonPadding,
   },
   menuContent: {
@@ -632,7 +691,12 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     flex: 1,
     justifyContent: 'center',
-    paddingLeft: menuLabelInset,
+    paddingStart: menuLabelInset,
+  },
+  menuState: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: menuButtonHeight / 2,
+    overflow: 'hidden',
   },
   menuYear: {
     alignItems: 'center',
@@ -657,6 +721,7 @@ const styles = StyleSheet.create({
     height: headerRowHeight,
     marginBottom: headerGap,
     marginTop: headerPaddingTop,
+    zIndex: 1,
   },
   toolbarDay: {
     paddingHorizontal: dayHeaderInset,

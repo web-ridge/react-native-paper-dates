@@ -1,6 +1,7 @@
 import { memo, useCallback, useState } from 'react'
 import {
   type LayoutChangeEvent,
+  Platform,
   type StyleProp,
   StyleSheet,
   View,
@@ -9,6 +10,7 @@ import {
 import { Icon, Text, TouchableRipple, useTheme } from 'react-native-paper'
 
 import { formatMonth } from '../shared/intl'
+import { useIsRtl } from '../shared/rtl'
 import { sharedStyles } from '../shared/styles'
 import { useTextColorOnPrimary } from '../shared/utils'
 import { calendarArrowSize, calendarControlInset } from './CalendarHeader'
@@ -29,7 +31,7 @@ import {
   shiftMonth,
   showWeekDay,
 } from './dateUtils'
-import Day, { EmptyDay } from './Day'
+import Day, { EmptyDay, type FocusClaim } from './Day'
 import { useRangeChecker } from './inputFormat'
 import {
   getMonthHeight,
@@ -54,6 +56,7 @@ import type {
 import { alignTextToFirstWeekday } from './weekdayColumns'
 
 interface BaseMonthProps {
+  claimFocus?: () => FocusClaim
   date?: CalendarDate
   dates?: CalendarDates
   dayContent?: DayContentRenderer
@@ -68,7 +71,9 @@ interface BaseMonthProps {
   index: number
   indicatorSize?: number
   locale: string | undefined
+  menuOpen: boolean
   mode: ModeType
+  onFocusDay?: (date: Date | undefined) => void
   onNavigateToDate?: (date: Date) => void
   onPressDate: (date: Date) => void
   onPressYear: (year: number) => void
@@ -76,7 +81,6 @@ interface BaseMonthProps {
   roundness: number
   scrollMode: 'horizontal' | 'vertical'
   selectColor: string
-  selectingYear: boolean
   showOutsideDays?: boolean
   startDate?: CalendarDate
   startWeekOnMonday: boolean
@@ -85,11 +89,21 @@ interface BaseMonthProps {
 }
 
 type MonthDayProps = CalendarMode &
-  Omit<BaseMonthProps, 'onPressYear' | 'roundness' | 'selectingYear'> & {
+  Omit<BaseMonthProps, 'onPressYear' | 'roundness'> & {
     month: number
     year: number
   }
 
+const hiddenOnWeb =
+  Platform.OS === 'web'
+    ? ({ visibility: 'hidden' } as unknown as ViewStyle)
+    : null
+
+const menuButtonHeight = 40
+const menuButtonHitSlop = {
+  bottom: (dayCellSize - menuButtonHeight) / 2,
+  top: (dayCellSize - menuButtonHeight) / 2,
+}
 const menuButtonInset = 8
 
 function Month(props: BaseMonthProps & CalendarMode) {
@@ -98,6 +112,7 @@ function Month(props: BaseMonthProps & CalendarMode) {
   const current = currentCalendarMonth()
 
   const {
+    claimFocus,
     date,
     dates,
     dayContent,
@@ -112,7 +127,9 @@ function Month(props: BaseMonthProps & CalendarMode) {
     index,
     indicatorSize,
     locale,
+    menuOpen,
     mode,
+    onFocusDay,
     onNavigateToDate,
     onPressDate,
     onPressYear,
@@ -120,7 +137,6 @@ function Month(props: BaseMonthProps & CalendarMode) {
     roundness,
     scrollMode,
     selectColor,
-    selectingYear,
     showOutsideDays,
     startDate,
     startWeekOnMonday,
@@ -129,9 +145,10 @@ function Month(props: BaseMonthProps & CalendarMode) {
   } = props
 
   const iconColor = theme.colors.onSurfaceVariant
-  const iconSource = selectingYear ? 'menu-up' : 'menu-down'
+  const iconSource = menuOpen ? 'menu-up' : 'menu-down'
   const isHorizontal = scrollMode === 'horizontal'
   const realIndex = getRealIndex(index, startYear, endYear)
+  const rtl = useIsRtl()
   const { month, year } = shiftMonth(current.year, current.month, realIndex)
   const monthName = formatMonth(locale, month)
   const textFont = theme.fonts.labelLarge
@@ -173,7 +190,9 @@ function Month(props: BaseMonthProps & CalendarMode) {
           <TouchableRipple
             accessibilityLabel={`${monthName} ${year}`}
             accessibilityRole="button"
+            aria-expanded={isHorizontal ? menuOpen : undefined}
             disabled={!isHorizontal}
+            hitSlop={isHorizontal ? menuButtonHitSlop : undefined}
             onPress={isHorizontal ? () => onPressYear(year) : undefined}
             style={[
               styles.yearButton,
@@ -182,7 +201,7 @@ function Month(props: BaseMonthProps & CalendarMode) {
                 borderRadius: roundness,
                 paddingStart: menuButtonInset,
               },
-              alignTextToFirstWeekday(disableWeekDays, menuButtonInset),
+              alignTextToFirstWeekday(rtl, disableWeekDays, menuButtonInset),
             ]}
           >
             <View
@@ -216,6 +235,7 @@ function Month(props: BaseMonthProps & CalendarMode) {
         </View>
       )}
       <MonthGrid
+        claimFocus={claimFocus}
         date={date}
         dates={dates}
         dayContent={dayContent}
@@ -230,8 +250,10 @@ function Month(props: BaseMonthProps & CalendarMode) {
         index={index}
         indicatorSize={indicatorSize}
         locale={locale}
+        menuOpen={menuOpen}
         mode={mode}
         month={month}
+        onFocusDay={onFocusDay}
         onNavigateToDate={onNavigateToDate}
         onPressDate={onPressDate}
         primaryColor={primaryColor}
@@ -249,6 +271,7 @@ function Month(props: BaseMonthProps & CalendarMode) {
 }
 
 function MonthDays({
+  claimFocus,
   date,
   dates,
   dayContent,
@@ -263,8 +286,10 @@ function MonthDays({
   index,
   indicatorSize,
   locale,
+  menuOpen,
   mode,
   month,
+  onFocusDay,
   onNavigateToDate,
   onPressDate,
   primaryColor,
@@ -389,6 +414,7 @@ function MonthDays({
         <Day
           key={dayIndex}
           cellHeight={isHorizontal ? rowHeight : undefined}
+          claimFocus={claimFocus}
           day={cellDay}
           dayContent={dayContent}
           dayContentPosition={dayContentPosition}
@@ -413,6 +439,7 @@ function MonthDays({
           leftCrop={marks.leftCrop}
           locale={locale}
           month={cellMonth}
+          onFocusDay={onFocusDay}
           onPressDate={onDayPress}
           outside={outside}
           primaryColor={primaryColor}
@@ -442,6 +469,7 @@ function MonthDays({
         isHorizontal
           ? [
               styles.days,
+              menuOpen ? hiddenOnWeb : null,
               {
                 flexBasis: naturalDaysHeight,
                 maxHeight: naturalDaysHeight,
@@ -488,7 +516,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   yearButtonMenu: {
-    height: 40,
+    height: menuButtonHeight,
   },
 })
 

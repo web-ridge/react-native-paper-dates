@@ -85,6 +85,7 @@ function Swiper(props: SwiperProps) {
 function SwiperInner({
   endYear,
   focusDate,
+  getFocusedDay,
   height,
   initialIndex,
   keyboardEnabled = true,
@@ -360,6 +361,7 @@ function SwiperInner({
 
   useCalendarKeyboard(keyboardEnabled, idx, {
     endYear,
+    getFocusedDay,
     onConfirm: onKeyboardConfirm,
     onFocusDate,
     onMoveDay,

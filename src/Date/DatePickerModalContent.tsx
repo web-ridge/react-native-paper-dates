@@ -81,6 +81,18 @@ export type LocalState = {
   startDate: CalendarDate
 }
 
+function isSameDayRange(
+  mode: string,
+  { endDate, startDate }: Pick<LocalState, 'endDate' | 'startDate'>
+) {
+  return (
+    mode === 'range' &&
+    !!startDate &&
+    !!endDate &&
+    areDatesOnSameDay(startDate, endDate)
+  )
+}
+
 export function DatePickerModalContent(
   props:
     | DatePickerModalContentRangeProps
@@ -158,11 +170,7 @@ export function DatePickerModalContent(
   const fillYearList = mode === 'single' && selectingYear && !isLargeScreen
   const hugCalendar = mode === 'single' && !fillYearList
 
-  const sameDayRange =
-    mode === 'range' &&
-    !!state.startDate &&
-    !!state.endDate &&
-    areDatesOnSameDay(state.startDate, state.endDate)
+  const sameDayRange = isSameDayRange(mode, state)
 
   const showFooter = isLargeScreen || cardLayout
   const showSheetHeader = !isLargeScreen && !cardLayout
@@ -202,11 +210,25 @@ export function DatePickerModalContent(
     [onChange]
   )
 
-  const onInnerConfirm = useCallback(() => {
-    const confirmed = confirmDates(mode, state, true)
-    if (!confirmed) return
-    ;(onConfirm as (value: typeof confirmed) => void)(confirmed)
-  }, [mode, onConfirm, state])
+  const confirmState = useCallback(
+    (next: LocalState) => {
+      const confirmed = confirmDates(mode, next, true)
+      if (!confirmed) return
+      ;(onConfirm as (value: typeof confirmed) => void)(confirmed)
+    },
+    [mode, onConfirm]
+  )
+
+  const onInnerConfirm = useCallback(
+    () => confirmState(state),
+    [confirmState, state]
+  )
+
+  const onKeyboardConfirm = (picked?: Partial<LocalState>) => {
+    const next = { ...state, ...picked }
+    if (props.saveLabelDisabled || isSameDayRange(mode, next)) return
+    confirmState(next)
+  }
 
   const onInputValidityChange = useCallback((valid: boolean) => {
     setInputValid(valid)
@@ -318,6 +340,7 @@ export function DatePickerModalContent(
         {showSheetHeader ? (
           <DatePickerModalHeader
             closeIcon={props.closeIcon}
+            compact={mode === 'range'}
             disableWeekDays={disableWeekDays}
             locale={locale}
             onDismiss={onDismiss}
@@ -374,7 +397,7 @@ export function DatePickerModalContent(
               locale={locale}
               mode={mode}
               onChange={onInnerChange}
-              onKeyboardConfirm={onInnerConfirm}
+              onKeyboardConfirm={onKeyboardConfirm}
               onSelectingYearChange={setSelectingYear}
               startDate={state.startDate}
               startWeekOnMonday={startWeekOnMonday}

@@ -2,27 +2,38 @@ import { memo, useCallback, useMemo, useRef, useState } from 'react'
 import {
   FlatList,
   type LayoutChangeEvent,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   View,
+  type ViewInstance,
 } from 'react-native'
 import { Text, useTheme } from 'react-native-paper'
 
 import StateLayer from '../shared/StateLayer'
 import { sharedStyles } from '../shared/styles'
-import { ariaPressed, range, scrollbarThumb } from '../shared/utils'
+import TouchTarget from '../shared/TouchTarget'
+import {
+  isFocusVisible,
+  range,
+  scrollbarThumb,
+  selectedState,
+} from '../shared/utils'
 import FocusRing from '../Time/FocusRing'
 import { calendarControlHeight } from './CalendarHeader'
+import { useMenuKeys } from './datePickerKeys'
 import {
   currentCalendarMonth,
   defaultEndYear,
   defaultStartYear,
 } from './dateUtils'
 import SelectionMenuItem, { selectionMenuItemHeight } from './SelectionMenuItem'
+import type { ValidRangeType } from './types'
 
 type YearProps = {
   current: boolean
+  disabled: boolean
   onPressYear: (newYear: number) => void
   selected: boolean
   year: number
@@ -42,27 +53,34 @@ const yearHitSlop = {
 function YearPicker({
   embedded = false,
   endYear,
+  onClose,
   onPressYear,
   selectedYear,
   selectingYear,
   startYear,
+  validRange,
   variant = 'grid',
 }: {
   embedded?: boolean
   endYear: number
+  onClose: () => void
   onPressYear: (year: number) => void
   selectedYear: number | undefined
   selectingYear: boolean
   startYear: number
+  validRange?: ValidRangeType
   variant?: 'grid' | 'menu'
 }) {
   const theme = useTheme()
 
   const listReady = useRef({ laidOut: false, sized: false })
   const listRef = useRef<FlatList<number>>(null)
+  const menuRef = useRef<ViewInstance>(null)
   const revealed = useRef(false)
 
   const columns = variant === 'grid' ? COLUMNS : 1
+  const firstValidYear = validRange?.startDate?.getFullYear() ?? -Infinity
+  const lastValidYear = validRange?.endDate?.getFullYear() ?? Infinity
   const resolvedStartYear = isNaN(startYear) ? defaultStartYear : startYear
   const rowHeight = variant === 'menu' ? selectionMenuItemHeight : ROW_HEIGHT
 
@@ -109,13 +127,21 @@ function YearPicker({
     ({ item }: { item: number }) => (
       <Year
         current={item === todayYear}
+        disabled={item < firstValidYear || item > lastValidYear}
         menu={variant === 'menu'}
         onPressYear={onPressYear}
         selected={selectedYear === item}
         year={item}
       />
     ),
-    [onPressYear, selectedYear, todayYear, variant]
+    [
+      firstValidYear,
+      lastValidYear,
+      onPressYear,
+      selectedYear,
+      todayYear,
+      variant,
+    ]
   )
 
   const renderScrollComponent = useCallback((sProps: object) => {
@@ -161,6 +187,8 @@ function YearPicker({
     [revealYear]
   )
 
+  useMenuKeys(menuRef, { columns, onClose })
+
   const list = (
     <FlatList<number>
       key={variant}
@@ -182,11 +210,16 @@ function YearPicker({
   )
 
   if (embedded) {
-    return list
+    return (
+      <View ref={menuRef} style={styles.list}>
+        {list}
+      </View>
+    )
   }
 
   return (
     <View
+      ref={menuRef}
       pointerEvents={selectingYear ? 'auto' : 'none'}
       style={[
         StyleSheet.absoluteFill,
@@ -201,7 +234,13 @@ function YearPicker({
   )
 }
 
-function GridYear({ current, onPressYear, selected, year }: YearProps) {
+function GridYear({
+  current,
+  disabled,
+  onPressYear,
+  selected,
+  year,
+}: YearProps) {
   const theme = useTheme()
 
   const [hovered, setHovered] = useState(false)
@@ -218,22 +257,23 @@ function GridYear({ current, onPressYear, selected, year }: YearProps) {
   const textFont = theme.fonts.bodyLarge
 
   return (
-    <View style={styles.cell}>
+    <View style={[styles.cell, disabled ? styles.disabled : null]}>
       <Pressable
         accessibilityLabel={label}
         accessibilityRole="button"
-        accessibilityState={{ selected }}
-        {...ariaPressed(selected)}
+        {...selectedState(selected, disabled)}
+        {...(Platform.OS === 'web' ? { tabIndex: selected ? 0 : -1 } : null)}
+        disabled={disabled}
         android_ripple={{ color: 'transparent' }}
         hitSlop={yearHitSlop}
         onBlur={() => setInputFocused(false)}
-        onFocus={() => setInputFocused(true)}
+        onFocus={(event) => setInputFocused(isFocusVisible(event))}
         onHoverIn={() => setHovered(true)}
         onHoverOut={() => setHovered(false)}
         onPress={() => onPressYear(year)}
         onPressIn={() => setPressed(true)}
         onPressOut={() => setPressed(false)}
-        style={styles.yearButton}
+        style={[styles.yearButton, sharedStyles.noOutline]}
       >
         <View
           style={[
@@ -262,6 +302,7 @@ function GridYear({ current, onPressYear, selected, year }: YearProps) {
             {year}
           </Text>
         </View>
+        <TouchTarget vertical={yearHitSlop.top} />
         {inputFocused ? <FocusRing focused radius={18} /> : null}
       </Pressable>
     </View>
@@ -272,6 +313,7 @@ function YearPure({ menu, ...props }: YearProps & { menu: boolean }) {
   if (menu) {
     return (
       <SelectionMenuItem
+        disabled={props.disabled}
         label={String(props.year)}
         onPress={() => props.onPressYear(props.year)}
         selected={props.selected}
@@ -287,6 +329,9 @@ const styles = StyleSheet.create({
     flex: 1,
     height: ROW_HEIGHT,
     justifyContent: 'center',
+  },
+  disabled: {
+    opacity: 0.38,
   },
   list: {
     flex: 1,

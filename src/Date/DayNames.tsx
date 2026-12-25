@@ -1,5 +1,5 @@
 import { memo, useMemo } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { Platform, StyleSheet, View } from 'react-native'
 import { useTheme } from 'react-native-paper'
 
 import { dateTimeFormat } from '../shared/intl'
@@ -17,6 +17,7 @@ function DayNames({
   clearance = 0,
   disableWeekDays,
   height = dayNamesHeight,
+  inGrid = false,
   locale,
   startWeekOnMonday,
 }: {
@@ -24,6 +25,7 @@ function DayNames({
   clearance?: number
   disableWeekDays?: DisableWeekDaysType
   height?: number
+  inGrid?: boolean
   locale: string | undefined
   startWeekOnMonday: boolean
 }) {
@@ -52,6 +54,7 @@ function DayNames({
 
   return (
     <View
+      aria-hidden={Platform.OS === 'web' && !inGrid ? true : undefined}
       pointerEvents="box-none"
       role="row"
       style={[

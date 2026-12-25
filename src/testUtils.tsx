@@ -37,7 +37,7 @@ export function dayFocused(
   screen: {
     getAllByTestId: (testId: string) => Array<{
       children?: Array<object | string>
-      props?: { pointerEvents?: string }
+      props?: { pointerEvents?: string; tabIndex?: number }
     }>
   },
   testId: string
@@ -51,7 +51,11 @@ export function dayFocused(
       (child) => typeof child !== 'string' && focused(child)
     )
   }
-  return screen.getAllByTestId(testId).some((day) => focused(day))
+  return screen
+    .getAllByTestId(testId)
+    .some((day) =>
+      Platform.OS === 'web' ? day.props?.tabIndex === 0 : focused(day)
+    )
 }
 
 export function findPress(node: PressableInstance): (() => void) | undefined {
@@ -101,6 +105,7 @@ export function installDateKeyListener() {
           key,
           preventDefault() {},
           shiftKey,
+          stopPropagation() {},
           target: null,
         } as unknown as KeyboardEvent)
       })

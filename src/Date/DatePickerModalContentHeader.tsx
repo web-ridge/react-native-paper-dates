@@ -3,10 +3,12 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native'
 import { IconButton, Text, useTheme } from 'react-native-paper'
 
 import { dateTimeFormat } from '../shared/intl'
+import { useIsRtl } from '../shared/rtl'
 import { displayCase, themeColor, useIsLargeScreen } from '../shared/utils'
 import { getTranslation } from '../translations/utils'
 import type { LocalState } from './DatePickerModalContent'
 import {
+  compactRangeHeaderHeight,
   datePickerHeaderHeight,
   datePickerRangeHeaderHeight,
 } from './dateUtils'
@@ -49,7 +51,7 @@ const selectionLabel = {
   single: 'selectSingle',
 } as const
 
-function getLabel(
+export function getLabel(
   locale: string | undefined,
   mode: ModeType,
   configuredLabel?: string
@@ -82,6 +84,7 @@ export default function DatePickerModalContentHeader(
   props: HeaderContentProps
 ) {
   const isLargeScreen = useIsLargeScreen()
+  const rtl = useIsRtl()
   const theme = useTheme()
   const { height, width } = useWindowDimensions()
 
@@ -120,7 +123,8 @@ export default function DatePickerModalContentHeader(
       <View
         style={[
           styles.supporting,
-          alignToColumns && alignTextToFirstWeekday(props.disableWeekDays),
+          compactRange && styles.compactSupporting,
+          alignToColumns && alignTextToFirstWeekday(rtl, props.disableWeekDays),
         ]}
       >
         <Text
@@ -138,7 +142,8 @@ export default function DatePickerModalContentHeader(
         <View
           style={[
             styles.headerContentContainer,
-            alignToColumns && alignTextToFirstWeekday(props.disableWeekDays),
+            alignToColumns &&
+              alignTextToFirstWeekday(rtl, props.disableWeekDays),
             compactRange && styles.rangeHeaderContent,
             compactRange &&
               isEditingEnabled &&
@@ -172,7 +177,8 @@ export default function DatePickerModalContentHeader(
             onPress={onToggle}
             style={[
               styles.editButton,
-              alignToColumns && centerIconOnLastWeekday(props.disableWeekDays),
+              alignToColumns &&
+                centerIconOnLastWeekday(rtl, props.disableWeekDays),
               compactRange && styles.rangeEditButton,
             ]}
             testID="react-native-paper-dates-toggle-edit"
@@ -284,8 +290,14 @@ const styles = StyleSheet.create({
     paddingStart: 0,
   },
   compactRangeHeader: {
+    minHeight: compactRangeHeaderHeight,
+    paddingBottom: 12,
     paddingEnd: 12,
     paddingStart: 64,
+    paddingTop: 0,
+  },
+  compactSupporting: {
+    height: 20,
   },
   editButton: {
     alignSelf: 'flex-end',

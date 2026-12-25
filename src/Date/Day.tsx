@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Platform,
   Pressable,
+  type Role,
   type StyleProp,
   StyleSheet,
   Text,
@@ -12,7 +13,13 @@ import {
 
 import { formatDayLabel } from '../shared/intl'
 import StateLayer from '../shared/StateLayer'
-import { ariaPressed, type PaperTheme, withAlpha } from '../shared/utils'
+import { sharedStyles } from '../shared/styles'
+import {
+  isFocusVisible,
+  type PaperTheme,
+  selectedState,
+  withAlpha,
+} from '../shared/utils'
 import FocusRing from '../Time/FocusRing'
 import { getTranslation } from '../translations/utils'
 import { dayCellSize, daySize } from './dateUtils'
@@ -57,8 +64,13 @@ function dayAccessibilityLabel(
   return parts.join(', ')
 }
 
+const cellRole = Platform.OS === 'web' ? { role: 'gridcell' as Role } : null
+
+export type FocusClaim = { preventScroll?: boolean } | undefined
+
 function Day(props: {
   cellHeight?: number
+  claimFocus?: () => FocusClaim
   day: number
   dayContent?: DayContentRenderer
   dayContentPosition?: DayContentPosition
@@ -72,6 +84,7 @@ function Day(props: {
   leftCrop: boolean
   locale?: string
   month: number
+  onFocusDay?: (date: Date | undefined) => void
   onPressDate: (date: Date) => void
   outside?: boolean
   primaryColor: string
@@ -90,6 +103,7 @@ function Day(props: {
 
   const {
     cellHeight = dayCellSize,
+    claimFocus,
     day,
     dayContent,
     dayContentPosition,
@@ -103,6 +117,7 @@ function Day(props: {
     leftCrop,
     locale,
     month,
+    onFocusDay,
     onPressDate,
     outside,
     primaryColor,
@@ -121,10 +136,11 @@ function Day(props: {
   )
 
   useEffect(() => {
-    if (focused && Platform.OS === 'web') {
-      pressableRef.current?.focus?.()
-    }
-  }, [focused])
+    if (!focused || Platform.OS !== 'web') return
+    const claim = claimFocus ? claimFocus() : {}
+    const node = pressableRef.current as unknown as HTMLElement | null
+    if (claim) node?.focus?.(claim)
+  }, [claimFocus, focused])
 
   const baseTextColor = selected
     ? textColorOnPrimary
@@ -133,8 +149,8 @@ function Day(props: {
       : theme.colors.onSurface
 
   const circle = Math.min(indicatorSize, cellHeight)
-  const muted = (disabled || outside) && !selected
-  const showFocus = !disabled && (focused || inputFocused)
+  const showFocus =
+    !disabled && (inputFocused || (focused && Platform.OS !== 'web'))
   const showStateLayer = showFocus || (!disabled && (hovered || pressed))
 
   const stateLayerColor = selected
@@ -159,7 +175,7 @@ function Day(props: {
   }, [day, month, onPressDate, year])
 
   return (
-    <View style={styles.root}>
+    <View {...cellRole} style={styles.root}>
       <DayRange
         inRange={inRange}
         leftCrop={leftCrop}
@@ -170,8 +186,7 @@ function Day(props: {
         ref={pressableRef}
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
-        accessibilityState={{ disabled, selected }}
-        {...ariaPressed(selected)}
+        {...selectedState(selected, disabled)}
         {...(Platform.OS === 'web' && isToday
           ? { 'aria-current': 'date' as const }
           : null)}
@@ -180,8 +195,14 @@ function Day(props: {
           ? { hitSlop: { bottom: verticalSlop, top: verticalSlop } }
           : null)}
         {...(Platform.OS === 'web' ? { tabIndex: isTabStop ? 0 : -1 } : null)}
-        onBlur={() => setInputFocused(false)}
-        onFocus={() => setInputFocused(true)}
+        onBlur={() => {
+          setInputFocused(false)
+          onFocusDay?.(undefined)
+        }}
+        onFocus={(event) => {
+          setInputFocused(isFocusVisible(event))
+          onFocusDay?.(new Date(year, month, day))
+        }}
         onHoverIn={() => setHovered(true)}
         onHoverOut={() => setHovered(false)}
         onPress={disabled ? undefined : onPress}
@@ -189,6 +210,7 @@ function Day(props: {
         onPressOut={() => setPressed(false)}
         style={[
           styles.button,
+          sharedStyles.noOutline,
           cellHeight === dayCellSize ? null : { height: cellHeight },
         ]}
         testID={`react-native-paper-dates-day-${year}-${month}-${day}`}
@@ -246,7 +268,13 @@ function Day(props: {
                     : textColor,
               },
               textFont,
-              muted && styles.muted,
+              selected
+                ? null
+                : disabled
+                  ? styles.muted
+                  : outside
+                    ? styles.outside
+                    : null,
             ]}
           >
             {day}
@@ -294,7 +322,7 @@ function Day(props: {
 }
 
 function EmptyDayPure() {
-  return <View style={styles.empty} />
+  return <View {...cellRole} style={styles.empty} />
 }
 
 const styles = StyleSheet.create({
@@ -330,6 +358,9 @@ const styles = StyleSheet.create({
   },
   muted: {
     opacity: 0.38,
+  },
+  outside: {
+    opacity: 0.7,
   },
   root: {
     alignItems: 'center',

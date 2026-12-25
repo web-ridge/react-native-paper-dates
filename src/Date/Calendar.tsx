@@ -1,5 +1,12 @@
-import { memo, type ReactNode, useCallback, useEffect, useState } from 'react'
-import { type StyleProp, View, type ViewStyle } from 'react-native'
+import {
+  memo,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
+import { Platform, type StyleProp, View, type ViewStyle } from 'react-native'
 import { useTheme } from 'react-native-paper'
 
 import { sharedStyles } from '../shared/styles'
@@ -7,13 +14,17 @@ import { themeColor, useLatest } from '../shared/utils'
 import CalendarHeader from './CalendarHeader'
 import {
   addMonths,
+  differenceInMonths,
   defaultEndYear,
   defaultStartYear,
   getDaysInMonth,
+  getInitialFocusDay,
   getInitialIndex,
+  isCalendarDayUnavailable,
   monthFromIndex,
   moveEnabledCalendarDay,
 } from './dateUtils'
+import type { FocusClaim } from './Day'
 import Month from './Month'
 import MonthCalendar, { type MonthCalendarNav } from './MonthCalendar'
 import MonthMenu from './MonthMenu'
@@ -53,7 +64,7 @@ export type BaseCalendarProps = {
   initialLayout?: { height: number; width: number }
   keyboardEnabled?: boolean
   locale: string
-  onKeyboardConfirm?: () => void
+  onKeyboardConfirm?: (picked?: PressedDate) => void
   onMonthConfirm?: SingleChange
   onSelectingYearChange?: (selectingYear: boolean) => void
   singleMonth?: boolean
@@ -107,7 +118,6 @@ function ScrollCalendar(
 ) {
   const theme = useTheme()
 
-  const [focusedDate, setFocusedDate] = useState<Date | undefined>(undefined)
   const [navigateDate, setNavigateDate] = useState<Date | undefined>(undefined)
 
   const [selectedYear, setSelectedYear] = useState<number | undefined>(
@@ -151,6 +161,25 @@ function ScrollCalendar(
   const startDateRef = useLatest<CalendarDate>(startDate)
 
   const firstDate = startDate || date || dates?.[0]
+
+  const bounds = {
+    disabledDates: validRange?.disabledDates,
+    endDate: validRange?.endDate,
+    endYear,
+    startDate: validRange?.startDate,
+    startYear,
+  }
+
+  const [focusedDate, setFocusedDate] = useState<Date | undefined>(() =>
+    Platform.OS === 'web'
+      ? getInitialFocusDay(firstDate || new Date(), bounds)
+      : undefined
+  )
+
+  const focusPending = useRef<FocusClaim>({ preventScroll: true })
+  const focusedDay = useRef<Date | undefined>(undefined)
+
+  const menuOpen = selectingMonth || selectingYear
   const primaryColor = themeColor(theme.colors.primary)
   const roundness = theme.shapes.corner.extraSmall
 
@@ -161,25 +190,43 @@ function ScrollCalendar(
   const selectColorValue = themeColor(selectColor)
   const startWeekOnMondayValue = startWeekOnMonday || false
 
+  const claimFocus = useCallback(() => {
+    const pending = focusPending.current
+    focusPending.current = undefined
+    return pending
+  }, [])
+
+  const closeMenu = () => {
+    setSelectingMonth(false)
+    setSelectingYear(false)
+  }
+
+  const moveFocus = (next: Date) => {
+    focusPending.current = {}
+    setFocusedDate(next)
+  }
+
+  const getFocusedDay = useCallback(() => focusedDay.current, [])
+
+  const onFocusDay = useCallback((day: Date | undefined) => {
+    focusedDay.current = day
+  }, [])
+
   const onMoveDay = (deltaDays: number) => {
     const next = moveEnabledCalendarDay(
-      focusedDate || date || new Date(),
+      focusedDay.current || focusedDate || date || new Date(),
       deltaDays,
-      {
-        disabledDates: validRange?.disabledDates,
-        endDate: validRange?.endDate,
-        endYear,
-        startDate: validRange?.startDate,
-        startYear,
-      }
+      bounds
     )
     if (!next) return
-    setFocusedDate(next)
+    moveFocus(next)
     setNavigateDate(next)
   }
 
   const onMoveFocus = (delta: number) => {
-    setFocusedDate((prev) => addMonths(prev || date || new Date(), delta))
+    moveFocus(
+      addMonths(focusedDay.current || focusedDate || date || new Date(), delta)
+    )
   }
 
   const onOpenMonthMenu = () => {
@@ -208,9 +255,25 @@ function ScrollCalendar(
       )
       if (next.dates) datesRef.current = next.dates
       ;(onChangeRef.current as (value: PressedDate) => void)(next)
+      return next
     },
     [dateMode, datesRef, endDateRef, mode, onChangeRef, startDateRef]
   )
+
+  const onEnter = (day?: Date) => {
+    if (!day) {
+      onKeyboardConfirm?.()
+      return
+    }
+    if (isCalendarDayUnavailable(day, bounds)) return
+    const picked = onPressDate(day)
+    if (
+      mode === 'single' ||
+      (mode === 'range' && picked.startDate && picked.endDate)
+    ) {
+      onKeyboardConfirm?.(picked)
+    }
+  }
 
   const onPressMonth = (month: number) => {
     const base = focusedDate || date || new Date()
@@ -219,15 +282,18 @@ function ScrollCalendar(
       getDaysInMonth({ month, year: base.getFullYear() })
     )
     const next = new Date(base.getFullYear(), month, day)
-    setFocusedDate(next)
+    moveFocus(next)
     setNavigateDate(next)
     setSelectingMonth(false)
   }
 
-  const onPressYear = useCallback((year: number) => {
+  const onPressYear = (year: number) => {
     setSelectedYear(year)
     setSelectingYear((prev) => !prev)
-  }, [])
+    const base = focusedDate || date || new Date()
+    const months = (year - base.getFullYear()) * 12
+    if (months) moveFocus(addMonths(base, months))
+  }
 
   const renderHeader = ({
     endInset,
@@ -242,10 +308,10 @@ function ScrollCalendar(
       disableWeekDays={disableWeekDays}
       endInset={endInset}
       locale={locale}
+      menuOpen={menuOpen}
       onNext={onNext}
       onPrev={onPrev}
       scrollMode={scrollMode}
-      selectingYear={selectingYear}
       startWeekOnMonday={startWeekOnMondayValue}
     />
   )
@@ -268,6 +334,7 @@ function ScrollCalendar(
     return (
       <Month
         key={index}
+        claimFocus={claimFocus}
         date={shown.date}
         dates={shown.dates}
         dayContent={dayContent}
@@ -276,19 +343,30 @@ function ScrollCalendar(
         disableWeekDays={disableWeekDays}
         endDate={shown.endDate}
         endYear={endYear}
-        fallbackTabStop={active}
+        fallbackTabStop={
+          active &&
+          (scrollMode === 'horizontal' ||
+            !focusedDate ||
+            Math.abs(
+              differenceInMonths(
+                focusedDate,
+                new Date(shownMonth.year, shownMonth.month, 1)
+              )
+            ) > 1)
+        }
         focusedDate={shown.focusedDate}
         index={index}
         locale={locale}
+        menuOpen={scrollMode === 'horizontal' && menuOpen}
         mode={mode}
+        onFocusDay={onFocusDay}
         onNavigateToDate={active === false ? undefined : setNavigateDate}
         onPressDate={onPressDate}
-        onPressYear={onPressYear}
+        onPressYear={selectingMonth ? closeMenu : onPressYear}
         primaryColor={primaryColor}
         roundness={roundness}
         scrollMode={scrollMode}
         selectColor={selectColorValue}
-        selectingYear={selectingYear}
         showOutsideDays={false}
         startDate={shown.startDate}
         startWeekOnMonday={startWeekOnMondayValue}
@@ -313,11 +391,14 @@ function ScrollCalendar(
       <Swiper
         endYear={endYear}
         focusDate={navigateDate}
+        getFocusedDay={getFocusedDay}
         initialIndex={getInitialIndex(firstDate, startYear, endYear)}
         initialLayout={initialLayout}
-        keyboardEnabled={keyboardEnabled}
-        onFocusDate={setFocusedDate}
-        onKeyboardConfirm={onKeyboardConfirm}
+        keyboardEnabled={
+          keyboardEnabled && !(scrollMode === 'horizontal' && menuOpen)
+        }
+        onFocusDate={moveFocus}
+        onKeyboardConfirm={onEnter}
         onMoveDay={onMoveDay}
         onMoveFocus={onMoveFocus}
         onOpenMonthMenu={onOpenMonthMenu}
@@ -332,6 +413,7 @@ function ScrollCalendar(
       {scrollMode === 'horizontal' && selectingMonth ? (
         <MonthMenu
           locale={locale}
+          onClose={closeMenu}
           onPressMonth={onPressMonth}
           selectedMonth={(focusedDate || date || new Date()).getMonth()}
         />
@@ -339,10 +421,12 @@ function ScrollCalendar(
       {scrollMode === 'horizontal' && selectingYear ? (
         <YearPicker
           endYear={endYear || defaultEndYear}
+          onClose={closeMenu}
           onPressYear={onPressYear}
           selectedYear={selectedYear}
           selectingYear={selectingYear}
           startYear={startYear || defaultStartYear}
+          validRange={validRange}
         />
       ) : null}
     </View>

@@ -11,6 +11,7 @@ import { useTheme } from 'react-native-paper'
 import ElevatedCard from '../shared/ElevatedCard'
 import ModalScrim from '../shared/ModalScrim'
 import { useModalAnimation } from '../shared/motion'
+import { useDialogProps } from '../shared/rtl'
 import {
   rememberLayout,
   supportedOrientations,
@@ -25,11 +26,9 @@ import DatePickerModalContent, {
   DatePickerModalContentRangeProps,
   DatePickerModalContentSingleProps,
 } from './DatePickerModalContent'
-import {
-  dateInputMaxHeight,
-  datePickerRangeMaxHeight,
-  datePickerSingleMaxHeight,
-} from './dateUtils'
+import { getLabel } from './DatePickerModalContentHeader'
+import { dateInputMaxHeight, datePickerRangeMaxHeight } from './dateUtils'
+import { datePickerSingleMaxHeight } from './monthLayout'
 
 export interface DatePickerModalMultiProps
   extends DatePickerModalContentMultiProps, DatePickerModalProps {}
@@ -74,6 +73,10 @@ export function DatePickerModal(
     visible,
     ...rest
   } = props
+
+  const dialogProps = useDialogProps(
+    getLabel(props.locale, props.mode, props.label)
+  )
 
   const animationTypeCalculated = useModalAnimation(
     animationType,
@@ -162,6 +165,7 @@ export function DatePickerModal(
 
   return (
     <Modal
+      {...dialogProps}
       animationType={animationTypeCalculated}
       onRequestClose={rest.onDismiss}
       presentationStyle={

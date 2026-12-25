@@ -55,6 +55,7 @@ it('marks the selected day, year, menu item and dial number as pressed on web', 
   const years = await render(
     <YearPicker
       endYear={2026}
+      onClose={() => null}
       onPressYear={() => null}
       selectedYear={2025}
       selectingYear
