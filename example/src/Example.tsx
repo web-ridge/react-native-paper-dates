@@ -17,6 +17,7 @@ import {
   Divider,
   Icon,
   IconButton,
+  LocaleProvider,
   RadioButton,
   Switch,
   TouchableRipple,
@@ -51,6 +52,8 @@ import {
   useAppStyles,
   wideBreakpoint,
 } from './site'
+
+const rtlLocales = new Set(['ar', 'he'])
 
 const libraryVersion = '__LIBRARY_VERSION__'
 
@@ -173,6 +176,7 @@ export default function Example({
           autoComplete="birthdate-full"
           iconColor={inputIconColor}
           inputMode="start"
+          label="Date"
           onChange={setInputDate}
           style={styles.dateInput}
           theme={{ colors: { background: theme.colors.surface } }}
@@ -188,6 +192,7 @@ export default function Example({
           {...calendarProps}
           iconColor={inputIconColor}
           inputMode="start"
+          label="Date"
           onChange={setDockedDate}
           presentation="docked"
           style={styles.dateInput}
@@ -307,7 +312,7 @@ export default function Example({
     return () => subscription.remove()
   }, [showDetail])
 
-  return (
+  const page = (
     <View
       style={[
         styles.screen,
@@ -624,6 +629,14 @@ export default function Example({
         visible={dialog === 'time'}
       />
     </View>
+  )
+
+  if (Platform.OS !== 'web') return page
+
+  return (
+    <LocaleProvider direction={rtlLocales.has(locale) ? 'rtl' : 'ltr'}>
+      {page}
+    </LocaleProvider>
   )
 }
 
