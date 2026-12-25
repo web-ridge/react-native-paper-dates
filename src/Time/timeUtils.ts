@@ -289,14 +289,10 @@ export function timePickerUsesLandscape(
   height: number,
   inputType: PossibleInputTypes
 ) {
-  if (width > height) {
-    return true
-  }
-  if (inputType !== inputTypes.picker) {
-    return false
-  }
+  if (inputType !== inputTypes.picker) return width > height
   return (
-    width >= timePickerMediumBreakpoint && horizontalDialFits(width, height)
+    (width > height || width >= timePickerMediumBreakpoint) &&
+    horizontalDialFits(width, height)
   )
 }
 

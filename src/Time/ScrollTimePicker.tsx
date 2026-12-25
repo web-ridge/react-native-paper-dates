@@ -36,6 +36,7 @@ import { scheduleOnRN } from 'react-native-worklets'
 
 import { TimePickerPlacementContext } from '../contexts/TimePickerPlacementContext'
 import StateLayer from '../shared/StateLayer'
+import { sharedStyles } from '../shared/styles'
 import { themeColor, useLatest, withAlpha } from '../shared/utils'
 import { getTranslation } from '../translations/utils'
 import AmPmSwitcher from './AmPmSwitcher'
@@ -731,6 +732,7 @@ function ScrollWheel({
 
   const wheelStyle = [
     styles.wheel,
+    sharedStyles.noOutline,
     {
       backgroundColor,
       borderRadius: radius,
@@ -1008,7 +1010,7 @@ function ScrollWheel({
         accessibilityRole="adjustable"
         accessibilityState={{
           disabled: disabled || undefined,
-          selected: focused,
+          selected: Platform.OS === 'web' ? undefined : focused,
         }}
         accessible
         aria-disabled={disabled ? true : undefined}
@@ -1072,6 +1074,7 @@ function ScrollWheel({
         />
         <Animated.ScrollView
           ref={listRef}
+          aria-hidden={Platform.OS === 'web' ? true : undefined}
           bounces={false}
           contentContainerStyle={{
             paddingVertical: (fieldHeight - scrollItemHeight) / 2,
@@ -1109,6 +1112,7 @@ function ScrollWheel({
           snapToAlignment="start"
           snapToInterval={scrollItemHeight}
           style={styles.wheelScroller}
+          tabIndex={-1}
           testID={testID}
         >
           {wheelRows({
@@ -1241,6 +1245,7 @@ const WheelRow = memo(function WheelRow({
     <Pressable
       accessible={false}
       disabled={disabled}
+      {...(Platform.OS === 'web' ? { tabIndex: -1 } : null)}
       importantForAccessibility="no"
       onPress={onPress}
       style={styles.item}
@@ -1264,16 +1269,17 @@ const styles = StyleSheet.create({
   period: {
     alignItems: 'center',
     gap: 8,
-    marginLeft: periodSelectorGap,
+    marginStart: periodSelectorGap,
   },
   row: {
     alignItems: 'flex-start',
+    direction: 'ltr',
     flexDirection: 'row',
     justifyContent: 'center',
   },
   sideKeyboard: {
     alignSelf: 'center',
-    marginLeft: periodSelectorGap,
+    marginStart: periodSelectorGap,
   },
   value: {
     lineHeight: scrollItemHeight,

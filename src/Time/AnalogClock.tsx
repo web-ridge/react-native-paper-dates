@@ -17,7 +17,9 @@ import {
 import { useTheme } from 'react-native-paper'
 
 import { DisplayModeContext } from '../contexts/DisplayModeContext'
+import { sharedStyles } from '../shared/styles'
 import { isTextField, useLatest, withAlpha } from '../shared/utils'
+import { getTranslation } from '../translations/utils'
 import AnalogClockHours from './AnalogClockHours'
 import AnalogClockMinutes from './AnalogClockMinutes'
 import AnimatedClockSwitcher from './AnimatedClockSwitcher'
@@ -160,6 +162,7 @@ function AnalogClock({
   is24Hour,
   locale,
   minutes,
+  onAdvance,
   onChange,
 }: {
   disabled?: boolean
@@ -168,6 +171,7 @@ function AnalogClock({
   is24Hour: boolean
   locale?: string
   minutes: number
+  onAdvance?: () => void
   onChange: TimeChange
 }) {
   const { mode } = useContext(DisplayModeContext)
@@ -190,6 +194,8 @@ function AnalogClock({
     onChange,
   })
 
+  const onAdvanceRef = useLatest(onAdvance)
+
   const clockActive = !disabled && (clockFocused || numberFocused)
 
   useEffect(() => {
@@ -205,6 +211,18 @@ function AnalogClock({
     const onKeyDown = (event: KeyboardEvent) => {
       if (isTextField(event.target)) return
       const key = event.key
+      if (key === 'Enter' || key === ' ') {
+        event.preventDefault()
+        const current = latest.current
+        if (current.focused !== clockTypes.hours) return
+        current.onChange({
+          focused: clockTypes.minutes,
+          hours: current.hours,
+          minutes: current.minutes,
+        })
+        onAdvanceRef.current?.()
+        return
+      }
       if (
         key !== 'ArrowDown' &&
         key !== 'ArrowLeft' &&
@@ -227,7 +245,7 @@ function AnalogClock({
     }
     target.addEventListener('keydown', onKeyDown)
     return () => target.removeEventListener('keydown', onKeyDown)
-  }, [clockActive, latest])
+  }, [clockActive, latest, onAdvanceRef])
 
   const [panResponder] = useState(() => createClockResponder(latest))
   const [{ onHoursPress, onMinutesPress }] = useState(() =>
@@ -244,6 +262,21 @@ function AnalogClock({
   const shortPointer = hours >= 12 && is24Hour
   const dynamicSize = focused === clockTypes.hours && shortPointer ? 33 : 0
 
+  const sliderProps =
+    Platform.OS === 'web'
+      ? {
+          'accessibilityLabel':
+            focused === clockTypes.hours
+              ? getTranslation(locale, 'hour', 'Hour')
+              : getTranslation(locale, 'minute', 'Minute'),
+          'accessibilityRole': 'adjustable' as const,
+          'aria-valuemax':
+            focused === clockTypes.minutes ? 59 : is24Hour ? 23 : 12,
+          'aria-valuemin': focused === clockTypes.hours && !is24Hour ? 1 : 0,
+          'aria-valuenow': pointerNumber,
+        }
+      : null
+
   const onNumberFocus = useCallback((isFocused: boolean, selected: boolean) => {
     setNumberFocused(isFocused)
     if (selected) setSelectedNumberFocused(isFocused)
@@ -252,6 +285,7 @@ function AnalogClock({
   return (
     <View
       ref={clockRef}
+      {...sliderProps}
       {...panResponder.panHandlers}
       {...(disabled
         ? {
@@ -307,6 +341,7 @@ function AnalogClock({
       }}
       style={[
         styles.clock,
+        sharedStyles.noOutline,
         {
           backgroundColor: theme.colors.surfaceContainerLowest,
         },
@@ -369,34 +404,39 @@ function AnalogClock({
           ]}
         />
       </View>
-      <AnimatedClockSwitcher
-        focused={focused}
-        hours={
-          <AnalogClockHours
-            disabled={disabled}
-            hours={hours}
-            hoveredHour={
-              disabled || focused !== clockTypes.hours ? null : hoveredValue
-            }
-            is24Hour={is24Hour}
-            locale={locale}
-            onNumberFocus={onNumberFocus}
-            onPress={onHoursPress}
-          />
-        }
-        minutes={
-          <AnalogClockMinutes
-            disabled={disabled}
-            hoveredMinute={
-              disabled || focused !== clockTypes.minutes ? null : hoveredValue
-            }
-            locale={locale}
-            minutes={minutes}
-            onNumberFocus={onNumberFocus}
-            onPress={onMinutesPress}
-          />
-        }
-      />
+      <View
+        aria-hidden={Platform.OS === 'web' || undefined}
+        style={StyleSheet.absoluteFill}
+      >
+        <AnimatedClockSwitcher
+          focused={focused}
+          hours={
+            <AnalogClockHours
+              disabled={disabled}
+              hours={hours}
+              hoveredHour={
+                disabled || focused !== clockTypes.hours ? null : hoveredValue
+              }
+              is24Hour={is24Hour}
+              locale={locale}
+              onNumberFocus={onNumberFocus}
+              onPress={onHoursPress}
+            />
+          }
+          minutes={
+            <AnalogClockMinutes
+              disabled={disabled}
+              hoveredMinute={
+                disabled || focused !== clockTypes.minutes ? null : hoveredValue
+              }
+              locale={locale}
+              minutes={minutes}
+              onNumberFocus={onNumberFocus}
+              onPress={onMinutesPress}
+            />
+          }
+        />
+      </View>
     </View>
   )
 }

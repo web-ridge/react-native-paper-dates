@@ -44,7 +44,7 @@ const timeProps = {
   use24HourClock: false,
 }
 
-it('marks the selected day, year, menu item and dial number as pressed on web', async () => {
+it('marks the selected day, year, and menu item as pressed and the dial hour as a slider on web', async () => {
   Platform.OS = 'web'
   const calendar = await docked()
   const day = (id: string) =>
@@ -73,8 +73,9 @@ it('marks the selected day, year, menu item and dial number as pressed on web', 
   const dial = await render(
     <TimePickerView {...timeProps} inputType="picker" />
   )
-  expect(aria(dial.getByLabelText('Hour 9 of 12'), 'aria-pressed')).toBe(true)
-  expect(aria(dial.getByLabelText('Hour 8 of 12'), 'aria-pressed')).toBe(false)
+  const clock = dial.getByTestId('react-native-paper-dates-clock')
+  expect(aria(clock, 'aria-valuenow')).toBe(9)
+  expect(aria(clock, 'aria-valuemax')).toBe(12)
 })
 
 it('exposes expanded, checked and slider values to web and native', async () => {

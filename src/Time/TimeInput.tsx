@@ -25,7 +25,7 @@ import { useTheme } from 'react-native-paper'
 
 import StateLayer from '../shared/StateLayer'
 import { sharedStyles } from '../shared/styles'
-import { ariaPressed } from '../shared/utils'
+import { selectedState } from '../shared/utils'
 import FocusRing from './FocusRing'
 import {
   clockTypes,
@@ -315,11 +315,7 @@ function TimeInput(
               ref={selectorRef}
               accessibilityLabel={accessibilityLabel}
               accessibilityRole="button"
-              accessibilityState={{
-                disabled: disabled || undefined,
-                selected: pressed,
-              }}
-              {...ariaPressed(pressed)}
+              {...selectedState(pressed, disabled || undefined)}
               aria-invalid={showError || undefined}
               disabled={disabled}
               onBlur={() => setSelectorFocused(false)}
@@ -336,6 +332,7 @@ function TimeInput(
               style={[
                 StyleSheet.absoluteFill,
                 sharedStyles.overflowHidden,
+                sharedStyles.noOutline,
                 {
                   borderRadius: innerRadius,
                 },

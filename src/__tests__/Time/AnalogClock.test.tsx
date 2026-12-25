@@ -124,3 +124,35 @@ it('keeps hour selection stable when onChange is a new function', async () => {
     hoursFace.type = inner
   }
 })
+
+it('moves on to the minutes when Enter accepts the hour', async () => {
+  const onAdvance = jest.fn()
+  const onChange = jest.fn()
+  const keys = installDateKeyListener()
+  try {
+    const screen = await render(
+      <AnalogClock
+        focused="hours"
+        hours={9}
+        is24Hour={false}
+        minutes={30}
+        onAdvance={onAdvance}
+        onChange={onChange}
+      />
+    )
+    await fireEvent(
+      screen.getByTestId('react-native-paper-dates-clock'),
+      'focus',
+      { nativeEvent: { target: null } }
+    )
+    await keys.press('Enter')
+    expect(onChange).toHaveBeenCalledWith({
+      focused: 'minutes',
+      hours: 9,
+      minutes: 30,
+    })
+    expect(onAdvance).toHaveBeenCalledTimes(1)
+  } finally {
+    keys.restore()
+  }
+})

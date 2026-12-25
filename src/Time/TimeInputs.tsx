@@ -1,5 +1,13 @@
-import { memo, type ReactNode, useEffect, useRef, useState } from 'react'
 import {
+  memo,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
+import {
+  Platform,
   StyleSheet,
   type TextInputInstance,
   useWindowDimensions,
@@ -42,10 +50,12 @@ function TimeInputs({
   inputType,
   is24Hour,
   locale,
+  minuteField,
   minutes,
   onChange,
   onFocusInput,
   onInputInvalidChange,
+  onSubmit,
 }: {
   autoFocus?: boolean
   disabled?: boolean
@@ -57,10 +67,12 @@ function TimeInputs({
   inputType: PossibleInputTypes
   is24Hour: boolean
   locale?: string
+  minuteField?: RefObject<TextInputInstance | null>
   minutes: number
   onChange: TimeChange
   onFocusInput: (type: PossibleClockTypes) => void
   onInputInvalidChange?: (invalid: boolean) => void
+  onSubmit?: () => void
 }) {
   const dimensions = useWindowDimensions()
   const theme = useTheme()
@@ -68,7 +80,8 @@ function TimeInputs({
   const [hourInvalid, setHourInvalid] = useState(false)
   const [minuteInvalid, setMinuteInvalid] = useState(false)
 
-  const endInput = useRef<TextInputInstance | null>(null)
+  const ownMinuteField = useRef<TextInputInstance | null>(null)
+  const endInput = minuteField ?? ownMinuteField
   const minutesRef = useLatest(minutes)
   const startInput = useRef<TextInputInstance | null>(null)
 
@@ -168,8 +181,10 @@ function TimeInputs({
           }}
           onInvalidChange={setMinuteInvalid}
           onPress={onFocusInput}
+          onSubmitEditing={onSubmit}
           pressed={focused === clockTypes.minutes}
           selectionColor={selectionColor}
+          submitBehavior={Platform.OS === 'web' ? 'submit' : undefined}
           value={minutes}
           width={fieldWidth}
         />
@@ -244,6 +259,7 @@ const styles = StyleSheet.create({
   },
   inputContainer: {
     alignItems: 'flex-start',
+    direction: 'ltr',
     flexDirection: 'row',
   },
   landscapeColumn: {

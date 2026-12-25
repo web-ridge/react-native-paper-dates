@@ -1,8 +1,14 @@
 import { memo, useState } from 'react'
-import { type ColorValue, Pressable, StyleSheet, View } from 'react-native'
+import {
+  type ColorValue,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native'
 import { Text, useTheme } from 'react-native-paper'
 
-import { ariaPressed, withAlpha } from '../shared/utils'
+import { withAlpha } from '../shared/utils'
 import FocusRing from './FocusRing'
 
 function ClockNumber({
@@ -36,42 +42,14 @@ function ClockNumber({
     pressValue === undefined ? undefined : () => onPress?.(pressValue)
   const showFocusRing = focused && !selected && !disabled
 
-  return (
-    <Pressable
-      accessibilityActions={press ? [{ name: 'activate' }] : undefined}
-      accessibilityLabel={accessibilityLabel}
-      accessibilityRole={accessibilityLabel ? 'button' : undefined}
-      accessibilityState={
-        accessibilityLabel
-          ? { disabled: disabled || undefined, selected }
-          : undefined
-      }
-      {...(accessibilityLabel ? ariaPressed(selected) : null)}
-      accessible={Boolean(accessibilityLabel)}
-      importantForAccessibility={accessibilityLabel ? 'yes' : 'no'}
-      onAccessibilityAction={(event) => {
-        if (disabled) return
-        if (event.nativeEvent.actionName === 'activate') {
-          press?.()
-        }
-      }}
-      onBlur={() => {
-        setFocused(false)
-        onFocusChange?.(false, selected)
-      }}
-      onFocus={() => {
-        if (disabled) return
-        setFocused(true)
-        onFocusChange?.(true, selected)
-      }}
-      onPress={disabled ? undefined : press}
-      pointerEvents="none"
-      style={[
-        styles.root,
-        showFocusRing ? styles.focused : null,
-        { left, top },
-      ]}
-    >
+  const rootStyle = [
+    styles.root,
+    showFocusRing ? styles.focused : null,
+    { left, top },
+  ]
+
+  const content = (
+    <>
       {showFocusRing ? <FocusRing focused radius={24} /> : null}
       {hovered && !selected && !disabled ? (
         <View
@@ -92,6 +70,49 @@ function ClockNumber({
           {value}
         </Text>
       </View>
+    </>
+  )
+
+  if (Platform.OS === 'web') {
+    return (
+      <View pointerEvents="none" style={rootStyle}>
+        {content}
+      </View>
+    )
+  }
+
+  return (
+    <Pressable
+      accessibilityActions={press ? [{ name: 'activate' }] : undefined}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole={accessibilityLabel ? 'button' : undefined}
+      accessibilityState={
+        accessibilityLabel
+          ? { disabled: disabled || undefined, selected }
+          : undefined
+      }
+      accessible={Boolean(accessibilityLabel)}
+      importantForAccessibility={accessibilityLabel ? 'yes' : 'no'}
+      onAccessibilityAction={(event) => {
+        if (disabled) return
+        if (event.nativeEvent.actionName === 'activate') {
+          press?.()
+        }
+      }}
+      onBlur={() => {
+        setFocused(false)
+        onFocusChange?.(false, selected)
+      }}
+      onFocus={() => {
+        if (disabled) return
+        setFocused(true)
+        onFocusChange?.(true, selected)
+      }}
+      onPress={disabled ? undefined : press}
+      pointerEvents="none"
+      style={rootStyle}
+    >
+      {content}
     </Pressable>
   )
 }

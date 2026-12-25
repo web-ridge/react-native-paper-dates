@@ -1,10 +1,20 @@
-import { useContext, useState } from 'react'
-import { Pressable, type PressableProps, StyleSheet, View } from 'react-native'
+import { type Ref, useContext, useRef, useState } from 'react'
+import {
+  type KeyDownEvent,
+  Platform,
+  Pressable,
+  type PressableProps,
+  StyleSheet,
+  View,
+  type ViewInstance,
+} from 'react-native'
 import { Text, useTheme } from 'react-native-paper'
 
 import { DisplayModeContext } from '../contexts/DisplayModeContext'
 import { TimePickerPlacementContext } from '../contexts/TimePickerPlacementContext'
 import StateLayer from '../shared/StateLayer'
+import { sharedStyles } from '../shared/styles'
+import TouchTarget from '../shared/TouchTarget'
 import { getTranslation } from '../translations/utils'
 import FocusRing from './FocusRing'
 import {
@@ -43,6 +53,9 @@ export default function AmPmSwitcher({
   const placement = useContext(TimePickerPlacementContext)
   const theme = useTheme()
 
+  const amRef = useRef<ViewInstance>(null)
+  const pmRef = useRef<ViewInstance>(null)
+
   const isAM = mode === 'AM'
   const isHorizontal = direction === 'horizontal'
 
@@ -62,9 +75,25 @@ export default function AmPmSwitcher({
       ? theme.shapes.corner.medium
       : theme.shapes.corner.large
 
+  const select = (next: 'AM' | 'PM') => {
+    if (disabled || next === mode) return
+    setMode(next)
+    const nextHours = next === 'AM' ? hours - 12 : hours + 12
+    if (nextHours >= 0 && nextHours <= 24) onChange(nextHours)
+  }
+
+  const onKeyDown = (event: KeyDownEvent) => {
+    if (disabled || !event.nativeEvent.key.startsWith('Arrow')) return
+    event.preventDefault()
+    select(isAM ? 'PM' : 'AM')
+    const next = isAM ? pmRef : amRef
+    next.current?.focus()
+  }
+
   return (
     <View
       accessibilityRole="radiogroup"
+      onKeyDown={Platform.OS === 'web' ? onKeyDown : undefined}
       role="radiogroup"
       style={isHorizontal ? styles.rootHorizontal : styles.rootVertical}
     >
@@ -74,15 +103,8 @@ export default function AmPmSwitcher({
         height={isHorizontal ? horizontalPeriodHeight : buttonSize}
         hitSlop={hitSlop}
         label={getTranslation(locale, 'am', 'AM')}
-        onPress={() => {
-          if (disabled || isAM) {
-            return
-          }
-          setMode('AM')
-          if (hours - 12 >= 0) {
-            onChange(hours - 12)
-          }
-        }}
+        onPress={() => select('AM')}
+        pressableRef={amRef}
         radius={isAM ? selectedRadius : periodSelectorRoundRadius}
         selected={isAM}
         width={isHorizontal ? timeSelectorWidth : buttonSize}
@@ -93,15 +115,8 @@ export default function AmPmSwitcher({
         height={isHorizontal ? horizontalPeriodHeight : buttonSize}
         hitSlop={hitSlop}
         label={getTranslation(locale, 'pm', 'PM')}
-        onPress={() => {
-          if (disabled || !isAM) {
-            return
-          }
-          setMode('PM')
-          if (hours + 12 <= 24) {
-            onChange(hours + 12)
-          }
-        }}
+        onPress={() => select('PM')}
+        pressableRef={pmRef}
         radius={isAM ? periodSelectorRoundRadius : selectedRadius}
         selected={!isAM}
         width={isHorizontal ? timeSelectorWidth : buttonSize}
@@ -117,6 +132,7 @@ function SwitchButton({
   hitSlop,
   label,
   onPress,
+  pressableRef,
   radius,
   selected,
   width,
@@ -127,6 +143,7 @@ function SwitchButton({
   hitSlop?: PressableProps['hitSlop']
   label: string
   onPress: (() => void) | undefined
+  pressableRef: Ref<ViewInstance>
   radius: number
   selected: boolean
   width?: number
@@ -145,6 +162,7 @@ function SwitchButton({
 
   const buttonStyle = [
     styles.button,
+    sharedStyles.noOutline,
     width === undefined ? styles.buttonFill : null,
     {
       backgroundColor,
@@ -170,11 +188,13 @@ function SwitchButton({
     <View style={frameStyle}>
       <FocusRing focused={focused && !disabled} radius={radius} />
       <Pressable
+        ref={pressableRef}
         accessibilityLabel={label}
         accessibilityRole="radio"
+        {...(Platform.OS === 'web' ? { tabIndex: selected ? 0 : -1 } : null)}
         accessibilityState={{
           disabled: disabled || undefined,
-          selected,
+          selected: Platform.OS === 'web' ? undefined : selected,
         }}
         aria-checked={selected}
         aria-invalid={error || undefined}
@@ -194,14 +214,31 @@ function SwitchButton({
         role="radio"
         style={buttonStyle}
       >
-        <StateLayer
-          color={
-            selected ? theme.colors.onPrimaryContainer : theme.colors.onSurface
+        <TouchTarget
+          horizontal={
+            (width ?? minTouchTarget) < minTouchTarget ? compactHitSlop : 0
           }
-          focused={!disabled && focused}
-          hovered={!disabled && hovered}
-          pressed={!disabled && pressed}
+          vertical={height < minTouchTarget ? compactHitSlop : 0}
         />
+        <View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            sharedStyles.overflowHidden,
+            { borderRadius: radius },
+          ]}
+        >
+          <StateLayer
+            color={
+              selected
+                ? theme.colors.onPrimaryContainer
+                : theme.colors.onSurface
+            }
+            focused={!disabled && focused}
+            hovered={!disabled && hovered}
+            pressed={!disabled && pressed}
+          />
+        </View>
         <Text maxFontSizeMultiplier={1.5} selectable={false} style={labelStyle}>
           {label}
         </Text>
@@ -214,7 +251,6 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
   },
   buttonFill: {
     flex: 1,

@@ -1717,11 +1717,29 @@ describe('scroll time picker', () => {
     )
   })
 
+  it('toggles AM and PM from the arrow keys on web', async () => {
+    const previousOS = Platform.OS
+    Platform.OS = 'web'
+    try {
+      const { getByRole, onChange } = await renderScroll({
+        hours: 9,
+        minutes: 30,
+      })
+      await fireEvent(getByRole('radio', { name: 'AM' }), 'keyDown', {
+        nativeEvent: { key: 'ArrowDown' },
+        preventDefault: jest.fn(),
+      })
+      expect(onChange).toHaveBeenCalledWith({ hours: 21, minutes: 30 })
+    } finally {
+      Platform.OS = previousOS
+    }
+  })
+
   it('moves only the wheel that holds focus from the arrow keys on web', async () => {
     const previousOS = Platform.OS
     Platform.OS = 'web'
     try {
-      const { getByRole, getByTestId, onChange } = await renderScroll({
+      const { getByTestId, onChange } = await renderScroll({
         hours: 9,
         minutes: 30,
       })
@@ -1732,7 +1750,6 @@ describe('scroll time picker', () => {
         })
       const hours = getByTestId('time-scroll-hours-control')
 
-      await press(getByRole('radio', { name: 'PM' }), 'ArrowDown')
       await press(hours, 'ArrowLeft')
       expect(onChange).not.toHaveBeenCalled()
 

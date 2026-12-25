@@ -15,6 +15,7 @@ import { TimePickerPlacementContext } from '../contexts/TimePickerPlacementConte
 import { dialogCardRadius } from '../shared/ElevatedCard'
 import ModalScrim from '../shared/ModalScrim'
 import { useModalAnimation } from '../shared/motion'
+import { useDialogProps } from '../shared/rtl'
 import { sharedStyles } from '../shared/styles'
 import { displayCase, supportedOrientations } from '../shared/utils'
 import { TimePickerView } from './TimePicker'
@@ -107,6 +108,16 @@ export function TimePickerModal({
       : inputTypes.picker
   )
 
+  const [wasVisible, setWasVisible] = useState(visible)
+
+  if (wasVisible !== visible) {
+    setWasVisible(visible)
+    setFocused(clockTypes.hours)
+    setInputInvalid(false)
+    setLocalHours(orNow(hours, (date) => date.getHours()))
+    setLocalMinutes(orNow(minutes, (date) => date.getMinutes()))
+  }
+
   const canShowDial = timeDialFits(width, height)
   const color = theme.colors.surfaceContainer
 
@@ -150,6 +161,11 @@ export function TimePickerModal({
     setLocalMinutes(params.minutes)
   }
 
+  const confirm = () => {
+    if (disabled || inputInvalid) return
+    onConfirm({ hours: localHours, minutes: localMinutes })
+  }
+
   const onFocusInput = (type: PossibleClockTypes) => setFocused(type)
 
   const toggleInputType = () => {
@@ -170,11 +186,7 @@ export function TimePickerModal({
     setLocalMinutes(orNow(minutes, (date) => date.getMinutes()))
   }, [hours, minutes])
 
-  useEffect(() => {
-    if (!visible) {
-      setInputInvalid(false)
-    }
-  }, [visible])
+  const dialogProps = useDialogProps(label ?? 'Select time')
 
   const animation = useModalAnimation(
     animationType,
@@ -183,6 +195,7 @@ export function TimePickerModal({
 
   return (
     <Modal
+      {...dialogProps}
       animationType={animation}
       onRequestClose={onDismiss}
       presentationStyle="overFullScreen"
@@ -259,6 +272,7 @@ export function TimePickerModal({
                   onChange={onChange}
                   onFocusInput={onFocusInput}
                   onInputInvalidChange={setInputInvalid}
+                  onSubmit={Platform.OS === 'web' ? confirm : undefined}
                   onToggleKeyboard={toggleInputType}
                   scrollIcon={scrollIcon}
                   use24HourClock={use24HourClock}
@@ -305,10 +319,7 @@ export function TimePickerModal({
               <Button
                 disabled={disabled || inputInvalid}
                 mode="text"
-                onPress={() => {
-                  if (disabled || inputInvalid) return
-                  onConfirm({ hours: localHours, minutes: localMinutes })
-                }}
+                onPress={confirm}
               >
                 {displayCase(confirmLabel, uppercase)}
               </Button>

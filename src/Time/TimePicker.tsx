@@ -1,5 +1,10 @@
-import { memo, useContext, useEffect, useMemo, useState } from 'react'
-import { StyleSheet, useWindowDimensions, View } from 'react-native'
+import { memo, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  StyleSheet,
+  type TextInputInstance,
+  useWindowDimensions,
+  View,
+} from 'react-native'
 import { IconButton, useTheme } from 'react-native-paper'
 
 import { DisplayModeContext } from '../contexts/DisplayModeContext'
@@ -42,6 +47,7 @@ type TimePickerViewProps = {
   onChange: TimeChange
   onFocusInput: (type: PossibleClockTypes) => void
   onInputInvalidChange?: (invalid: boolean) => void
+  onSubmit?: () => void
   onToggleKeyboard?: () => void
   scrollIcon?: string
   use24HourClock?: boolean
@@ -63,11 +69,13 @@ const TimePickerView = memo(function TimePickerView({
   onChange,
   onFocusInput,
   onInputInvalidChange,
+  onSubmit,
   onToggleKeyboard,
   scrollIcon = 'gesture-swipe-vertical',
   use24HourClock,
 }: TimePickerViewProps) {
   const dimensions = useWindowDimensions()
+  const minuteField = useRef<TextInputInstance>(null)
   const placement = useContext(TimePickerPlacementContext)
   const theme = useTheme()
 
@@ -102,10 +110,12 @@ const TimePickerView = memo(function TimePickerView({
       inputType={activeInputType}
       is24Hour={is24Hour}
       locale={locale}
+      minuteField={minuteField}
       minutes={minutes}
       onChange={onChange}
       onFocusInput={onFocusInput}
       onInputInvalidChange={onInputInvalidChange}
+      onSubmit={onSubmit}
     />
   )
 
@@ -254,6 +264,7 @@ const TimePickerView = memo(function TimePickerView({
                 is24Hour={is24Hour}
                 locale={locale}
                 minutes={minutes}
+                onAdvance={() => minuteField.current?.focus()}
                 onChange={onInnerChange}
               />
             </View>
@@ -267,7 +278,7 @@ const TimePickerView = memo(function TimePickerView({
 function TimePicker({
   inputType,
   ...rest
-}: Omit<TimePickerViewProps, 'inputType'> & {
+}: Omit<TimePickerViewProps, 'inputType' | 'onSubmit'> & {
   inputType: InlineInputTypes
 }) {
   return (
@@ -280,8 +291,8 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   clockContainerLandscape: {
-    paddingLeft: 52,
-    paddingRight: 0,
+    paddingEnd: 0,
+    paddingStart: 52,
     paddingTop: 0,
   },
   clockSideInset: {

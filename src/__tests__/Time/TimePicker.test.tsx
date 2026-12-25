@@ -192,3 +192,31 @@ it('keeps the dial in TimePickerModal and toggles to keyboard and back', async (
   await fireEvent.press(modal.getByLabelText('Toggle dial picker'))
   expect(modal.getByTestId('react-native-paper-dates-clock')).toBeTruthy()
 })
+
+it('drops a cancelled time and reopens on the hour', async () => {
+  const onConfirm = jest.fn()
+  const modal = (visible: boolean) => (
+    <TimePickerModal
+      hours={9}
+      locale="en"
+      minutes={45}
+      onConfirm={onConfirm}
+      onDismiss={() => null}
+      use24HourClock
+      visible={visible}
+    />
+  )
+  const screen = await render(modal(true))
+  await fireEvent.press(screen.getByLabelText('Minute'))
+  await fireEvent.press(screen.getByLabelText('Minute 10 of 60'))
+
+  await screen.rerender(modal(false))
+  await screen.rerender(modal(true))
+
+  expect(screen.getByLabelText('Hour')).toHaveProp(
+    'accessibilityState',
+    expect.objectContaining({ selected: true })
+  )
+  await fireEvent.press(screen.getByText('OK'))
+  expect(onConfirm).toHaveBeenCalledWith({ hours: 9, minutes: 45 })
+})

@@ -131,6 +131,7 @@ describe('timeUtils', () => {
     expect(timeDialFits(320, 360)).toBe(false)
     expect(timePickerUsesLandscape(900, 400, 'picker')).toBe(true)
     expect(timePickerUsesLandscape(400, 800, 'picker')).toBe(false)
+    expect(timePickerUsesLandscape(500, 480, 'picker')).toBe(false)
     expect(timePickerUsesLandscape(800, 1000, 'picker')).toBe(true)
     expect(timePickerUsesLandscape(800, 1000, 'keyboard')).toBe(false)
     expect(timePickerUsesLandscape(900, 400, 'keyboard')).toBe(true)
