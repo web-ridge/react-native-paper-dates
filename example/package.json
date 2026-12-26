@@ -1,21 +1,31 @@
 {
+  "name": "react-native-paper-dates-example",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Example app for react-native-paper-dates",
+  "main": "index.js",
+  "scripts": {
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "start": "expo start"
+  },
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",
-    "expo": "^57.0.7",
-    "expo-crypto": "^57.0.1",
-    "expo-font": "^57.0.1",
-    "expo-splash-screen": "^57.0.4",
-    "expo-status-bar": "^57.0.1",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
-    "react-native": "0.86.0",
-    "react-native-paper": "^5.15.3",
-    "react-native-safe-area-context": "^5.8.0",
-    "react-native-web": "~0.21.2"
+    "expo": "^59.0.7",
+    "expo-font": "~59.0.1",
+    "expo-status-bar": "~59.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-native": "0.89.1",
+    "react-native-paper": "^6.0.0-beta.0",
+    "react-native-reanimated": "4.8.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-web": "0.22.0",
+    "react-native-worklets": "0.14.1"
   },
-  "description": "Example app for react-native-paper-dates",
   "devDependencies": {
-    "@babel/core": "^7.29.7"
+    "@babel/core": "^7.25.2"
   },
   "expo": {
     "doctor": {
@@ -25,19 +35,9 @@
     },
     "install": {
       "exclude": [
-        "react-native-safe-area-context"
+        "react",
+        "react-dom"
       ]
     }
-  },
-  "main": "index.js",
-  "name": "react-native-paper-dates-example",
-  "private": true,
-  "scripts": {
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web",
-    "start": "expo start",
-    "test": "jest"
-  },
-  "version": "1.0.0"
+  }
 }

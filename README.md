@@ -8,20 +8,15 @@
   <img alt="Runs with Expo" src="https://img.shields.io/badge/Runs%20with%20Expo-4630EB.svg?style=flat-square&logo=EXPO&labelColor=f3f3f3&logoColor=000" />
 </p>
 
-Cross-platform [Material Design](https://m3.material.io/) date and time pickers for [React Native Paper](https://reactnativepaper.com/).
-
-- Single, range, multiple, and input date pickers
-- Time picker with clock face or keyboard input
-- Works on Android, iOS, and web (including Expo)
-- Uses the native `Intl` APIs for formatting and localization
-- Small bundle size and virtualized month scrolling
-- Built-in translations plus custom and dynamic locales
-
-## Demo
-
-Try the live demo at [reactnativepaperdates.com](https://www.reactnativepaperdates.com/).
+Cross-platform [Material Design](https://m3.material.io/) date and time pickers for [React Native Paper](https://reactnativepaper.com/). Live demo: [reactnativepaperdates.com](https://www.reactnativepaperdates.com/).
 
 ## Getting started
+
+```sh
+npm install react-native-paper-dates
+```
+
+Requires React `>=19`, React Native `>=0.78`, React Native Paper 6, `react-native-safe-area-context`, `react-native-reanimated`, and `react-native-worklets`.
 
 See the [documentation](https://web-ridge.github.io/react-native-paper-dates/) for installation and usage.
 

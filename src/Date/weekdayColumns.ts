@@ -1,59 +1,77 @@
-import { I18nManager, type DimensionValue, type ViewStyle } from 'react-native'
-import { showWeekDay, type DisableWeekDaysType } from './dateUtils'
+import type { DimensionValue, ViewStyle } from 'react-native'
 
-const compactTextButtonPadding = 8
-const iconButtonPadding = 8
+import { showWeekDay } from './dateUtils'
+import type { DisableWeekDaysType } from './types'
+
+export const compactTextButtonPadding = 8
+export const iconButtonPadding = 8
 const iconButtonSize = 24 + 2 * iconButtonPadding
 const letterHalfWidth = 4
+export const weekdaySpanOvershoot: ViewStyle = {
+  marginHorizontal: -letterHalfWidth,
+}
 
 export function alignIconToFirstWeekday(
+  rtl: boolean,
   disableWeekDays?: DisableWeekDaysType
 ): ViewStyle {
   return alignToFirstColumn(
+    rtl,
     disableWeekDays,
     letterHalfWidth + iconButtonPadding
   )
 }
 
 export function alignTextToFirstWeekday(
-  disableWeekDays?: DisableWeekDaysType
+  rtl: boolean,
+  disableWeekDays?: DisableWeekDaysType,
+  contentInset = 0
 ): ViewStyle {
-  return alignToFirstColumn(disableWeekDays, letterHalfWidth)
+  return alignToFirstColumn(
+    rtl,
+    disableWeekDays,
+    letterHalfWidth + contentInset
+  )
 }
 
 export function alignTextToLastWeekday(
+  rtl: boolean,
   disableWeekDays?: DisableWeekDaysType
 ): ViewStyle {
   return alignToLastColumn(
+    rtl,
     disableWeekDays,
     letterHalfWidth + compactTextButtonPadding
   )
 }
 
 function alignToFirstColumn(
+  rtl: boolean,
   disableWeekDays: DisableWeekDaysType | undefined,
   nudge: number
 ): ViewStyle {
   return {
     marginStart: columnCentreInset(disableWeekDays),
-    transform: [{ translateX: I18nManager.isRTL ? nudge : -nudge }],
+    transform: [{ translateX: rtl ? nudge : -nudge }],
   }
 }
 
 function alignToLastColumn(
+  rtl: boolean,
   disableWeekDays: DisableWeekDaysType | undefined,
   nudge: number
 ): ViewStyle {
   return {
     marginEnd: columnCentreInset(disableWeekDays),
-    transform: [{ translateX: I18nManager.isRTL ? -nudge : nudge }],
+    transform: [{ translateX: rtl ? -nudge : nudge }],
   }
 }
 
 export function centerIconOnLastWeekday(
+  rtl: boolean,
   disableWeekDays?: DisableWeekDaysType
 ): ViewStyle {
-  return alignToLastColumn(disableWeekDays, iconButtonSize / 2)
+  return alignToLastColumn(rtl, disableWeekDays, iconButtonSize / 2)
 }
 
 function columnCentreInset(
@@ -67,9 +85,5 @@ function columnCentreInset(
 
 export function weekdaySpan(disableWeekDays?: DisableWeekDaysType): ViewStyle {
   const inset = columnCentreInset(disableWeekDays)
-  return { marginStart: inset, marginEnd: inset }
-}
-
-export const weekdaySpanOvershoot: ViewStyle = {
-  marginHorizontal: -letterHalfWidth,
+  return { marginEnd: inset, marginStart: inset }
 }

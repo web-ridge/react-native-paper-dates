@@ -1,25 +1,22 @@
 {
   "compilerOptions": {
-    "paths": {
-      "react-native-paper-dates": ["./src/index"]
-    },
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
+    "customConditions": ["react-native"],
     "jsx": "react-jsx",
     "lib": ["esnext", "dom"],
-    "module": "esnext",
     "moduleResolution": "bundler",
     "noFallthroughCasesInSwitch": true,
     "noImplicitReturns": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "resolveJsonModule": true,
+    "paths": {
+      "react-native-paper-dates": ["./src/index"],
+      "react-native-paper-dates/translations/*": ["./src/translations/*"]
+    },
     "skipLibCheck": true,
-    "strict": true,
     "target": "esnext",
     "types": ["jest"]
   },
-  "exclude": ["website"]
+  "include": ["src", "example/src"]
 }
