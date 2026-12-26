@@ -412,7 +412,6 @@ function MonthDays({
       })
       cells.push(
         <Day
-          key={dayIndex}
           cellHeight={isHorizontal ? rowHeight : undefined}
           claimFocus={claimFocus}
           day={cellDay}
@@ -436,6 +435,7 @@ function MonthDays({
             cellMonth === todayMonth &&
             cellDay === todayDay
           }
+          key={dayIndex}
           leftCrop={marks.leftCrop}
           locale={locale}
           month={cellMonth}

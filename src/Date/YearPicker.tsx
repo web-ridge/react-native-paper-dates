@@ -191,17 +191,17 @@ function YearPicker({
 
   const list = (
     <FlatList<number>
-      key={variant}
-      ref={listRef}
       columnWrapperStyle={variant === 'grid' ? styles.row : undefined}
       contentOffset={contentOffset}
       data={years}
       getItemLayout={getItemLayout}
       initialScrollIndex={scrollIndex}
+      key={variant}
       keyExtractor={keyExtractor}
       numColumns={columns}
       onContentSizeChange={onListContentSizeChange}
       onLayout={onListLayout}
+      ref={listRef}
       removeClippedSubviews={false}
       renderItem={renderItem}
       renderScrollComponent={renderScrollComponent}
@@ -219,8 +219,8 @@ function YearPicker({
 
   return (
     <View
-      ref={menuRef}
       pointerEvents={selectingYear ? 'auto' : 'none'}
+      ref={menuRef}
       style={[
         StyleSheet.absoluteFill,
         styles.root,
@@ -263,8 +263,8 @@ function GridYear({
         accessibilityRole="button"
         {...selectedState(selected, disabled)}
         {...(Platform.OS === 'web' ? { tabIndex: selected ? 0 : -1 } : null)}
-        disabled={disabled}
         android_ripple={{ color: 'transparent' }}
+        disabled={disabled}
         hitSlop={yearHitSlop}
         onBlur={() => setInputFocused(false)}
         onFocus={(event) => setInputFocused(isFocusVisible(event))}

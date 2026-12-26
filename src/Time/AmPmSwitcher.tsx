@@ -188,7 +188,6 @@ function SwitchButton({
     <View style={frameStyle}>
       <FocusRing focused={focused && !disabled} radius={radius} />
       <Pressable
-        ref={pressableRef}
         accessibilityLabel={label}
         accessibilityRole="radio"
         {...(Platform.OS === 'web' ? { tabIndex: selected ? 0 : -1 } : null)}
@@ -211,6 +210,7 @@ function SwitchButton({
           if (!disabled) setPressed(true)
         }}
         onPressOut={() => setPressed(false)}
+        ref={pressableRef}
         role="radio"
         style={buttonStyle}
       >

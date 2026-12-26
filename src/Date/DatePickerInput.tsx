@@ -129,9 +129,8 @@ function DatePickerInput(
   }
 
   return (
-    <View ref={anchorRef} collapsable={false}>
+    <View collapsable={false} ref={anchorRef}>
       <DatePickerInputWithoutModal
-        ref={ref}
         {...rest}
         inputButton={
           withModal ? (
@@ -169,13 +168,14 @@ function DatePickerInput(
               label={label}
               mode="single"
               placeholder={placeholder}
-              supportingText={supportingText}
               presentationStyle={presentationStyle}
+              supportingText={supportingText}
               withDateFormatInLabel={withDateFormatInLabel}
             />
           ) : null
         }
         placeholder={placeholder}
+        ref={ref}
         supportingText={supportingText}
         validRange={validRange}
         value={value}

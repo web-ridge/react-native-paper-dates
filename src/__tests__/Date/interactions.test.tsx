@@ -275,9 +275,9 @@ describe('calendar interactions', () => {
       <Month
         {...shared}
         endDate={undefined}
+        menuOpen={false}
         mode="range"
         scrollMode="vertical"
-        menuOpen={false}
         startDate={new Date(2026, 10, 10)}
       />
     )
@@ -712,9 +712,9 @@ describe('inputs, headers, and pickers', () => {
     const years = await render(
       <YearPicker
         endYear={2026}
+        onClose={() => null}
         onPressYear={onPressYear}
         selectedYear={2024}
-        onClose={() => null}
         selectingYear
         startYear={2024}
       />
@@ -730,9 +730,9 @@ describe('inputs, headers, and pickers', () => {
     await render(
       <YearPicker
         endYear={1800}
+        onClose={() => null}
         onPressYear={onPressYear}
         selectedYear={undefined}
-        onClose={() => null}
         selectingYear={false}
         startYear={Number.NaN}
       />
@@ -740,9 +740,9 @@ describe('inputs, headers, and pickers', () => {
     await render(
       <YearPicker
         endYear={Number.NaN}
+        onClose={() => null}
         onPressYear={onPressYear}
         selectedYear={2200}
-        onClose={() => null}
         selectingYear
         startYear={2200}
       />

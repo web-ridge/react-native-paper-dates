@@ -381,11 +381,11 @@ function wheelRows({
     const neighbor = listIndex === center - 1 || listIndex === center + 1
     return (
       <WheelRow
-        key={`${copy}-${item}`}
         activeColor={activeColor}
         activeFont={activeFont}
         chunkY={chunkY}
         disabled={disabled}
+        key={`${copy}-${item}`}
         label={padTime(item)}
         listIndex={listIndex}
         onPress={neighbor ? () => step(listIndex - center) : undefined}
@@ -404,7 +404,7 @@ function wheelRows({
     const chunk = Math.floor(first / chunkRows)
     const last = Math.min(endIndex, (chunk + 1) * chunkRows)
     chunks.push(
-      <WheelChunk key={chunk} first={first} last={last} row={row} rowY={rowY} />
+      <WheelChunk first={first} key={chunk} last={last} row={row} rowY={rowY} />
     )
     first = last
   }
@@ -1004,7 +1004,6 @@ function ScrollWheel({
     <View style={[styles.wheelFrame, { height: fieldHeight }]}>
       <FocusRing focused={focused && !disabled} radius={radius} />
       <View
-        ref={controlRef}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="adjustable"
@@ -1050,6 +1049,7 @@ function ScrollWheel({
           setPressed(true)
           onFocus()
         }}
+        ref={controlRef}
         style={wheelStyle}
         testID={`${testID}-control`}
       >
@@ -1073,7 +1073,6 @@ function ScrollWheel({
           pressed={!disabled && pressed}
         />
         <Animated.ScrollView
-          ref={listRef}
           aria-hidden={Platform.OS === 'web' ? true : undefined}
           bounces={false}
           contentContainerStyle={{
@@ -1105,6 +1104,7 @@ function ScrollWheel({
             onGestureJs.current.release(event.nativeEvent.contentOffset.y)
           }}
           overScrollMode="never"
+          ref={listRef}
           scrollEnabled={!disabled}
           scrollEventThrottle={16}
           scrollsToTop={false}

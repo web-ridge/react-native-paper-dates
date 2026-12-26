@@ -389,7 +389,6 @@ function SwiperInner({
   return (
     <>
       <ScrollView
-        ref={parentRef}
         contentOffset={initialContentOffset}
         decelerationRate={isHorizontal ? 'fast' : 'normal'}
         directionalLockEnabled={isHorizontal}
@@ -400,6 +399,7 @@ function SwiperInner({
         onScroll={isHorizontal ? undefined : onScroll}
         onScrollEndDrag={onMomentumScrollEnd}
         pagingEnabled={isHorizontal}
+        ref={parentRef}
         scrollEventThrottle={16}
         scrollsToTop={false}
         showsHorizontalScrollIndicator={false}

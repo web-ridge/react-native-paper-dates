@@ -250,11 +250,10 @@ function TimeInput(
             </Text>
           ) : (
             <TextInput
-              ref={inputRef}
               accessibilityLabel={accessibilityLabel}
-              autoFocus={autoFocus}
               accessibilityState={disabled ? { disabled: true } : undefined}
               aria-invalid={showError || undefined}
+              autoFocus={autoFocus}
               keyboardAppearance={theme.dark ? 'dark' : 'default'}
               keyboardType="number-pad"
               maxFontSizeMultiplier={1.5}
@@ -271,6 +270,7 @@ function TimeInput(
                 setEditing(false)
                 setInputFocused(true)
               }}
+              ref={inputRef}
               selectTextOnFocus
               style={[
                 styles.input,
@@ -312,7 +312,6 @@ function TimeInput(
           )}
           {isPicker ? (
             <Pressable
-              ref={selectorRef}
               accessibilityLabel={accessibilityLabel}
               accessibilityRole="button"
               {...selectedState(pressed, disabled || undefined)}
@@ -329,6 +328,7 @@ function TimeInput(
               }}
               onPressIn={() => setPointerPressed(true)}
               onPressOut={() => setPointerPressed(false)}
+              ref={selectorRef}
               style={[
                 StyleSheet.absoluteFill,
                 sharedStyles.overflowHidden,

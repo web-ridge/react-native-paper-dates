@@ -360,8 +360,8 @@ function VerticalScroller({
 
   return (
     <div
-      ref={parentRef}
       onScroll={onScroll}
+      ref={parentRef}
       style={scrollerStyle}
       tabIndex={-1}
     >

@@ -93,10 +93,10 @@ function MonthMenu({
 
   const list = (
     <ScrollView
-      ref={listRef}
       contentOffset={contentOffset}
       onContentSizeChange={onContentSizeChange}
       onLayout={onLayout}
+      ref={listRef}
       style={[
         embedded ? styles.fill : styles.overlayList,
         scrollbarThumb(theme.colors.outline),

@@ -310,8 +310,8 @@ function DatePickerModalInput(props: DatePickerModalInputProps) {
               saveLabel={saveLabel}
               saveLabelDisabled={saveLabelDisabled}
               startDate={draftStart}
-              supportingText={supportingText}
               startLabel={startLabel}
+              supportingText={supportingText}
               uppercase={resolvedUppercase}
               validRange={validRange}
             />

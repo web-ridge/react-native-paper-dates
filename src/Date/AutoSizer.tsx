@@ -58,8 +58,8 @@ export default function AutoSizer({
 
   return (
     <View
-      key={windowKey}
       collapsable={false}
+      key={windowKey}
       onLayout={onLayout}
       style={[
         sharedStyles.overflowHidden,

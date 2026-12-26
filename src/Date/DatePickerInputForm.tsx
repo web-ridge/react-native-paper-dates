@@ -104,9 +104,9 @@ function DatePickerInputForm({
   saveLabel,
   saveLabelDisabled,
   showActions = true,
-  supportingText,
   startDate,
   startLabel,
+  supportingText,
   uppercase = false,
   validRange,
   withDateFormatInLabel,
@@ -130,9 +130,9 @@ function DatePickerInputForm({
   saveLabel?: string
   saveLabelDisabled?: boolean
   showActions?: boolean
-  supportingText?: string
   startDate?: CalendarDate
   startLabel?: string
+  supportingText?: string
   uppercase?: boolean
   validRange?: ValidRangeType
   withDateFormatInLabel?: boolean
@@ -442,7 +442,6 @@ function DateField({
   return (
     <View style={styles.field}>
       <DatePickerInputWithoutModal
-        ref={inputRef}
         aria-label={label}
         autoComplete="off"
         inputEnabled={inputEnabled}
@@ -454,6 +453,7 @@ function DateField({
         onSubmitEditing={onSubmitEditing}
         onValidationError={onValidationError}
         placeholder={placeholder}
+        ref={inputRef}
         returnKeyType={returnKeyType}
         submitBehavior={Platform.OS === 'web' ? 'submit' : undefined}
         supportingText={supportingText}

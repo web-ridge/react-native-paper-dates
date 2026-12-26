@@ -333,7 +333,6 @@ function ScrollCalendar(
     })
     return (
       <Month
-        key={index}
         claimFocus={claimFocus}
         date={shown.date}
         dates={shown.dates}
@@ -356,6 +355,7 @@ function ScrollCalendar(
         }
         focusedDate={shown.focusedDate}
         index={index}
+        key={index}
         locale={locale}
         menuOpen={scrollMode === 'horizontal' && menuOpen}
         mode={mode}

@@ -134,7 +134,6 @@ function TimeInputs({
     <View style={styles.inputContainer}>
       <TimeField width={fieldWidth}>
         <TimeInput
-          ref={startInput}
           accessibilityLabel={hourLabel}
           autoFocus={autoFocus}
           clockType={clockTypes.hours}
@@ -154,6 +153,7 @@ function TimeInputs({
           onPress={onFocusInput}
           onSubmitEditing={onSubmitStartInput}
           pressed={focused === clockTypes.hours}
+          ref={startInput}
           returnKeyType={'next'}
           selectionColor={selectionColor}
           submitBehavior="submit"
@@ -164,7 +164,6 @@ function TimeInputs({
       <TimeSeparator color={dotColor} height={fieldHeight} />
       <TimeField width={fieldWidth}>
         <TimeInput
-          ref={endInput}
           accessibilityLabel={minuteLabel}
           clockType={clockTypes.minutes}
           disabled={disabled}
@@ -183,6 +182,7 @@ function TimeInputs({
           onPress={onFocusInput}
           onSubmitEditing={onSubmit}
           pressed={focused === clockTypes.minutes}
+          ref={endInput}
           selectionColor={selectionColor}
           submitBehavior={Platform.OS === 'web' ? 'submit' : undefined}
           value={minutes}

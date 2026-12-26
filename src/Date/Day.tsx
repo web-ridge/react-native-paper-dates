@@ -183,7 +183,6 @@ function Day(props: {
         selectColor={selectColor}
       />
       <Pressable
-        ref={pressableRef}
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
         {...selectedState(selected, disabled)}
@@ -208,6 +207,7 @@ function Day(props: {
         onPress={disabled ? undefined : onPress}
         onPressIn={() => setPressed(true)}
         onPressOut={() => setPressed(false)}
+        ref={pressableRef}
         style={[
           styles.button,
           sharedStyles.noOutline,

@@ -601,9 +601,9 @@ function DockedStepper({
         </ShortcutTip>
       ) : null}
       <ShortcutTip
-        key="menu"
         align={align}
         hint={chooseHint}
+        key="menu"
         label={chooseLabel}
       >
         {menuControl}

@@ -284,7 +284,6 @@ function AnalogClock({
 
   return (
     <View
-      ref={clockRef}
       {...sliderProps}
       {...panResponder.panHandlers}
       {...(disabled
@@ -339,6 +338,7 @@ function AnalogClock({
         )
         setHoveredValue((current) => (current === picked ? current : picked))
       }}
+      ref={clockRef}
       style={[
         styles.clock,
         sharedStyles.noOutline,

@@ -54,11 +54,11 @@ function AnalogClockMinutes({
           hoveredMinute !== null && minuteMatches(currentMinutes, hoveredMinute)
         return (
           <ClockNumber
-            key={index}
             accessibilityLabel={minuteOf(currentMinutes, 60)}
             color={selected ? selectedColor : unselectedColor}
             disabled={disabled}
             hovered={hovered}
+            key={index}
             left={left}
             onFocusChange={onNumberFocus}
             onPress={onPress}

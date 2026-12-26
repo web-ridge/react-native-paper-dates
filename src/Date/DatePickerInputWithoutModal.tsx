@@ -91,7 +91,6 @@ function DatePickerInputWithoutModal(
         <View style={styles.inputContainer}>
           <TextInput
             {...rest}
-            ref={ref}
             disabled={disabled}
             endAccessory={
               isValidElement(inputButton)
@@ -125,6 +124,7 @@ function DatePickerInputWithoutModal(
               rest.onSubmitEditing?.(event)
             }}
             placeholder={rest.placeholder ?? inputFormat}
+            ref={ref}
             style={[styles.input, style]}
             supportingText={helperText}
             value={displayedValue}

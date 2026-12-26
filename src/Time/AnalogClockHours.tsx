@@ -64,11 +64,11 @@ function AnalogClockHours({
         const selected = isOuterHourSelected(hours, is24Hour, label)
         return (
           <ClockNumber
-            key={index}
             accessibilityLabel={hourLabel(hourValue)}
             color={selected ? selectedColor : unselectedColor}
             disabled={disabled}
             hovered={hoveredHour === hourValue}
+            key={index}
             left={left}
             onFocusChange={onNumberFocus}
             onPress={onPress}
@@ -86,11 +86,11 @@ function AnalogClockHours({
             const selected = hour === 24 ? hours === 12 : hour === hours
             return (
               <ClockNumber
-                key={index}
                 accessibilityLabel={hourLabel(hourValue)}
                 color={selected ? selectedColor : unselectedColor}
                 disabled={disabled}
                 hovered={hoveredHour === hourValue}
+                key={index}
                 left={left}
                 onFocusChange={onNumberFocus}
                 onPress={onPress}
