@@ -37,7 +37,7 @@ import {
   pressDays,
   pressNode,
   pressTestId,
-} from '../../testUtils'
+} from '../testUtils'
 import en from '../../translations/en'
 import { registerTranslation } from '../../translations/utils'
 

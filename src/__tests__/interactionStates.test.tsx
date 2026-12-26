@@ -21,7 +21,7 @@ import {
   hourTypes,
   inputTypes,
 } from '../Time/timeUtils'
-import { act, fireEvent, render, walkFibers } from '../testUtils'
+import { act, fireEvent, render, walkFibers } from './testUtils'
 
 const savedWindow = Dimensions.get('window')
 

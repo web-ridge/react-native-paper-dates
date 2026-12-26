@@ -126,6 +126,7 @@ function ScrollCalendar(
 
   const [selectingMonth, setSelectingMonth] = useState(false)
   const [selectingYear, setSelectingYear] = useState(false)
+  const [today] = useState(() => new Date())
 
   const {
     date,
@@ -415,7 +416,7 @@ function ScrollCalendar(
           locale={locale}
           onClose={closeMenu}
           onPressMonth={onPressMonth}
-          selectedMonth={(focusedDate || date || new Date()).getMonth()}
+          selectedMonth={(focusedDate || date || today).getMonth()}
         />
       ) : null}
       {scrollMode === 'horizontal' && selectingYear ? (

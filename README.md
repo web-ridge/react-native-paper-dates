@@ -12,6 +12,12 @@ Cross-platform [Material Design](https://m3.material.io/) date and time pickers 
 
 ## Getting started
 
+```sh
+npm install react-native-paper-dates
+```
+
+Requires React `>=19`, React Native `>=0.78`, React Native Paper 6, `react-native-safe-area-context`, `react-native-reanimated`, and `react-native-worklets`.
+
 See the [documentation](https://web-ridge.github.io/react-native-paper-dates/) for installation and usage.
 
 ## Maintainers

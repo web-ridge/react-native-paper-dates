@@ -18,6 +18,7 @@ coverage/
 
 # Library build (react-native-builder-bob)
 lib/
+*.tgz
 
 # Expo
 .expo/

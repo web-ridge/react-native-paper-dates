@@ -93,6 +93,7 @@ function MonthCalendar({
   const [draft, setDraft] = useState<CalendarDate>(date)
   const [focusedDate, setFocusedDate] = useState<Date | undefined>(date)
   const [menu, setMenu] = useState<'day' | 'month' | 'year'>('day')
+  const [today] = useState(() => new Date())
 
   const [visibleMonth, setVisibleMonth] = useState(() => {
     const initial = date ?? new Date()
@@ -125,7 +126,7 @@ function MonthCalendar({
     startYear: resolvedStartYear,
   }
 
-  const preferredDay = focusedDate ?? draft ?? new Date()
+  const preferredDay = focusedDate ?? draft ?? today
 
   const tabbableDay =
     Platform.OS === 'web'

@@ -9,7 +9,7 @@ import {
   installDateKeyListener,
   pressLabel,
   pressTestId,
-} from '../../testUtils'
+} from '../testUtils'
 
 it('shows one month without a pager', async () => {
   const screen = await render(

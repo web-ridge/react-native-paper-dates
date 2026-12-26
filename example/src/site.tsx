@@ -535,6 +535,8 @@ export const lightTheme = {
   },
 }
 
+const copyrightYear = new Date().getFullYear()
+
 export function SiteFooter({ wide }: WideProps) {
   const styles = useAppStyles()
 
@@ -570,7 +572,7 @@ export function SiteFooter({ wide }: WideProps) {
         ))}
       </View>
       <AppText style={styles.footerCopy}>
-        Copyright © {new Date().getFullYear()} Web Ridge
+        Copyright © {copyrightYear} Web Ridge
       </AppText>
     </View>
   )

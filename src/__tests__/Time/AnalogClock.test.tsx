@@ -2,7 +2,7 @@ import { act, fireEvent, render } from '@testing-library/react-native'
 
 import AnalogClock from '../../Time/AnalogClock'
 import AnalogClockHours from '../../Time/AnalogClockHours'
-import { installDateKeyListener } from '../../testUtils'
+import { installDateKeyListener } from '../testUtils'
 import en from '../../translations/en'
 import { registerTranslation } from '../../translations/utils'
 

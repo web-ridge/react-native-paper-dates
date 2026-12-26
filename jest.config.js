@@ -4,11 +4,13 @@ module.exports = {
   collectCoverageFrom: [
     '**/src/**',
     '!**/src/__tests__/**',
-    '!**/src/testUtils.tsx',
     '!**/example/**',
     '!**/translations/**',
   ],
   coverageReporters: ['clover', 'json', 'lcov', ['text', { skipEmpty: true }]],
+  moduleNameMapper: {
+    '^@testing-library/react-native$': '<rootDir>/testLibrary.js',
+  },
   modulePathIgnorePatterns: [
     '<rootDir>/example/node_modules',
     '<rootDir>/lib/',
@@ -16,6 +18,10 @@ module.exports = {
   preset: '@react-native/jest-preset',
   resolver: 'react-native-reanimated/jest/resolver',
   setupFiles: ['<rootDir>/testSetup.js'],
+  testPathIgnorePatterns: [
+    '/node_modules/',
+    '<rootDir>/src/__tests__/testUtils.tsx',
+  ],
   transform: {
     '^.+\\.ttf$':
       require.resolve('@react-native/jest-preset/jest/assetFileTransformer.js'),

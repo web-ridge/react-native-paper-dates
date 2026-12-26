@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react-native'
 import { I18nManager, StyleSheet } from 'react-native'
 
-import { iconName } from '../../testUtils'
+import { iconName } from '../testUtils'
 
 import DayName from '../../Date/DayName'
 import CalendarHeader, {

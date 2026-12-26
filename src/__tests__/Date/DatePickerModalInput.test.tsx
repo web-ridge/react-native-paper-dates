@@ -5,7 +5,7 @@ import { PaperProvider } from 'react-native-paper'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import DatePickerModalInput from '../../Date/DatePickerModalInput'
-import { byTestId, pressTestId, render } from '../../testUtils'
+import { byTestId, pressTestId, render } from '../testUtils'
 import en from '../../translations/en'
 import { registerTranslation } from '../../translations/utils'
 

@@ -17,7 +17,7 @@ import {
   iconName,
   pressLabel,
   pressTestId,
-} from '../../testUtils'
+} from '../testUtils'
 
 const anchor = { height: 56, width: 320, x: 24, y: 80 }
 

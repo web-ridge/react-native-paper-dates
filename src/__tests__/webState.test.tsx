@@ -4,7 +4,7 @@ import DatePickerDocked from '../Date/DatePickerDocked'
 import SelectionMenuItem from '../Date/SelectionMenuItem'
 import YearPicker from '../Date/YearPicker'
 import TimePicker, { TimePickerView } from '../Time/TimePicker'
-import { type PressableInstance, render } from '../testUtils'
+import { type PressableInstance, render } from './testUtils'
 
 const previousOS = Platform.OS
 

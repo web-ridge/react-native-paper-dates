@@ -10,7 +10,7 @@ import {
   getMinIndex,
   isIndexWithinRange,
 } from '../../Date/SwiperUtils'
-import { pressNode } from '../../testUtils'
+import { pressNode } from '../testUtils'
 
 jest.mock('../../Date/SwiperUtils', () => {
   const actual = jest.requireActual('../../Date/SwiperUtils') as {

@@ -7,7 +7,7 @@
   "categories": {
     "correctness": "error"
   },
-  "ignorePatterns": ["website/", "lib/", "coverage/"],
+  "ignorePatterns": ["website/"],
   "globals": {
     "__DEV__": "writable"
   },
@@ -15,9 +15,8 @@
     "no-unused-expressions": "off",
     "react/rules-of-hooks": "error",
     "react/no-unstable-nested-components": "warn",
-    "react/refs": "off",
     "react/set-state-in-effect": "off",
-    "react/purity": "off",
+    "react/unsupported-syntax": "error",
     "react-native/no-inline-styles": "warn",
     "sort-keys": ["error", "asc", { "caseSensitive": false }],
     "unicorn/no-new-array": "off",

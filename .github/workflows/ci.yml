@@ -36,9 +36,6 @@ jobs:
       - name: Typecheck files
         run: bun run typecheck
 
-      - name: Check React Compiler rules
-        run: bun run compiler:check
-
       - name: Typecheck website
         working-directory: website
         run: bun run typecheck

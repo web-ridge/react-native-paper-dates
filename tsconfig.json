@@ -2,8 +2,10 @@
   "compilerOptions": {
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
+    "customConditions": ["react-native"],
     "jsx": "react-jsx",
     "lib": ["esnext", "dom"],
+    "moduleResolution": "bundler",
     "noFallthroughCasesInSwitch": true,
     "noImplicitReturns": true,
     "noUnusedLocals": true,
@@ -16,5 +18,5 @@
     "target": "esnext",
     "types": ["jest"]
   },
-  "exclude": ["website"],
+  "include": ["src", "example/src"]
 }

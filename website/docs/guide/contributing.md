@@ -42,7 +42,6 @@ Make sure your code passes the full check set. Run the following to verify:
 bun run lint
 bun run format:check
 bun run typecheck
-bun run compiler:check
 bun run test
 ```
 
@@ -68,7 +67,7 @@ bun run --cwd website typecheck
 
 [Oxlint](https://oxc.rs/docs/guide/usage/linter), [Oxfmt](https://oxc.rs/docs/guide/usage/formatter), [TypeScript](https://www.typescriptlang.org/)
 
-We use [TypeScript](https://www.typescriptlang.org/) for type checking, [Oxlint](https://oxc.rs/docs/guide/usage/linter) for linting, [Oxfmt](https://oxc.rs/docs/guide/usage/formatter) for formatting, [ESLint](https://eslint.org/) for React Compiler rules (`compiler:check`), and [Jest](https://jestjs.io/) for testing.
+We use [TypeScript](https://www.typescriptlang.org/) for type checking, [Oxlint](https://oxc.rs/docs/guide/usage/linter) for linting and React Compiler rules, [Oxfmt](https://oxc.rs/docs/guide/usage/formatter) for formatting, and [Jest](https://jestjs.io/) for testing.
 
 Our pre-commit hooks run lint, format checking, typecheck, and the Jest suite when committing. Do not skip them.
 
@@ -77,7 +76,6 @@ Our pre-commit hooks run lint, format checking, typecheck, and the Jest suite wh
 The `package.json` file contains various scripts for common tasks:
 
 - `bun run bootstrap`: setup project by installing all dependencies and pods.
-- `bun run compiler:check`: check React Compiler rules with ESLint.
 - `bun run format`: format files with Oxfmt.
 - `bun run format:check`: check formatting with Oxfmt.
 - `bun run lint`: lint files with Oxlint.

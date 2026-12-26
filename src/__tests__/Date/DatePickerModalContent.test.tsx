@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import DatePickerInputForm from '../../Date/DatePickerInputForm'
 import DatePickerModalContent from '../../Date/DatePickerModalContent'
-import { installDateKeyListener, pressTestId } from '../../testUtils'
+import { installDateKeyListener, pressTestId } from '../testUtils'
 
 it('sizes the calendar header to 120dp, or 128dp for a range', async () => {
   const metrics = {

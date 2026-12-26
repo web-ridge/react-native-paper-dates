@@ -8,7 +8,7 @@ import {
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import DatePickerModal from '../../Date/DatePickerModal'
-import { pressTestId } from '../../testUtils'
+import { pressTestId } from '../testUtils'
 
 function viewsWithPadding(
   root: { queryAll: Function } | null,

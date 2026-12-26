@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native'
 
-import { render } from '../../testUtils'
+import { render } from '../testUtils'
 import TimeSeparator from '../../Time/TimeSeparator'
 import { timeSeparatorWidth } from '../../Time/timeUtils'
 

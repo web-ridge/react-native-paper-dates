@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react-native'
 
 import DatePickerInput from '../../Date/DatePickerInput'
-import { pressLabel } from '../../testUtils'
+import { pressLabel } from '../testUtils'
 
 it('opens the picker from the labelled calendar icon', async () => {
   const screen = await render(

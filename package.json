@@ -1,38 +1,32 @@
 {
-  "author": "Richard Lindhout <info@webridge.nl> (https://github.com/web-ridge)",
+  "name": "react-native-paper-dates",
+  "version": "0.24.2",
+  "description": "Performant Date Picker for React Native Paper",
+  "keywords": [
+    "android",
+    "ios",
+    "react-native"
+  ],
+  "homepage": "https://github.com/web-ridge/react-native-paper-dates#readme",
   "bugs": {
     "url": "https://github.com/web-ridge/react-native-paper-dates/issues"
   },
-  "description": "Performant Date Picker for React Native Paper",
-  "devDependencies": {
-    "@babel/core": "^7.25.2",
-    "@react-native-vector-icons/material-design-icons": "^14.0.2",
-    "@react-native/babel-preset": "0.89.1",
-    "@react-native/jest-preset": "0.89.1",
-    "@release-it/conventional-changelog": "^12.0.2",
-    "@testing-library/react-native": "^14.1.1",
-    "@types/jest": "^30.0.0",
-    "@types/react": "~19.3.4",
-    "babel-plugin-react-compiler": "1.0.0",
-    "eslint": "10.17.0",
-    "eslint-plugin-react-hooks": "7",
-    "jest": "^30.5.2",
-    "lefthook": "^2.3.3",
-    "oxfmt": "^0.84.0",
-    "oxlint": "^1.99.0",
-    "oxlint-plugin-react-native": "^0.2.49",
-    "pod-install": "^1.1.0",
-    "react": "19.3.1",
-    "react-native": "0.89.1",
-    "react-native-builder-bob": "^0.44.2",
-    "react-native-paper": "^6.0.0-beta.0",
-    "react-native-reanimated": "4.8.1",
-    "react-native-safe-area-context": "~5.11.1",
-    "react-native-worklets": "0.14.1",
-    "release-it": "^21.3.0",
-    "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "typescript-eslint": "^8.74.0"
-  },
+  "license": "MIT",
+  "author": "Richard Lindhout <info@webridge.nl> (https://github.com/web-ridge)",
+  "repository": "https://github.com/web-ridge/react-native-paper-dates",
+  "source": "src/index",
+  "files": [
+    "lib",
+    "src/translations"
+  ],
+  "sideEffects": [
+    "lib/**/translations/*.js",
+    "src/translations/*.ts"
+  ],
+  "main": "lib/commonjs/index",
+  "module": "lib/module/index",
+  "types": "lib/typescript/commonjs/index.d.ts",
+  "react-native": "lib/module/index.js",
   "exports": {
     ".": {
       "react-native": "./lib/module/index.js",
@@ -62,26 +56,48 @@
     },
     "./package.json": "./package.json"
   },
-  "files": [
-    "lib",
-    "src",
-    "!**/__fixtures__",
-    "!**/__mocks__",
-    "!**/__tests__",
-    "!**/__tests__/**",
-    "!lib/typescript/**/example"
-  ],
-  "homepage": "https://github.com/web-ridge/react-native-paper-dates#readme",
-  "keywords": [
-    "android",
-    "ios",
-    "react-native"
-  ],
-  "license": "MIT",
-  "main": "lib/commonjs/index",
-  "module": "lib/module/index",
-  "name": "react-native-paper-dates",
-  "packageManager": "bun@1.4.3",
+  "scripts": {
+    "bootstrap": "bun install --cwd example && bun install && bun run pods",
+    "build-example": "cd example && bunx expo export --platform web",
+    "example": "bun --cwd example",
+    "format": "oxfmt \"**/*.{js,json,ts,tsx}\"",
+    "format:check": "oxfmt --check \"**/*.{js,json,ts,tsx}\"",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "pods": "cd example && pod-install --quiet",
+    "prepack": "bob build",
+    "prepare": "lefthook install",
+    "release": "release-it --ci --github.autoGenerate",
+    "test": "jest --watchAll=false",
+    "test-watch": "jest --watchAll",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@react-native-vector-icons/material-design-icons": "^14.0.2",
+    "@react-native/babel-preset": "0.89.1",
+    "@react-native/jest-preset": "0.89.1",
+    "@release-it/conventional-changelog": "^12.0.2",
+    "@testing-library/react-native": "^14.1.1",
+    "@types/jest": "^30.0.0",
+    "@types/react": "~19.3.4",
+    "babel-plugin-react-compiler": "1.0.0",
+    "jest": "^30.5.2",
+    "lefthook": "^2.3.3",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "oxlint-plugin-react-native": "^0.2.49",
+    "pod-install": "^1.1.0",
+    "react": "19.3.1",
+    "react-native": "0.89.1",
+    "react-native-builder-bob": "^0.44.2",
+    "react-native-paper": "^6.0.0-beta.0",
+    "react-native-reanimated": "4.8.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-worklets": "0.14.1",
+    "release-it": "^21.3.0",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  },
   "peerDependencies": {
     "react": ">=19.0.0",
     "react-native": ">=0.78.0",
@@ -90,7 +106,7 @@
     "react-native-safe-area-context": ">=5.0.0",
     "react-native-worklets": ">=0.8.1"
   },
-  "react-native": "lib/module/index.js",
+  "packageManager": "bun@1.4.3",
   "react-native-builder-bob": {
     "output": "lib",
     "source": "src",
@@ -135,30 +151,5 @@
         "preset": "angular"
       }
     }
-  },
-  "repository": "https://github.com/web-ridge/react-native-paper-dates",
-  "scripts": {
-    "bootstrap": "bun install --cwd example && bun install && bun run pods",
-    "build-example": "cd example && bunx expo export --platform web",
-    "example": "bun --cwd example",
-    "compiler:check": "eslint src --max-warnings 0",
-    "format": "oxfmt \"**/*.{js,ts,tsx}\"",
-    "format:check": "oxfmt --check \"**/*.{js,ts,tsx}\"",
-    "lint": "oxlint",
-    "lint:fix": "oxlint --fix",
-    "pods": "cd example && pod-install --quiet",
-    "prepack": "bob build",
-    "prepare": "lefthook install",
-    "release": "release-it --ci --github.autoGenerate",
-    "test": "jest --watchAll=false",
-    "test-watch": "jest --watchAll",
-    "typecheck": "tsc --noEmit"
-  },
-  "sideEffects": [
-    "lib/**/translations/*.js",
-    "src/translations/*.ts"
-  ],
-  "source": "src/index",
-  "types": "lib/typescript/commonjs/index.d.ts",
-  "version": "0.24.2"
+  }
 }

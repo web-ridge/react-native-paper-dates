@@ -11,7 +11,7 @@ import { DarkTheme, PaperProvider, ThemeProvider } from 'react-native-paper'
 
 import { DisplayModeContext } from '../../contexts/DisplayModeContext'
 import { withAlpha } from '../../shared/utils'
-import { findPress } from '../../testUtils'
+import { findPress } from '../testUtils'
 import AmPmSwitcher from '../../Time/AmPmSwitcher'
 import AnalogClock from '../../Time/AnalogClock'
 import AnalogClockHours from '../../Time/AnalogClockHours'
